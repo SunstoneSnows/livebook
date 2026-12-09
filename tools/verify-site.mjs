@@ -71,7 +71,9 @@ try {
     assert.ok(!(await page.locator('.search-item span').allTextContents()).includes(`${book.publisher || '人教版'} ${book.title}`), book.id);
   }
   // 每册都真正进入阅读器。需要验贴图的课随同该册一起打开。
-  const sample = new Set(changed);
+  // 改动课很多时（改了共用件）只均匀抽 12 张：它们的流程和冒烟已经在预览上测过，这里只确认网站上能打开、是占位页
+  const pick = (ids, n) => ids.length <= n ? ids : Array.from({ length: n }, (_, i) => ids[Math.floor(i * ids.length / n)]);
+  const sample = new Set(pick(changed, 12));
   for (const subject of subjects) {
     const lessons = visibleBooks.filter(b => subjectOf(b) === subject).flatMap(lessonsOf);
     assert.ok(lessons.length, subject + ' 没有可抽查的活页');

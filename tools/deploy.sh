@@ -94,7 +94,7 @@ PY
       tools/*) ;;
       *) smoke_all=1 ;;
     esac
-  done < <(git diff --name-only "$base" HEAD)
+  done < <(git -c core.quotePath=false diff --name-only "$base" HEAD)          # 中文文件名不转义，不然 DESIGN-化学.md 认不出是文档
   if ((smoke_all)); then echo '冒烟：全部上线课（改到了网站外壳或打包）'; else echo '冒烟：只测改动课'; fi
 }
 covers() {
