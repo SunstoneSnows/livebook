@@ -185,12 +185,15 @@ sync_home() {
   else echo "主目录没能自动同步（可能有未提交的改动），请在 $home 运行 git pull --ff-only"; fi
   return 0
 }
-# 首页入口对上以后，CDN 还可能有节点短时间发旧页面；线上验站没过就等一分钟再验一次，两次都不过才算失败。
+# 首页入口对上以后，CDN 还可能有节点短时间发旧页面；线上验站没过就隔一分钟再验，最多 3 次都不过才算失败（一分钟有时不够，12-10 英语那次就是）。
 verify_live() {
-  node tools/verify-site.mjs "$site" ${changed[@]+"${changed[@]}"} && return
-  echo '线上验站没过，可能还有 CDN 节点在发旧页面，60 秒后再验一次。'
-  sleep 60
-  node tools/verify-site.mjs "$site" ${changed[@]+"${changed[@]}"}
+  local n
+  for n in 1 2 3; do
+    node tools/verify-site.mjs "$site" ${changed[@]+"${changed[@]}"} && return
+    ((n < 3)) || return 1
+    echo "线上验站没过，可能还有 CDN 节点在发旧页面，60 秒后再验（第 $((n + 1)) 次，最多 3 次）。"
+    sleep 60
+  done
 }
 wait_online() {
   local entry deadline remaining delay
