@@ -4,7 +4,7 @@ import { openFeedback } from './Feedback.js';
 
 const icon = (paths) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 const chat = icon('<path d="M20 11a8 8 0 0 1-8 8H8l-5 3 1.5-5A8 8 0 1 1 20 11Z"/><path d="M8 9h7M8 13h5"/>');
-
+const pencil = icon('<path d="m14.75 5.25 4 4M4 19.75l4.5-1 12-12a1.5 1.5 0 0 0 0-2.12l-1.38-1.38a1.5 1.5 0 0 0-2.12 0l-12 12L4 19.75Z"/>');
 
 const FEEDBACK_FORM = 'https://derekfuture.feishu.cn/share/base/form/shrcnJhWu84wwE0XabiAMZUMBXc';
 
@@ -25,7 +25,7 @@ export function feedbackButton(context = {}) {
     class: 'feedback-entry',
     title: '反馈与建议',
     onclick: () => location.protocol === 'file:' ? window.open(feedbackUrl(context), '_blank', 'noopener,noreferrer') : openFeedback(context),
-  }, h('span', { html: chat }), h('span', {}, context.lesson ? '反馈' : '反馈与建议'));
+  }, h('span', { html: context.lesson ? chat : pencil }), h('span', {}, context.lesson ? '反馈' : '反馈与建议'));
 }
 export function lessonCommunity(context) {
   return h('div', {class:'lesson-community'},feedbackButton(context));

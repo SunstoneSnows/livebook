@@ -707,11 +707,15 @@ body.shelf-leave #hud-top, body.shelf-leave #hud-pager, body.shelf-leave #hint, 
 .imp-tip.blink { animation: impBlink 1.1s ease-in-out 3; }
 .imp-tip.up::before { top: auto; bottom: -6px; right: auto; left: calc(50% - 6px); }          /* 下载离线版：提示在按钮上面 */
 .offline-tip { width: min(350px, calc(100vw - 24px)); }
+@media (max-height: 500px) {
+  .offline-tip { max-height: var(--offline-max-height); overflow-y: auto; box-sizing: border-box; }
+}
 .offline-tip.up::before { left: calc(var(--offline-arrow, 50%) - 6px); }
 .offline-tip .imp-acts { flex-wrap: wrap; }
 .offline-tip .imp-btn:disabled { opacity: .45; cursor: not-allowed; }
-.offline-subjects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0 10px; }
+.offline-subjects { max-height: min(32vh, 210px); overflow-y: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0 10px; }
 .offline-subject { display: grid; grid-template-columns: 16px auto; justify-content: center; align-items: center; gap: 2px 7px; padding: 7px 4px; border: 1px solid rgba(244, 234, 216, .3); border-radius: 8px; background: transparent; color: #f4ead8; line-height: 1.35; text-align: left; cursor: pointer; }
+.offline-subject-nav { grid-template-columns: auto; text-align: center; }
 .offline-subject-name { font-weight: 600; }
 .offline-check { grid-row: span 2; display: grid; place-items: center; width: 16px; height: 16px; border: 1px solid #c7a878; border-radius: 3px; }
 .offline-subject small { color: #d9cbb7; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -1198,11 +1202,15 @@ body.geo-in-go :is(.geo-lens-hint, .geo-credit) { --in: 1.15s; }
 /* 首页左下角一行浅色小字（作者 2026-11-10：各种按钮太乱）：作者小签 · 反馈与建议 · GitHub · 下载离线版；活页总览在右上搜索框下面；摊开一科时的“‹ 全部科目”在右下 */
 .home-line { position: absolute; z-index: 2; left: max(22px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); display: flex; align-items: center; flex-wrap: wrap; row-gap: 4px;
   font: 13px/1.2 var(--sans); letter-spacing: .03em; color: rgba(60,50,35,.62); }
+.home-line .home-wechat:hover { text-decoration: none; }
+.home-link-row { display: flex; align-items: center; }
 body.mood .home-line { color: rgba(240,228,205,.74); text-shadow: 0 1px 8px rgba(0,0,0,.35); }
 .home-sep { font-style: normal; margin: 0 11px; opacity: .55; }
 .home-link, .home-line .feedback-entry, .home-line .github-entry { display: inline-flex; align-items: center; gap: 0; border: 0; padding: 4px 0; min-height: 0; background: none; box-shadow: none; border-radius: 0;
   font: inherit; letter-spacing: inherit; color: inherit; text-decoration: none; cursor: pointer; transform: none; }
-.home-line .feedback-entry svg, .home-line .github-entry svg { display: none; }
+.home-line .github-entry svg { display: none; }
+.home-line .feedback-entry, .home-line .home-offline { gap: 5px; }
+.home-line .feedback-entry svg, .home-line .home-offline svg { display: block; width: 15px; height: 15px; flex: none; stroke-width: 1.65; }
 .home-link:hover, .home-line .feedback-entry:hover, .home-line .github-entry:hover { color: #fff3d6; background: none; box-shadow: none; transform: none; text-decoration: underline; text-underline-offset: 4px; }
 body:not(.mood) .home-link:hover, body:not(.mood) .home-line .feedback-entry:hover, body:not(.mood) .home-line .github-entry:hover { color: #1f4f8f; }
 .home-line .home-author { position: relative; left: auto; right: auto; top: auto; bottom: auto; z-index: 3; }
@@ -1211,7 +1219,7 @@ body:not(.mood) .home-link:hover, body:not(.mood) .home-line .feedback-entry:hov
 .home-line .author-chip b { font: inherit; letter-spacing: inherit; color: inherit; }
 .home-line .author-chip small { display: none; }
 .home-line .author-chip:hover b { color: #fff3d6; text-decoration: underline; text-underline-offset: 4px; }
-.home-line .author-qr { left: -6px; bottom: calc(100% + 12px); }
+.home-line .author-qr { text-shadow: none; left: -6px; bottom: calc(100% + 12px); }
 .home-find { display: flex; flex-direction: column; align-items: flex-end; gap: 9px; }
 .home-overview { font: 600 14px/1 var(--song); letter-spacing: .12em; color: #2c3245; padding: 6px 2px; }
 body.mood .home-overview { color: #f1e6cc; text-shadow: 0 1px 8px rgba(0,0,0,.4); }
@@ -1229,7 +1237,7 @@ body.mood .home-overview { color: #f1e6cc; text-shadow: 0 1px 8px rgba(0,0,0,.4)
 }
 
 /* 手机首页（作者 2026-11-10：上下的界面太大，书桌只剩中间一小块）：标题、标语、活页总览排一行，搜索框矮一点；
-   便签缩成两张小条（一行标题、一行出处）；底下那一行小字不折行——“下载离线版”是给电脑、U 盘用的，手机上不放 */
+   便签缩成两张小条（一行标题、一行出处）；底部联系方式与常用操作分两行 */
 @media (max-width: 760px) {
   .home-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 9px 10px; padding: max(12px, env(safe-area-inset-top)) 14px 0; }
   .home-brand { display: flex; align-items: baseline; gap: 9px; min-width: 0; }
@@ -1239,18 +1247,23 @@ body.mood .home-overview { color: #f1e6cc; text-shadow: 0 1px 8px rgba(0,0,0,.4)
   .home-overview { grid-column: 2; grid-row: 1; font-size: 12.5px; letter-spacing: .06em; padding: 4px 0; white-space: nowrap; }
   .home-search { grid-column: 1 / -1; grid-row: 2; width: 100%; }
   .home-search input { padding: 9px 12px; font-size: 13.5px; }
-  .home-notes { left: 10px; right: 10px; bottom: max(38px, calc(env(safe-area-inset-bottom) + 28px)); gap: 8px; }
+  .home-notes { left: 10px; right: 10px; bottom: calc(76px + env(safe-area-inset-bottom)); gap: 8px; }
   .note-card { padding: 7px 10px 8px; box-shadow: 0 3px 8px rgba(90,70,20,.22); }
   .note-card::before { top: -6px; width: 34px; height: 11px; margin-left: -17px; }
   .note-card small { font-size: 10.5px; margin-bottom: 3px; letter-spacing: .06em; }
   .note-card b { font-size: 14px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
   .note-card span { margin-top: 2px; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .home-line { font-size: 11.5px; flex-wrap: nowrap; white-space: nowrap; bottom: max(9px, env(safe-area-inset-bottom)); }
+  .home-line { flex-direction: column; flex-wrap: nowrap; gap: 0; font-size: 13px; white-space: nowrap; bottom: calc(5px + env(safe-area-inset-bottom)); }
+  .home-line > .home-sep { display: none; }
+  .home-link-row { justify-content: center; }
+  .home-line .home-link, .home-line .github-entry, .home-line .feedback-entry, .home-line button.author-chip { min-height: 32px; }
+  body.mood .home-line { color: #f0e4ce; }
+  body:not(.mood) .home-line { color: #463927; }
+  .home-line .author-qr { white-space: normal; }
   .home-line .author-chip { gap: 6px; }
   .home-line .author-chip img { width: 18px; height: 18px; }
   .home-line .home-sep { margin: 0 6px; }
-  .home-line .home-offline { display: none; }
-  .home-foot { bottom: max(112px, calc(env(safe-area-inset-bottom) + 102px)); }
+  .home-foot { bottom: calc(150px + env(safe-area-inset-bottom)); }
 }
 
 /* 轻量引导（src/ui/tips.js）：贴在右下角按钮左边的小纸条；“?”点开的操作说明卡 */

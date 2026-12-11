@@ -4,11 +4,11 @@
 // 用法：node tools/build_offline.mjs → dist-offline/<科目>/活页课本.html 和 public/offline-<科目>.{html,zip}
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { visibleBooks, subjectOf } from './release-books.mjs';
+import { visibleBooks } from './release-books.mjs';
 import fs from 'fs';
 import zlib from 'zlib';
 import { OFFLINE_README } from '../src/home/offlineReadme.js';
-import { OFFLINE_SUBJECTS, offlineFolder, offlinePath, offlineZipName } from '../src/home/offlineSubjects.js';
+import { OFFLINE_SUBJECTS, includesBook, offlineFolder, offlinePath, offlineZipName } from '../src/home/offlineSubjects.js';
 
 const run = promisify(execFile);
 const deflate = promisify(zlib.deflateRaw);
@@ -16,7 +16,7 @@ const MiB = 1024 * 1024;
 const format = (bytes) => `${(bytes / MiB).toFixed(2)} MiB`;
 
 async function buildSubject(subject) {
-  const ids = visibleBooks.filter(book => subjectOf(book) === subject.label).map(book => book.id);
+  const ids = visibleBooks.filter(book => includesBook(subject, book)).map(book => book.id);
   const dir = `dist-offline/${subject.slug}`;
   if (!ids.length) {
     for (const ext of ['html', 'zip']) fs.rmSync(`public${offlinePath(subject, ext)}`, { force: true });
@@ -27,7 +27,7 @@ async function buildSubject(subject) {
     env: { ...process.env, NODE_OPTIONS: '', LB_OFFLINE_BOOKS: ids.join(',') },
   });
   const html = Buffer.from(inlineHtml(dir), 'utf8');
-  checkSize(subject, 'HTML', html.length);
+  if (!subject.bookId) checkSize(subject, 'HTML', html.length);
   const folder = offlineFolder(subject);
   const zip = await zipFiles([
     { name: `${folder}/活页课本.html`, data: html },
@@ -39,10 +39,13 @@ async function buildSubject(subject) {
   fs.writeFileSync(`${dir}/活页课本.html`, html);
   fs.writeFileSync(`${dir}/${offlineZipName(subject)}`, zip);
   console.log(`${subject.label}离线版（${ids.length} 册）：HTML ${format(html.length)}，ZIP ${format(zip.length)}`);
-  fs.copyFileSync(`${dir}/活页课本.html`, `public${offlinePath(subject, 'html')}`);
+  // 英语含朗读，未压缩的 HTML 可能超过 Pages 限额；网站只分发该册 ZIP。
+  const publicHtml = `public${offlinePath(subject, 'html')}`;
+  if (subject.bookId) fs.rmSync(publicHtml, { force: true });
+  else fs.copyFileSync(`${dir}/活页课本.html`, publicHtml);
   fs.copyFileSync(`${dir}/${offlineZipName(subject)}`, `public${offlinePath(subject, 'zip')}`);
 }
-// 等四科都收尾再退出，失败后重试时不会撞上上一轮的写入。
+// 等所有包都收尾再退出，失败后重试时不会撞上上一轮的写入。
 const results = await Promise.allSettled(OFFLINE_SUBJECTS.map(buildSubject));
 const errors = results.filter(r => r.status === 'rejected').map(r => r.reason);
 if (errors.length) throw new AggregateError(errors, '离线版构建失败');

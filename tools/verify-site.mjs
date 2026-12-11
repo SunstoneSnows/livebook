@@ -7,7 +7,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { FEATURES } from '../src/features.js';
 import { books, visibleBooks, lessonsOf, hiddenLessons, root, subjectOf } from './release-books.mjs';
-import { OFFLINE_SUBJECTS } from '../src/home/offlineSubjects.js';
+import { OFFLINE_SUBJECTS, includesBook } from '../src/home/offlineSubjects.js';
 
 const [base, ...changed] = process.argv.slice(2);
 const url = new URL(base);
@@ -51,15 +51,35 @@ try {
     }));
     assert.deepEqual(shelf, { ids, subjects, overflow: false, entries: [entry] }, `首页 ${width}×${height}`);
     assert.doesNotMatch(await page.locator('#home').innerText(), /隐藏书签测试/);
+    const footer = page.locator('nav.home-line');
+    const contact = footer.getByRole('link', { name: '联系我' });
+    assert.ok(await contact.isVisible());
+    assert.equal(await contact.evaluate(el => getComputedStyle(el).textDecorationLine), 'none');
+    assert.equal(await contact.evaluate(el => getComputedStyle(el).fontWeight), await footer.evaluate(el => getComputedStyle(el).fontWeight));
+    assert.ok(await footer.locator('.feedback-entry svg').isVisible());
+    if (FEATURES.offline) assert.ok(await footer.locator('button.home-offline svg').isVisible());
     console.log(`${width}×${height}：${subjects.join('、')}，${ids.length} 册封面就绪`);
   }
 
   const offline = page.locator('button.home-offline');
   if (FEATURES.offline) {
     await offline.click();
-    // 离线面板只列有离线包的学科（英语要带朗读音频，单个 HTML 超出 25 MiB，暂时没有离线版）
-    const offlineSubjects = OFFLINE_SUBJECTS.map((s) => s.label).filter((l) => subjects.includes(l)).sort();
+    const packs = OFFLINE_SUBJECTS.filter(pack => visibleBooks.some(book => includesBook(pack, book)));
+    const offlineSubjects = [...new Set(packs.map(pack => pack.bookId ? '英语' : pack.label))].sort();
     assert.deepEqual((await page.locator('.offline-subject-name').allTextContents()).sort(), offlineSubjects);
+    const volumes = packs.filter(pack => pack.bookId);
+    if (volumes.length) {
+      const english = page.getByRole('button', { name: /^英语/ });
+      await english.click();
+      const list = page.getByRole('group', { name: '选择英语分册（可多选）' });
+      const choices = list.locator('button[aria-pressed]');
+      assert.equal(await choices.count(), volumes.length);
+      await choices.first().click();
+      await list.getByRole('button', { name: '‹ 返回科目' }).click();
+      assert.match(await english.innerText(), /已选 1 册/);
+      await english.click();
+      assert.equal(await choices.first().getAttribute('aria-pressed'), 'true');
+    }
     await offline.click();
   } else assert.equal(await offline.count(), 0);
 

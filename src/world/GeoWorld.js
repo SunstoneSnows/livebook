@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { WorldEarth } from '../live/WorldEarth.js';
 import { ll2v } from '../lessons/kit/plates.js';
 import { ANCHORS } from '../lessons/kit/atlas.js';
-import { bookList, getBook, getManifest, fileUrl, bookHref, shelfHref } from '../content/index.js';
+import { bookList, getBook, manifests, fileUrl, bookHref, shelfHref } from '../content/index.js';
 import { tag, updateTags } from '../ui/tags.js';
 import { h, stamps } from '../ui/Panel.js';
 import { Line2 } from 'three/examples/jsm/lines/Line2.js';
@@ -77,7 +77,6 @@ export async function bootGeoWorld(stage, { focus = null, settle = 0 } = {}) {
 
   // ---- 这些书、它们的活页 ----
   const books = bookList().filter((b) => b.subject === '地理' && Object.keys(getBook(b.id).lessons).length);
-  const manifests = Object.fromEntries(await Promise.all(books.map(async (b) => [b.id, await getManifest(b.id)])));
   const items = [];
   for (const b of books) {
     const c = getBook(b.id), man = manifests[b.id], seen = new Set();

@@ -1,9 +1,10 @@
 // 离线版（放 U 盘、双击打开）要用的数据，打包进 HTML：书的目录（book.json）、封面、作者小签的图、pdf.js 的字库和解码器。
-// 双击打开的网页不能从文件夹里读这些文件（浏览器的安全限制），所以都转成 base64 放进代码。网站上这个模块是 null（照常从网址取）。
+// 双击打开的网页不能从文件夹里读这些文件（浏览器的安全限制），所以都转成 base64 放进代码。网站也内置目录，封面等资源仍按网址加载。
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { execFileSync } from 'child_process';
+import { addEnglishMedia } from './english-offline.mjs';
 import { normalizePath } from 'vite';
 import { FEATURES } from '../src/features.js';
 
@@ -20,7 +21,8 @@ const coverB64 = (f) => {
 };
 
 export function offlineData(on, bookIds) {
-  const allBooks = on ? JSON.parse(fs.readFileSync(booksPath, 'utf8')) : null;
+  const readCatalog = () => JSON.parse(fs.readFileSync(booksPath, 'utf8'));
+  const allBooks = on ? readCatalog() : null;
   const ids = bookIds?.split(',').map((id) => id.trim()).filter(Boolean);
   if (ids && (!ids.length || ids.some((id) => !Object.keys(allBooks).includes(id)))) {
     throw new Error(`LB_OFFLINE_BOOKS 需指定有效的书 ID：${bookIds}`);
@@ -42,11 +44,18 @@ export function offlineData(on, bookIds) {
     load(id) {
       if (ids && id === booksPath) return JSON.stringify(selected);
       if (id !== RID) return null;
-      if (!on) return 'export default null;';
-      const books = {}, files = {}, pdfjs = { cMapUrl: {}, standardFontDataUrl: {}, wasmUrl: {} };
-      for (const [bid, b] of Object.entries(selected)) {
+      const books = {};
+      this.addWatchFile(booksPath);
+      for (const [bid, book] of Object.entries(selected ?? readCatalog())) {
+        const manifest = path.resolve('public' + book.base, 'book.json');
+        this.addWatchFile(manifest);
+        books[bid] = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+      }
+      if (!on) return `export const manifests = ${JSON.stringify(books)}; export default null;`;
+      const files = {}, pdfjs = { cMapUrl: {}, standardFontDataUrl: {}, wasmUrl: {} };
+      for (const b of Object.values(selected)) {
+        if (b.id.startsWith('yingyu-')) addEnglishMedia(files, b);
         const dir = `public${b.base}`;          // public/books/<id>/
-        books[bid] = JSON.parse(fs.readFileSync(`${dir}book.json`, 'utf8'));
         files[`${b.base}hi/000.jpg`] = `data:image/jpeg;base64,${coverB64(`${dir}hi/000.jpg`)}`;          // 只要封面（大图缩一下）；小图（lo）不另放，下面直接指到这一张
       }
       for (const f of fs.readdirSync('public/brand')) files[`/brand/${f}`] = `data:${MIME[f.split('.').pop()]};base64,${b64(`public/brand/${f}`)}`;
@@ -56,7 +65,7 @@ export function offlineData(on, bookIds) {
       for (const f of ['jbig2.wasm', 'openjpeg.wasm']) pdfjs.wasmUrl[f] = b64(`${P}/wasm/${f}`);          // 课本里的黑白图（JBIG2）、JPEG 2000 图
       // 小封面（lo/000.jpg）和缩过的大封面用同一张：少放一份十几本书的小图（约 0.9 MB；加了高中物理六册后离线版又超过了 25 MiB）
       const bookIds = ids ? Object.keys(selected) : undefined;
-      return `const d = ${JSON.stringify({ books, files, pdfjs, bookIds })};\nfor (const k of Object.keys(d.files)) if (k.endsWith('/hi/000.jpg')) d.files[k.replace('/hi/', '/lo/')] = d.files[k];\nexport default d;`;
+      return `const d = ${JSON.stringify({ books, files, pdfjs, bookIds })};\nfor (const k of Object.keys(d.files)) if (k.endsWith('/hi/000.jpg')) d.files[k.replace('/hi/', '/lo/')] = d.files[k];\nexport const manifests = d.books; export default d;`;
     },
   };
 }

@@ -3,18 +3,18 @@ import books from './books.json';
 import OFF from 'virtual:offline';
 import { FEATURES } from '../features.js';
 
+// 构建时从每册 book.json 汇总。书架、搜索和单本教材共用这份目录。
+export { manifests } from 'virtual:offline';
+
 const modules = import.meta.glob('../lessons/*.js');
 
 const showDrafts = new URLSearchParams(location.search).has('draft');
 export const BOOK_IDS = OFF?.bookIds ?? Object.keys(books).filter((id) =>
   (import.meta.env.DEV || !FEATURES.hiddenBooks?.includes(id)) && (!books[id].draft || showDrafts));
 
-// 离线版（U 盘上双击打开）：书的目录、封面这些都打包在 HTML 里（tools/offline_data.mjs）；网站上 OFF 是 null，照常从网址取
+// 离线版（U 盘上双击打开）：封面等资源打包在 HTML 里；网站上按网址加载这些资源
 export const OFFLINE = !!OFF;
 export const OFFLINE_DATA = OFF;
-/** 书的目录、页数（public/books/<id>/book.json） */
-const manifests = new Map();          // 同一页里每本书只取一次（书桌一开始就取过了，进地理世界不用再等网络）
-export const getManifest = async (id) => { if (OFF) return OFF.books[id]; if (!manifests.has(id)) manifests.set(id, fetch(`${books[id].base}book.json`).then((r) => r.json())); return manifests.get(id); };
 /** 网站上的文件地址（封面、作者小签的图）；离线版换成打包好的那份 */
 export const fileUrl = (p) => OFF?.files[p] ?? p;
 

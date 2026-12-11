@@ -11,7 +11,7 @@ import { LiveLayer } from './live/LiveLayer.js';
 import { World, worldBook } from './live/World.js';
 import { Panel, stamps, h } from './ui/Panel.js';
 import { updateTags } from './ui/tags.js';
-import { getBook, bookList, bookHref, shelfHref, currentBookId, getManifest, fileUrl, OFFLINE } from './content/index.js';
+import { getBook, bookList, bookHref, shelfHref, currentBookId, manifests, fileUrl, OFFLINE } from './content/index.js';
 import { bootHome } from './home/Home.js';
 import { bookmark, rememberLast } from './home/progress.js';
 import { bootGeoWorld } from './world/GeoWorld.js';
@@ -48,7 +48,7 @@ const BOOK_ID = currentBookId();
  */
 async function bootBook(id, { stage = null, handoff = null } = {}) {
   const content = getBook(id);
-  const manifest = await getManifest(content.id);
+  const manifest = manifests[content.id];
   $('#book-title').textContent = content.full;
   document.title = `活页课本 · ${content.full}`;
 

@@ -103,10 +103,10 @@ covers() {
 offline_list() {
   node --input-type=module - <<'JS'
 import { FEATURES } from './src/features.js';
-import { visibleBooks, subjectOf } from './tools/release-books.mjs';
-import { OFFLINE_SUBJECTS } from './src/home/offlineSubjects.js';
+import { visibleBooks } from './tools/release-books.mjs';
+import { OFFLINE_SUBJECTS, includesBook } from './src/home/offlineSubjects.js';
 if (FEATURES.offline) for (const s of OFFLINE_SUBJECTS) {
-  if (visibleBooks.some(b => subjectOf(b) === s.label)) console.log(s.slug);
+  if (visibleBooks.some(b => includesBook(s, b))) console.log(s.slug);
 }
 JS
 }
@@ -128,7 +128,7 @@ check_audio() {
 }
 check_zip() {
   while read -r subject; do
-    [[ -s dist/offline-$subject.html ]] || die "$subject 离线 HTML 缺失"
+    [[ $subject == english-* || -s dist/offline-$subject.html ]] || die "$subject 离线 HTML 缺失"
     unzip -tq "dist/offline-$subject.zip"
   done < "$tmp/subjects"
 }

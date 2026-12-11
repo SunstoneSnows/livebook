@@ -16,7 +16,7 @@ function readme(open) {
 
 export const OFFLINE_README = readme('右键“活页课本.html”，选择“打开方式”→新版 Microsoft Edge 或 Google Chrome。');
 export const offlinePackReadme = (subjects) => readme([
-  '每个科目一个 HTML 文件，双击对应的文件就能打开，不用联网。',
+  '每个科目或英语分册一个 HTML 文件，双击对应的文件就能打开，不用联网。',
   ...subjects.map((subject) => `   双击“${offlineHtmlName(subject)}”打开${subject.label}。`),
   '   可以右键文件，选择“打开方式”→新版 Microsoft Edge 或 Google Chrome。',
 ].join('\r\n'));
