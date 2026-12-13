@@ -200,6 +200,7 @@ export async function bootHome(stage, { enterBook = null, enterWorld = null } = 
     homeLine([
       authorCard(),
       h('a', { class: 'home-link home-wechat', href: 'https://derekfuture.club/', target: '_blank', rel: 'noopener', title: '打开个人微信好友二维码' }, '联系我'),
+      groupCard(),
     ], [
       githubButton(), feedbackButton(),
       OFFLINE ? h('a', { class: 'home-link', href: 'https://livebook.derekfuture.club/', target: '_blank', rel: 'noopener' }, '联网下载新版')
@@ -958,6 +959,22 @@ function homeLine(contacts, tools) {
   const sep = () => h('i', { class: 'home-sep', 'aria-hidden': 'true' }, '·');
   const row = (items) => h('div', { class: 'home-link-row' }, ...items.filter(Boolean).flatMap((item, i) => i ? [sep(), item] : [item]));
   return h('nav', { class: 'home-line', 'aria-label': '作者与项目' }, row(contacts), sep(), row(tools));
+}
+
+// 交流群：和公众号小签一样，电脑上悬停、手机上点一下弹出二维码。个人微信码不进仓库，只放在发布目录的 public/brand/wechat-qr.png，
+// 打包时随网站和离线版带上；目录里没有这张图（其他学科的工作目录）就不显示入口
+function groupCard() {
+  const img = h('img', { src: fileUrl('/brand/wechat-qr.png'), width: 132, height: 132, alt: '加入交流群的微信二维码' });
+  const card = h('div', { class: 'home-author home-group' },
+    h('div', { class: 'author-qr', role: 'dialog', 'aria-label': '交流群' }, img, h('p', {}, '扫码加我，备注“AI 教育交流群”')),
+    h('button', { class: 'home-link', 'aria-expanded': 'false', onclick: (e) => { e.stopPropagation(); toggle(); } }, '交流群'));
+  const toggle = (open = !card.classList.contains('open')) => {
+    card.classList.toggle('open', open);
+    card.querySelector('button').setAttribute('aria-expanded', String(open));
+  };
+  addEventListener('pointerdown', (e) => { if (!card.contains(e.target)) toggle(false); });
+  img.addEventListener('error', () => { if (card.previousSibling?.classList?.contains('home-sep')) card.previousSibling.remove(); card.remove(); });
+  return card;
 }
 
 function authorCard() {

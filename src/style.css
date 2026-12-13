@@ -1220,6 +1220,15 @@ body:not(.mood) .home-link:hover, body:not(.mood) .home-line .feedback-entry:hov
 .home-line .author-chip small { display: none; }
 .home-line .author-chip:hover b { color: #fff3d6; text-decoration: underline; text-underline-offset: 4px; }
 .home-line .author-qr { text-shadow: none; left: -6px; bottom: calc(100% + 12px); }
+/* 交流群卡片：在入口正上方居中；备注那句话放得下一行，卡片比公众号卡稍宽；手机上入口在右半边，卡片改成右对齐，免得出屏 */
+.home-group .author-qr { width: 240px; }
+.home-line .home-group .author-qr { left: 50%; transform: translate(-50%, 6px); }
+.home-line .home-group.open .author-qr { transform: translate(-50%, 0); }
+@media (hover: hover) { .home-line .home-group:hover .author-qr { transform: translate(-50%, 0); } }
+@media (max-width: 760px) {
+  .home-line .home-group .author-qr { left: auto; right: -6px; transform: translateY(6px); }
+  .home-line .home-group.open .author-qr { transform: none; }
+}
 .home-find { display: flex; flex-direction: column; align-items: flex-end; gap: 9px; }
 .home-overview { font: 600 14px/1 var(--song); letter-spacing: .12em; color: #2c3245; padding: 6px 2px; }
 body.mood .home-overview { color: #f1e6cc; text-shadow: 0 1px 8px rgba(0,0,0,.4); }

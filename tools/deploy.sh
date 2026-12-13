@@ -126,6 +126,10 @@ check_audio() {
   done < <(node --input-type=module -e "import { visibleBooks } from './tools/release-books.mjs'; for (const b of visibleBooks) if (b.id.startsWith('yingyu-')) console.log(b.id)")
   ((${#missing[@]} == 0)) || die "打包里缺英语朗读：${missing[*]}。先把英语工作目录的 public/audio/yingyu-*/*/local/ 同步到这里再发布。"
 }
+# 首页“交流群”卡片上的个人微信二维码不在 git 里（作者 2026-12-13），只放在发布目录；少了它，网站和离线版就都没有这个入口。
+check_group_qr() {
+  [[ -s public/brand/wechat-qr.png ]] || die '缺少 public/brand/wechat-qr.png（首页交流群的微信二维码，不进仓库）：从 derekfuture.club/qr.png 取来放好再发布。'
+}
 check_zip() {
   while read -r subject; do
     [[ $subject == english-* || -s dist/offline-$subject.html ]] || die "$subject 离线 HTML 缺失"
@@ -218,6 +222,7 @@ if [[ $mode != preview ]]; then
   step 计算改动课 plan_lessons
 fi
 step 源封面检查 covers public
+step 交流群二维码检查 check_group_qr
 offline_list > "$tmp/subjects"
 if [[ -s $tmp/subjects ]]; then step 并行离线包 node tools/build_offline.mjs; fi
 step 网站打包 npm run build

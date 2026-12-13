@@ -48,3 +48,6 @@ public/audio/yingyu-*/*/local/
 # 合成朗读、单词发音时的中间 wav（words.py、wordtts.py 会重新生成）
 tools/reading/lessons/*/tts/
 tools/reading/lessons/*/wtts/
+
+# 首页“交流群”卡片上的个人微信二维码：只放在发布目录里，不进仓库（作者 2026-12-13）；打包时会带进网站和离线版
+public/brand/wechat-qr.png
