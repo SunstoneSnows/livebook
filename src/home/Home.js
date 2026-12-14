@@ -965,8 +965,14 @@ function homeLine(contacts, tools) {
 // 打包时随网站和离线版带上；目录里没有这张图（其他学科的工作目录）就不显示入口
 function groupCard() {
   const img = h('img', { src: fileUrl('/brand/wechat-qr.png'), width: 132, height: 132, alt: '加入交流群的微信二维码' });
+  // 备注的四项：项名在上，例子用小字写在下面（不连成一句话，免得被整句照抄）
+  const item = (name, eg) => h('div', {}, h('b', {}, name), h('span', {}, eg));
   const card = h('div', { class: 'home-author home-group' },
-    h('div', { class: 'author-qr', role: 'dialog', 'aria-label': '交流群' }, img, h('p', {}, '扫码加我，备注“AI 教育交流群”')),
+    h('div', { class: 'author-qr', role: 'dialog', 'aria-label': '交流群' }, img,
+      h('p', { class: 'group-hope' }, '希望这里聚集的是', h('br', {}), '愿意主动学习 AI、探索教学新方式，', h('br', {}), '并乐于分享真实实践与思考的朋友。'),
+      h('p', { class: 'group-ask' }, '添加微信时，请简单介绍一下自己。'),
+      h('div', { class: 'group-items' }, item('身份', '教师'), item('学段、学科', '高中物理'),
+        item('AI 使用程度', '日常使用'), item('感兴趣的交流方向', 'AI 辅助教学、互动课件制作、AI 编程、教学创新等'))),
     h('button', { class: 'home-link', 'aria-expanded': 'false', onclick: (e) => { e.stopPropagation(); toggle(); } }, '交流群'));
   const toggle = (open = !card.classList.contains('open')) => {
     card.classList.toggle('open', open);
