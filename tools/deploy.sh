@@ -84,12 +84,16 @@ PY
   changed=()
   while IFS= read -r id; do changed+=("$id"); done < "$tmp/changed"
   echo "改动课：${changed[*]:-无}"
-  # 冒烟范围：只改了课（src/lessons 下，改动课已按 import 算进来）、文档和测试工具，就只冒烟改动课；
-  # 碰了网站外壳（src 下其它文件、样式、书目）、public、index.html、打包配置，所有课都可能受影响，全部冒烟。
+  # 冒烟范围：只改了课（src/lessons 下，改动课已按 import 算进来）、首页、文档和测试工具，就只冒烟改动课；
+  # 碰了网站外壳（src 下其它文件、作用到首页以外的样式、书目）、public、index.html、打包配置，所有课都可能受影响，全部冒烟。
+  # 首页本身由验站检查（本地、线上都开首页，再抽几张活页）。
   smoke_all=0
   while IFS= read -r f; do
     case $f in
       src/lessons/*|*.md|docs/*|.gitignore) ;;
+      src/home/progress.js) smoke_all=1 ;;                                       # 活页页面也用它
+      src/home/*) ;;                                                             # 其余只有首页用
+      src/style.css) [[ $(node tools/css-scope.mjs "$base") == home ]] || smoke_all=1 ;;   # 改到的规则都只作用于首页，就不用冒烟课
       tools/website-public.mjs|tools/offline_data.mjs|tools/release-books.mjs|tools/build_offline.mjs|tools/strip_pages.sh) smoke_all=1 ;;
       tools/*) ;;
       *) smoke_all=1 ;;
