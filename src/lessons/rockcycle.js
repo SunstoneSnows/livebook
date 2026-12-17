@@ -25,6 +25,9 @@ const rnd = (() => { let s = 61; return () => ((s = (s * 16807) % 2147483647) / 
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // 地块里的几个地方（模型坐标，都在靠前的剖面上，看得见）
 export const AT = { chamber: [-0.1, 0.012], intrusion: [-0.045, 0.045], lava: [-0.105, 0.112], peak: [-0.02, TOP + 0.022], shore: [SEA_X + 0.004, SEA_Y - 0.004], shallow: [SEA_X + 0.04, SEA_Y - 0.008], deep: [SEA_X + 0.085, SEA_Y - 0.012], buried: [SEA_X + 0.05, 0.048], meta: [0.03, 0.022] };
+// 岩浆沿裂隙侵入上方的岩层、在那里冷却凝固成侵入岩体：从岩浆房通到侵入岩体的那条裂隙（三次贝塞尔的四个点，起点在岩浆房里，终点在侵入岩体里）
+const DIKE = [[-0.086, 0.02], [-0.08, 0.031], [-0.066, 0.031], [-0.052, 0.042]];
+const dikeAt = (t) => { const u = 1 - t, [p0, p1, p2, p3] = DIKE, f = (i) => u * u * u * p0[i] + 3 * u * u * t * p1[i] + 3 * u * t * t * p2[i] + t * t * t * p3[i]; return [f(0), f(1)]; };
 export const LOOK = { magma: { c: 0xff6a1f, e: 0xd84010 }, granite: { c: 0xd8b8a8, spot: true }, basalt: { c: 0x3c3c40, pore: true }, gravel: { c: 0x9a8a76, grain: 'gravel' }, sand: { c: 0xd8c08a, grain: 'sand' }, mud: { c: 0x8a7a66, grain: 'mud' }, shell: { c: 0xeae4d6, grain: 'shell' }, conglomerate: { c: 0x9a8a76, pebble: true }, sandstone: { c: 0xd6b07a }, shale: { c: 0x6f6a66, band: true }, limestone: { c: 0xd9d3c4 }, slate: { c: 0x4a5560, band: true }, marble: { c: 0xf4f2ee }, gneiss: { c: 0xbcae9e, band: true }, quartzite: { c: 0xe8dcc8 }, metacong: { c: 0xa89a88, band: true } };
 LOOK.metabas = { c: 0x607067 };
 LOOK.lithsand = { c: 0x8b8170, grain: 'sand' }; LOOK.lithsandstone = { c: 0x8b8170 };
@@ -114,6 +117,12 @@ export default {
       g.strokeStyle = '#d8582a'; g.lineCap = 'round'; g.lineWidth = 16; g.beginPath(); g.moveTo(ch[0], ch[1] - 50); g.bezierCurveTo(PX(VX + 0.004), PY(0.06), PX(VX - 0.003), PY(0.095), PX(VX), PY(ground(VX))); g.stroke();
       g.strokeStyle = '#ffb04a'; g.lineWidth = 5; g.stroke();          // 通道中间更亮
       g.strokeStyle = 'rgba(255,170,80,0.5)'; g.lineWidth = 3; for (const [dx, dy] of [[-0.03, 0.03], [0.022, 0.026], [-0.012, 0.04]]) { g.beginPath(); g.moveTo(ch[0], ch[1]); g.quadraticCurveTo(PX(AT.chamber[0] + dx * 0.6), PY(AT.chamber[1] + dy * 0.4), PX(AT.chamber[0] + dx), PY(AT.chamber[1] + dy)); g.stroke(); }          // 岩浆顺着裂隙往上钻
+      // 通到侵入岩体的裂隙：靠岩浆房一头还是炽热的岩浆，靠侵入体一头已经冷却（终点压在侵入岩体下面，接得上）
+      const dk = DIKE.map(([x, y]) => [PX(x), PY(y)]), dline = () => { g.beginPath(); g.moveTo(...dk[0]); g.bezierCurveTo(...dk[1], ...dk[2], ...dk[3]); };
+      let dg = g.createLinearGradient(...dk[0], ...dk[3]); dg.addColorStop(0, '#d8582a'); dg.addColorStop(0.6, '#c8653a'); dg.addColorStop(1, '#cdb3a3');
+      g.strokeStyle = dg; g.lineWidth = 13; dline(); g.stroke();
+      dg = g.createLinearGradient(...dk[0], ...dk[3]); dg.addColorStop(0, '#ffb04a'); dg.addColorStop(0.55, 'rgba(255,176,74,0.35)'); dg.addColorStop(1, 'rgba(255,176,74,0)');
+      g.strokeStyle = dg; g.lineWidth = 4; dline(); g.stroke();
       // 侵入岩体（花岗岩）：浅色，带黑、白、粉的斑点
       const ip = [PX(AT.intrusion[0]), PY(AT.intrusion[1])]; g.save(); g.beginPath(); g.ellipse(ip[0], ip[1], 100, 48, 0.2, 0, 7); g.fillStyle = '#d9c4b6'; g.fill(); g.clip();
       for (let i = 0; i < 900; i++) { g.fillStyle = ['#2c2a2a', '#f6f0ea', '#c98a7a', '#9a8c84'][i % 4]; g.fillRect(ip[0] - 100 + R() * 200, ip[1] - 50 + R() * 100, 2 + R() * 4, 2 + R() * 3); }
@@ -248,6 +257,7 @@ export default {
       else if (proc.startsWith('变质')) pts.push(new THREE.Vector3((a.x + b.x) / 2, Math.min(a.y, b.y) - 0.004, a.z));
       else if (proc.startsWith('压实')) pts.push(new THREE.Vector3(a.x, a.y - 0.008, a.z));
       else if (proc.includes('喷出')) pts.push(new THREE.Vector3(-0.1, 0.06, a.z), new THREE.Vector3(-0.105, ground(-0.105) - 0.004, a.z), new THREE.Vector3(-0.105, ground(-0.105) + 0.012, a.z));          // 顺着通道上来，冲出火山口，再落到地表
+      else if (ROCK[to].at === 'intrusion') for (const t of [0.12, 0.38, 0.62, 0.86]) { const [x, y] = dikeAt(t); pts.push(new THREE.Vector3(x, y, a.z)); }          // 侵入：顺着那条裂隙流上去，到侵入岩体里再凝固
       pts.push(b); return new THREE.CatmullRomCurve3(pts);
     };
     const stepTo = (n) => {

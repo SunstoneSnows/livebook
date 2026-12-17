@@ -29,7 +29,7 @@ export const provenGraniteSand = (path) => path.some((p, i) => p.id === 'granite
 export const EXTRA = ['sedimentary>magma'];          // 图 2.10 没画这根箭头；课本第 24 页：“这三类岩石……熔化，又成为新的岩浆”
 export function nexts(id) {
   const r = ROCK[id], out = [], source = r.origin || id;
-  if (r.kind === 'magma') out.push({ proc: '冷却凝固（在岩石圈里）', to: 'granite', why: '以富硅岩浆侵入后慢慢冷却形成花岗岩为例；不是任意岩浆都能形成花岗岩' }, { proc: '冷却凝固（喷出地表）', to: 'basalt', why: '以玄武质岩浆喷出后冷却形成玄武岩为例；不是任意岩浆都能形成玄武岩' });
+  if (r.kind === 'magma') out.push({ proc: '冷却凝固（在岩石圈里）', to: 'granite', why: '以富硅岩浆沿裂隙等薄弱地带侵入岩石圈上部、慢慢冷却形成花岗岩为例；不是任意岩浆都能形成花岗岩' }, { proc: '冷却凝固（喷出地表）', to: 'basalt', why: '以玄武质岩浆喷出后冷却形成玄武岩为例；不是任意岩浆都能形成玄武岩' });
   if (['igneous', 'sedimentary', 'metamorphic'].includes(r.kind)) {
     const grains = r.composition === 'carbonate' ? ['carbgravel', 'carbsand', 'carbmud'] : r.composition === 'quartz' ? ['sand'] : ['gravel', ['granite', 'gneiss'].includes(source) ? 'sand' : 'lithsand', 'mud'];
     for (const to of grains) out.push({ proc: `抬升、风化、侵蚀、搬运和沉积（${ROCK[to].name}）`, to, why: to === 'sand' ? '跟踪原岩中的石英组分：经风化、搬运和分选，形成以石英为主的砂；不是整块岩石的所有成分都变成石英' : '岩石抬升后风化、侵蚀成碎屑，搬运并沉积；粒径变化不等于物质成分改变，碳酸盐碎屑仍沿碳酸盐路径' });
