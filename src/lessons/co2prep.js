@@ -126,12 +126,14 @@ export default {
     const limeMilk = milky(limeLiq);
     // 桌上：石灰石（盛在表面皿里）和镊子、量筒里的 15 mL 稀盐酸、燃着的木条
     const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.016, 0.004, 24), paint(0xe9edf0)); dish.position.set(-0.03, 0.002, 0.13); group.add(dish);
-    for (let i = 0; i < 6; i++) { const c = inked(new THREE.Mesh(new THREE.DodecahedronGeometry(0.0034, 0), paint(0xe4ddd0, { keep: true })), { width: 0.5 }); c.position.set(-0.03 + (Math.random() - 0.5) * 0.02, 0.006, 0.13 + (Math.random() - 0.5) * 0.016); dish.parent.add(c); }
+    const dishChips = []; for (let i = 0; i < 6; i++) { const c = inked(new THREE.Mesh(new THREE.DodecahedronGeometry(0.0034, 0), paint(0xe4ddd0, { keep: true })), { width: 0.5 }); c.position.set(-0.03 + (Math.random() - 0.5) * 0.02, 0.006, 0.13 + (Math.random() - 0.5) * 0.016); dish.parent.add(c); dishChips.push(c); }
     const tweez = new THREE.Group(); const TW_HOME = new THREE.Vector3(0.0, 0.004, 0.14);
     const tw = inked(new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.002, 0.004), paint(0x8a929e)), { width: 0.6 }); tw.position.x = 0.045; tweez.add(tw);
     const held = inked(new THREE.Mesh(new THREE.DodecahedronGeometry(0.0034, 0), paint(0xe4ddd0, { keep: true })), { width: 0.5 }); held.visible = false; tweez.add(held);
     const twPick = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.02, 0.02), new THREE.MeshBasicMaterial({ visible: false })); twPick.position.x = 0.045; twPick.userData.pick = true; tweez.add(twPick);
     tweez.position.copy(TW_HOME); group.add(tweez);
+    const DISH = dish.position;
+    let twZ = TW_HOME.z, twBack = false;          // 拖镊子的那个竖直面在哪（z）；夹着石灰石抬起来以后滑到试管那个面（z = 0）
     const cyl = new THREE.Group(); const CYL_HOME = new THREE.Vector3(-0.09, 0, 0.14);
     const cylGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.08, 18, 1, true), paint(0xeef6fa, { transparent: true, opacity: 0.4, depthWrite: false })); cylGlass.position.y = 0.04; cylGlass.renderOrder = 9;
     const cylFoot = inked(new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.017, 0.004, 18), paint(0xe9edf0)), { width: 0.6 }); cylFoot.position.y = 0.002;
@@ -164,7 +166,7 @@ export default {
       hold: false, holdT: 0, sealBub: 0, sealWait: false, seal: '', suck: 0,
       x: 0, covered: false, lime: 0, limeGas: 0, test: null, splintIn: false, fullOK: false, demo: false, near: false, earlyOut: false,
       plugK: 0, pourV: 0, twHeld: false, cylHeld: false, stickCarry: null,      // 塞子拔出了多少（0 塞着 → 1 在桌上）、倒进去了多少盐酸（画面）；镊子、量筒、木条在不在手里
-      lay: 0, layK: 0, loadLogged: false, twOut: false,          // 试管：要不要横放、横放到哪一步（见 LIFT）；镊子放完石灰石，先顺着试管抽出来
+      lay: 0, layK: 0, loadLogged: false, twOut: false, twChip: false,          // 试管：要不要横放、横放到哪一步（见 LIFT）；镊子放完石灰石，先顺着试管抽出来
       chipUp: [0, 0, 0, 0, 0], chipDrop: [1, 1, 1, 1, 1],         // 每块石灰石：离管底还有多远（顺着管壁量）；刚放下时从镊子尖落到管壁上（0 → 1）
       cylP: null, cylGo: null, cylAuto: false,                    // 量筒：手在哪、竖着拿到哪；松手以后接着倒完
     });
@@ -256,15 +258,25 @@ export default {
       { obj: tubePick, plane: 'xy', offset: 0, hint: () => (S.plug === 'out' && S.acid ? '点一下：塞紧橡胶塞' : S.acid ? '' : S.plug === 'out' ? (S.lay ? '点一下：慢慢竖起来，放回铁夹上' : '点一下：从铁夹上取下来，横放') : '按住：用手握住试管'),
         onStart: () => A.hold(true), onDrag: () => {}, onEnd: () => A.hold(false), onTap: () => { if (S.plug === 'out' && S.acid) A.plug(); else if (S.plug === 'out') A.lay(); } },      // 倒进盐酸以后：点一下试管就塞紧（不用去桌上找塞子）
       { obj: plugPick, plane: 'xy', offset: 0, hint: () => (S.plug === 'in' ? '点一下：拔出橡胶塞' : '点一下：塞紧橡胶塞'), onTap: () => A.plug(), onStart: () => {}, onDrag: () => {}, onEnd: () => {} },
-      { obj: twPick, plane: 'xy', offset: 0, hint: '拖到试管口：放一小块石灰石', onStart: () => { held.visible = true; S.twHeld = true; },
-        onDrag: (p) => { tweez.position.set(p.x - 0.045, Math.max(0.004, p.y), p.z); },          // 在试管所在的竖直面里拖：手抓的是把手中间（学生拖时 p.z = 0；演示里从桌上一路移过来）
+      // 镊子：先伸进表面皿夹起一小块（尖到了皿里就夹上），抬起来以后再移到试管所在的竖直面里，送到管口（反馈 #78：原来一拿起就到了试管那个面里，够不到表面皿）
+      { obj: twPick, plane: 'xy', get offset() { return twZ; }, hint: () => (S.twChip ? '拖到试管口：放这一小块石灰石' : '拖到表面皿里：夹一小块石灰石'),
+        onStart: () => { S.twHeld = true; twBack = S.twChip; twZ = twBack ? 0 : tweez.position.z; },
+        onDrag: (p) => {
+          tweez.position.set(p.x - 0.045, Math.max(0.004, p.y), p.z);
+          const tip = tweez.position;
+          if (!S.twChip && S.chips < 5 && Math.hypot(tip.x - DISH.x, tip.z - DISH.z) < 0.03 && tip.y < 0.03) { S.twChip = true; sfx.clink({ freq: 2600, gain: 0.03 }); }
+          if (S.twChip && !twBack && tip.y > 0.04) twBack = true;          // 夹着石灰石抬起来了：往试管那边走
+        },          // 在试管所在的竖直面里拖：手抓的是把手中间（学生拖时 p.z = 0；演示里从桌上一路移过来）
         // 镊子尖（原点）到了管口、伸进了横放的管口，或者手里抓的地方到了管口，都算放进去了；松手后镊子先顺着试管抽出来，再滑回桌上
         onEnd: () => {
           const tip = tweez.position.clone(), grab = tip.clone().add(new THREE.Vector3(0.045, 0, 0)), M = mouthNow();
           const inMouth = S.layK === 1 && Math.abs(tip.y - M.y) < 0.012 && Math.abs(tip.z - M.z) < 0.012 && tip.x > M.x - 0.07 && tip.x < M.x + 0.015;
-          if (inMouth || tip.distanceTo(M) < 0.03 || grab.distanceTo(M) < 0.03) A.chip();
-          S.twOut = S.layK === 1 && (inMouth || tip.distanceTo(M) < 0.02);
-          held.visible = false; S.twHeld = false; } },
+          const n0 = S.chips;
+          if (S.twChip && (inMouth || tip.distanceTo(M) < 0.03 || grab.distanceTo(M) < 0.03)) A.chip();
+          const placed = S.chips > n0;
+          if (placed) S.twChip = false;          // 没放进管口就松手：镊子夹着这块石灰石放回桌上
+          S.twOut = placed && (inMouth || tip.distanceTo(M) < 0.02);
+          S.twHeld = false; twBack = false; } },
       { obj: cylPick, plane: 'xy', offset: 0, hint: '拖到试管口：倒入稀盐酸', onStart: () => { S.cylHeld = true; S.cylAuto = false; S.cylP = null; S.cylGo = cyl.position.clone(); },
         onDrag: (p) => { S.cylP = p.clone(); S.cylGo = new THREE.Vector3(p.x, Math.max(cylFloor(p.x), p.y - 0.05), p.z); },      // 竖着拿着走（手抓在量筒中间）
         onEnd: () => {       // 在试管口上方松手：倒完再放回桌上；不能倒的时候说一声为什么
@@ -351,6 +363,9 @@ export default {
         if (!S.lay || S.plugK > 0.95) S.layK = clamp(S.layK + clamp((S.lay ? 1 : 0) - S.layK, -h * v, h * v), 0, 1);
         const q = tubePose(S.layK); tube.position.copy(q.pos); tube.rotation.set(0, 0, q.rz); }
       // 镊子、量筒、木条：松手以后滑回桌上（镊子先顺着横放的试管抽出来）
+      twZ += ((S.twHeld && twBack ? 0 : DISH.z) - twZ) * Math.min(1, h * 8);
+      held.visible = !!S.twChip;
+      dishChips.forEach((c, i) => { c.visible = i < dishChips.length - S.chips - (S.twChip ? 1 : 0); });
       if (!S.twHeld) {
         const M = mouthNow();
         if (S.twOut && tweez.position.x < M.x + 0.012) tweez.position.lerp(new THREE.Vector3(M.x + 0.018, tweez.position.y, tweez.position.z), 0.3);
@@ -511,7 +526,9 @@ export default {
           { name: '握住试管', hold: tubePick, wait: 2 }, { name: '松手', release: tubePick, wait: 2.5 },
           { name: '拔塞子', tap: plugPick },
           { name: '试管横放', tap: tubePick, wait: 2.5 },
-          ...[1, 2, 3].map((i) => ({ name: `放第 ${i} 块石灰石`, drag: twPick, to: () => MOUTH_FLAT.clone().add(new THREE.Vector3(0.039, 0, 0)), wait: 0.8 })),      // 手抓在镊子尖右边 4.5 cm：镊子尖伸进管口 6 mm
+          ...[1, 2, 3].flatMap((i) => [
+            { name: `夹第 ${i} 块石灰石`, drag: twPick, to: () => DISH.clone().add(new THREE.Vector3(0.045, 0.006, 0)), wait: 0.6 },      // 镊子尖伸进表面皿
+            { name: `放第 ${i} 块石灰石`, drag: twPick, to: () => MOUTH_FLAT.clone().add(new THREE.Vector3(0.039, 0, 0)), wait: 0.8 }]),      // 手抓在镊子尖右边 4.5 cm：镊子尖伸进管口 6 mm
           { name: '试管竖起来', tap: tubePick, wait: 5 },
           { name: '倒盐酸', drag: cylPick, to: () => CYL_AIM.clone(), wait: 2 },
           { name: '塞紧', tap: plugPick },
