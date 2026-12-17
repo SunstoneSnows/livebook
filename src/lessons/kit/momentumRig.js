@@ -212,7 +212,7 @@ export function momentumRig({ incline = false } = {}) {
   });
   box(rail, 0.19, 0.006, 0.024, 0, 0.063, 0.052, 0x778580);
   label(rail, '10 mm 遮光片   +x →', 0, 0.067, 0.052, 0.18, 0.02);
-  const weight = incline ? null : box(group, 0.037, 0.015, 0.027, 0, 0, 0, 0x9c8060);
+  const weight = incline ? null : box(group, 0.037, 0.015, 0.027, 0, 0, 0, 0xd6a63c);      // 黄铜砝码：和木座的棕色分得开，一眼找得到
   if (weight) label(weight, '100 g', 0, 0.0077, 0, 0.034, 0.02);
   if (!incline) box(group, 0.16, 0.009, 0.074, 0.49, 0.0045, 0.16, 0x997c5a);
   const sleeves = incline

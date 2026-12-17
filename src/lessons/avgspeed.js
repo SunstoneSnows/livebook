@@ -13,7 +13,7 @@ const G0 = 9.8, LEN = 0.8, TH = (4 * Math.PI) / 180, MU = 0.01;
 const ACC = G0 * (Math.sin(TH) - MU * Math.cos(TH));
 const SCALE = 0.5;   // 模型：1 m 斜面画成 0.5 m（刻度尺按真实厘米标）
 const CAR = 0.04;    // 小车长（真实的 4 cm 画成 2 cm）
-const BAD_LATE = 0.5; // 听到“啪”以后超过 0.5 s 才按停表，这次计时就算不准
+const BAD_LATE = 1.0; // 撞上金属片以后超过 1 s 才按停表，这次计时就算不准（正常反应加上页面延迟约零点几秒，不能算晚）
 
 function clack() {
   const a = audio(), n = Math.floor(a.sampleRate * 0.05), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
@@ -104,8 +104,14 @@ export default {
     const showCard = () => card.loc(group, 0.02, 0.16, 0.085).text(S.last).show(!!S.last && !S.moving && !S.timing);
     let G = null;
     const plateS = () => (S.plate === 'end' ? LEN : LEN / 2);
+    // 撞上金属片那一刻看得见：金属片一晃，旁边跳出“啪！”（手机静音也知道该按停表了）
+    const bang = tag('啪！', 'pill');
+    bang.show(false);
+    let bangT = 0;
     const layout = () => {
       plate.position.set(plateS() * SCALE + 0.002, 0.015, 0);
+      plate.rotation.z = bangT > 0 ? Math.sin(bangT * 60) * 0.18 * bangT : 0;
+      bang.loc(incline, plateS() * SCALE + 0.01, 0.05, 0).show(bangT > 0);
       cart.position.set(S.s * SCALE, 0, 0);
       drawWatch(S.watch, S.timing);
     };
@@ -114,7 +120,7 @@ export default {
     const release = () => {
       if (S.moving || S.timing) return;
       S.s = S.start; S.v = 0; S.t = 0; S.watch = 0; S.moving = true; S.timing = true; S.hit = false; G?.ask?.hide();
-      status('小车下滑了，停表开始走……听到“啪”的一声（小车撞上金属片）就<b>点停表</b>。');
+      status('小车下滑了，停表开始走……小车撞上金属片“啪”的一声（听到声音或看到金属片一晃）就<b>点停表</b>。');
     };
     const stopWatch = () => {
       if (!S.timing) { if (!S.moving) { S.watch = 0; S.s = S.start; layout(); status('停表清零了，小车放回原处。'); } return; }
@@ -173,7 +179,7 @@ export default {
                   S.n++;
                   tb.add([`第 ${S.n} 次 · ${name}` + (bad ? `（不采用：停表晚按了约 ${late.toFixed(1)} s，时间偏大）` : ''), s.toFixed(2), t.toFixed(1), bad ? '—' : v.toFixed(2)]);
                   S.last = bad ? `第 ${S.n} 次 ${name}：不采用（停表晚按约 ${late.toFixed(1)} s）` : `第 ${S.n} 次 ${name}　s ${s.toFixed(2)} m　t ${t.toFixed(1)} s　v ${v.toFixed(2)} m/s`;
-                  if (bad) { ui.status(`第 ${S.n} 次：你听到“啪”以后约 ${late.toFixed(1)} s 才按停表，测到的时间比小车实际用的时间长很多，<b>这组数据不采用</b>。重测一次${name}，听到撞击声马上按停表。`); return; }
+                  if (bad) { ui.status(`第 ${S.n} 次：小车撞上金属片以后约 ${late.toFixed(1)} s 才按停表，测到的时间比小车实际用的时间长很多，<b>这组数据不采用</b>。重测一次${name}，听到撞击声马上按停表。`); return; }
                   const warn = '';
                   if (S.start > 0) {
                     const v3 = S.data.v3;
@@ -205,7 +211,7 @@ export default {
             });
           });
         } }]);
-        ui.controls.append(note('<b>点小车</b>释放它（停表同时开始走），听到“啪”就<b>点停表</b>。<b>拖金属片</b>换到中点；<b>拖小车</b>换出发点。面板按钮也可以。'), pl.el, st.el, btn.el, ask.el, out.el, calc.el);
+        ui.controls.append(note('<b>点小车</b>释放它（停表同时开始走），听到或看到“啪”就<b>点停表</b>。<b>拖金属片</b>换到中点；<b>拖小车</b>换出发点。面板按钮也可以。'), pl.el, st.el, btn.el, ask.el, out.el, calc.el);
         ui.data.append(tb.el);
         ui.status('金属片在斜面底端。<b>点小车</b>释放它，听到撞击声就<b>点停表</b>。');
       },
@@ -214,9 +220,10 @@ export default {
           const n = 10, h = dt / n;
           for (let i = 0; i < n && S.moving; i++) {
             S.v += ACC * h; S.s += S.v * h;
-            if (S.s >= plateS()) { S.s = plateS(); S.v = 0; S.moving = false; S.hit = true; S.hitT = S.watch + (i + 1) * h; clack(); }
+            if (S.s >= plateS()) { S.s = plateS(); S.v = 0; S.moving = false; S.hit = true; S.hitT = S.watch + (i + 1) * h; bangT = 0.7; clack(); }
           }
         }
+        bangT = Math.max(0, bangT - dt);
         if (S.timing) S.watch += dt;
         if (S.timing && S.watch > 12) { S.timing = false; status('停表走了好久——听到撞击声要及时按停表。点停表清零再来。'); }
         layout(); showCard();

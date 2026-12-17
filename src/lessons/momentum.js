@@ -167,7 +167,7 @@ export default {
       const say = (s, obj) => tell(prefix + s, obj);
       if (bar.finished) return say('三组数据都已核对，可以掀开课本原文。');
       if (bar.current === 'mass') {
-        if (ballast === null) return say('把 100 g 砝码拖到任一滑块上，使两块质量不同。', rig.weight);
+        if (ballast === null) return say('把右边木座上的 100 g 砝码拖到任一滑块上，使两块质量不同。', rig.weight);
         if (onScale()) {
           if (masses[pan] === null) return say('从天平屏上读出总质量，连同砝码一起计入。', rig.lcd);
           mark(homeX[pan]);

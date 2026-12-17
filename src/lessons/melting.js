@@ -64,11 +64,12 @@ export default {
     tube.add(solid, liq);
     tube.position.set(-0.012, cup.position.y + 0.015, 0);
     group.add(tube);
-    // 在杯口以上夹住试管，让夹圈贴住管壁。
+    // 在杯口上方一点夹住试管，让夹圈贴住管壁。
+    // 温度计用实验室常见的 −20～110 ℃ 长温度计：要读的 26～80 ℃ 都在杯口和铁夹上面，读数时刻度不被挡
     const gripR = 0.012;
     const gripX = tube.position.x - rodX;
-    st.clamp(tube.position.y + 0.105, gripX, { ring: true, r: gripR });
-    const th = thermometer({ min: 0, max: 100, length: 0.2 });
+    st.clamp(cup.position.y + 0.09 + 0.011, gripX, { ring: true, r: gripR });
+    const th = thermometer({ min: -20, max: 110, length: 0.3 });
     th.position.set(tube.position.x, tube.position.y + 0.008, 0);
     th.scale.setScalar(0.85);
     group.add(th);
@@ -154,6 +155,7 @@ export default {
         this._G = G;
         ui.status('点燃酒精灯（点灯或按钮）。每到整分钟，读一次温度计、看一次状态。');
       },
+      debug: { S },
       update(dt, t) {
         lamp.flame.setOn(S.heat);
         tLamp.loc(group, lamp.position.x + 0.05, 0.03, 0.03).text(S.heat ? '点一下熄灭' : '点酒精灯点火');

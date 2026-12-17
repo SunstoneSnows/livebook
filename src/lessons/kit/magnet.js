@@ -161,29 +161,44 @@ export function fieldLines(poles, { n = 12, bounds = [-0.16, 0.16, -0.11, 0.11],
     const a = (i / (n * 3)) * Math.PI * 2 + 0.05;
     for (const r of [0.014, 0.02]) { const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r; if (!inside?.(x, z, 0.001)) { seeds.push([x, z]); break; } }
   }
-  const step = Math.max(1, Math.floor(seeds.length / n));
-  for (let i = 0; i < seeds.length; i += step) {
-    let [x, z] = seeds[i];
+  // 顺着磁场（dir = 1，从 N 极往外）或逆着磁场（dir = −1，从 S 极往回）走一条线；返回点和终点在哪（'S' / 'N' / 'out' 出了范围 / 'body' 撞上磁体）
+  const trace = ([x, z], dir) => {
     const pts = [new THREE.Vector3(x, y, z)];
-    let out = !inside?.(x, z, 0);
+    let out = !inside?.(x, z, 0), end = 'out';
     for (let k = 0; k < 1500; k++) {
       const [bx, bz] = fieldAt(poles, x, z), B = Math.hypot(bx, bz) || 1;
-      x += (bx / B) * 0.0015; z += (bz / B) * 0.0015;
+      x += (dir * bx / B) * 0.0015; z += (dir * bz / B) * 0.0015;
       const ins = inside?.(x, z, 0);
-      if (!ins) out = true; else if (out) break;        // 从磁体里出来以后，再碰到磁体就停
-      if (x < bounds[0] || x > bounds[1] || z < bounds[2] || z > bounds[3]) break;
-      if (S.some((p) => Math.hypot(p.x - x, p.z - z) < 0.004)) break;
+      if (!ins) out = true; else if (out) { end = 'body'; break; }        // 从磁体里出来以后，再碰到磁体就停
+      if (x < bounds[0] || x > bounds[1] || z < bounds[2] || z > bounds[3]) { end = 'out'; break; }
+      if ((dir > 0 ? S : N).some((p) => Math.hypot(p.x - x, p.z - z) < 0.004)) { end = dir > 0 ? 'S' : 'N'; break; }
       if (!ins) pts.push(new THREE.Vector3(x, y, z));
       else if (!out) pts[0].set(x, y, z);
     }
-    if (pts.length < 4) continue;
+    return { pts, end };
+  };
+  const draw = (pts) => {
+    if (pts.length < 4) return;
     g.add(polyline(pts, { width: 2, color }));
-    // 箭头：线的中间
+    // 箭头：线的中间，顺着磁场方向
     const mi = Math.floor(pts.length * 0.45), p0 = pts[mi], p1 = pts[Math.min(pts.length - 1, mi + 3)];
     const ar = new THREE.Mesh(new THREE.ConeGeometry(0.0025, 0.007, 8), new THREE.MeshBasicMaterial({ color }));
     ar.position.copy(p0);
     ar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p1.clone().sub(p0).normalize());
     g.add(ar);
+  };
+  const step = Math.max(1, Math.floor(seeds.length / n));
+  for (let i = 0; i < seeds.length; i += step) draw(trace(seeds[i], 1).pts);
+  // S 极那一边：从 N 极出来的线有的先出了画的范围，回不到 S 极——再从 S 极逆着磁场往回描，
+  // 只留出了范围的那些（回到 N 极的线上面已经画过），这样两极都有磁感线：从 N 极出来，回到 S 极
+  if (S.length) {
+    const sx = S.reduce((s, p) => s + p.x, 0) / S.length, sz = S.reduce((s, p) => s + p.z, 0) / S.length, back = [];
+    for (let i = 0; i < n * 3; i++) {
+      const a = (i / (n * 3)) * Math.PI * 2 + 0.05;
+      for (const r of [0.014, 0.02]) { const x = sx + Math.cos(a) * r, z = sz + Math.sin(a) * r; if (!inside?.(x, z, 0.001)) { back.push([x, z]); break; } }
+    }
+    const bstep = Math.max(1, Math.floor(back.length / n));
+    for (let i = 0; i < back.length; i += bstep) { const t = trace(back[i], -1); if (t.end === 'out') draw(t.pts.reverse()); }
   }
   return g;
 }
