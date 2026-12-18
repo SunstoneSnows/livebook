@@ -13,7 +13,7 @@ export function websitePublic(builtAt) {
     config({ root = process.cwd(), publicDir = 'public' }) {
       const base = path.resolve(root, publicDir);
       const covers = fs.readdirSync(path.join(base, 'books')).flatMap(id =>
-        ['mid', 'hi'].map(size => id + '/' + size).filter(key =>
+        coverSizes.map(size => id + '/' + size).filter(key =>
           fs.existsSync(path.join(base, 'books', key, '000.jpg'))));
       return { define: { __DESK_FILES__: JSON.stringify({
         covers, group: fs.existsSync(path.join(base, 'brand', 'wechat-qr.png')),
