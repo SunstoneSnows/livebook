@@ -199,6 +199,10 @@ async function main(){
      const reversing=[steam.stats(5,9),steam.stats(12,14),steam.stats(16,18.8)]
      const train=await hear({x:ShanPlaces.lookup.rail.pin[0],z:6,span:12,yaw:0},{duration:16,rate:48000})
      const rail=[train.stats(.5,1.6),train.stats(3.2,4.2),train.stats(10.1,11.4),train.stats(13.7,14.6)]
+     // Listen from the default bridge view and one pullback. A passing
+     // wheel joint should rise above the river and the steady rail wash.
+     const bridge=ShanPlaces.pose(ShanPlaces.lookup.rail.view)
+     const crossings=[await presence(bridge),await presence({...bridge,span:140})]
      const jump=await hear('rail',{duration:5,change:(t,sound)=>{
        if(t>=4)sound.dispose()
        else if(t>=2&&t<2.81){sound.stop();return false}
@@ -294,7 +298,7 @@ async function main(){
      sea.recording=(await surge({},{playing:true})).stats()
      const ebb=await hear('foam',{rate:24000,change:t=>({swell:1,surf:t>.95&&t<1.7?1:0})})
      sea.ebb=[ebb.stats(1.49,1.68),ebb.stats(1.88,2.04),ebb.stats(2.9,3.18)]
-     return {levels,cycle,far,turn,distant,held,edges,reversing,rail,switchSide,eras,skim,rests,facing,sea,panorama,steppe,scenes}
+     return {levels,cycle,far,turn,distant,held,edges,reversing,rail,crossings,switchSide,eras,skim,rests,facing,sea,panorama,steppe,scenes}
    })
    if(process.env.VERBOSE)console.dir(results,{depth:null})
    const {levels,far,turn,distant,held,edges,reversing,rail,switchSide,eras,skim,rests,facing,sea,panorama,steppe}=results
@@ -345,6 +349,8 @@ async function main(){
    assert(rail[0].pan<-.08&&rail[1].pan>.08,'train passes from left to right')
    assert(rail[2].pan<-.08,'train on the opposite track heads west')
    assert(rail[3].rms<rail[0].rms*.58,'trains recede')
+   for(const pass of results.crossings)
+     assert(pass.db>0&&pass.db<10&&pass.peak<.18,'train from the riverbank '+JSON.stringify(pass))
    assert(switchSide[1].rms<switchSide[0].rms*.09,'inactive side still sounding')
    assert(switchSide[2].peak<1e-6&&switchSide[3].rms>switchSide[0].rms*.55,'mute and return')
    assert(switchSide[4].peak<1e-6,'dispose')
