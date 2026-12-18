@@ -898,6 +898,7 @@ function mount(host,initial={}){
    return m.index===ShanCourse.region(world,u)
  }
  function zoom(p,k,aim){
+   recite.release(p)
    if(k>=1&&p.entire)return
    if(p.goal.desk)return setDesk(p,0,0,1/k,aim)
    // A continuous pinch or wheel movement has one departure point.
@@ -1024,7 +1025,33 @@ function mount(host,initial={}){
    if(window.Listening?.now())Listening.close()
    ear?.red('end')
    ear?.cadenceNow()&&ear.cadence().stop()
- },toast)
+ },toast,{
+   available:p=>!artwork&&views.length===1&&p===active(),
+   cancel(p,audio){
+     if(p.flight?.voice===audio)commit(p)
+     p.lastChoice=undefined
+   },
+   move(p,{cue,place,seconds,pose},audio){
+     if(artwork||p!==active()||views.length!==1||p.paper.inert)return
+     const to=Object.assign(placePose(lookup[place],cue,p),pose)
+     if(to.hand)return
+     const from=copy(p.at)
+     fly(p,to,place,false,cue)
+     // A narrated move should not trigger a second, competing sound.
+     p.listenFor=null
+     // fly() snaps identical poses. The weather can still be in motion.
+     if(!reduce&&!p.flight&&to.wet!=null&&from.wet!==to.wet){
+       p.at.wet=from.wet
+       p.flight={from,peak:p.at.span,sight:place}
+     }
+     if(p.flight){
+       const f=p.flight
+       f.start=performance.now()
+       f.duration=seconds*1000
+       if(!audio.paused){f.voice=audio;f.voiceStart=audio.currentTime}
+     }
+   }
+ })
  let wind=null
  function stillWind(){
    if(!wind)return
@@ -1190,6 +1217,8 @@ function mount(host,initial={}){
    const a=p.at,b=p.goal,f=p.flight
    let t=1-exp(-dt*10.3),from=a
    if(f){
+     // Pause, buffering and playback speed also govern a narrated move.
+     if(f.voice)f.start=now-(f.voice.currentTime-f.voiceStart)*1000
      from=f.from;t=ease(limit((now-f.start)/max(1,f.duration),0,1))
      if(t>=1){
        p.flight=null
@@ -1212,7 +1241,7 @@ function mount(host,initial={}){
      if(t<.5)held(from).interpolate(a,{},2*t,f,from)
      else held(b).interpolate(a,b,2*t-1,f,{})
    }else held(b.piece?b:from).interpolate(a,b,t,f,from)
-   a.wet=between(a.wet||0,b.wet||0,reduce?1:1-exp(-dt*1.81))
+   a.wet=f?.voice?between(from.wet||0,b.wet||0,t):between(a.wet||0,b.wet||0,reduce?1:1-exp(-dt*1.81))
    if(abs(a.wet-(b.wet||0))<.001)a.wet=b.wet||0
    const level=b.highWater||0
    a.highWater=between(from.highWater||0,level,reduce?1:f?t:1-exp(-dt*1.35))
@@ -1372,11 +1401,11 @@ function mount(host,initial={}){
    touch()
  }
  function walk(dt){
-   if(!keys.size||artwork||host.inert||active().at.hand||active().at.piece)return
+   if(!keys.size||(keys.size===1&&keys.has('shift'))||artwork||host.inert||active().at.hand||active().at.piece)return
    const p=active(),a=p.at
    const key=(k,alt)=>Number(keys.has(k)||keys.has(alt))
    const dx=key('d','arrowright')-key('a','arrowleft'),dz=key('s','arrowdown')-key('w','arrowup')
-   commit(p)
+   recite.release(p);commit(p)
    const speed=dt*(a.span>7?max(6,a.span*.67):keys.has('shift')?6:2.72)
    if(!a.ribbon||!unfurl(p,dx*dt*.52,dz*dt*.61))shift(p,dx*speed,dz*speed)
    turn(p,dt*(key('q')-key('e')),0)
@@ -1640,7 +1669,7 @@ function mount(host,initial={}){
        '<small>'+ShanAddress.signature(entry,s)+'<i>全文</i></small>'
    }else p.poem.replaceChildren()
    if(p.body&&!p.flight){
-     ShanRead.select(p.body,p.reading===entry?.id?entry.cue:null)
+     if(!recite.tracking(p))ShanRead.select(p.body,p.reading===entry?.id?entry.cue:null)
      ShanThreads.offer(p,views[1-views.indexOf(p)])
    }
    const local=[...(s?.works||[])]
@@ -1894,6 +1923,7 @@ function mount(host,initial={}){
      return
    }
    if(action==='recite')return recite.toggle(artwork?silk.page:p,e.target.closest('button'),arg)
+   if(action==='followVoice')return recite.follow(p)
    if(!['look','tools','in','out','tour','link','again','driftCup'].includes(action))recite.stop()
    if(action==='wind')return hearWind(e.target.closest('button'),arg)
    if(wind)stillWind()
@@ -2257,6 +2287,7 @@ function mount(host,initial={}){
    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
    const interrupting=!!p.flight
    const unrolled=!artwork&&p.entire&&!p.flight
+   recite.release(p)
    if(!artwork&&!unrolled)commit(p)
    else if(artwork)silk.stop()
    else {intro=false;touch()}
@@ -2430,6 +2461,7 @@ function mount(host,initial={}){
    if(gather.active||beside.active){e.preventDefault();return}
    e.preventDefault();changed()
    const p=under(e);toggleTools(false);wake()
+   recite.release(p)
    if(p.at.desk&&!artwork){
      setDesk(p,-e.deltaX,0,exp(limit(-e.deltaY*(e.ctrlKey?.011:.0028),-.5,.5)),localPoint(p,e))
      return
@@ -2512,6 +2544,7 @@ function mount(host,initial={}){
      }
    }
    if(active().goal.piece&&k.startsWith('arrow')){
+     recite.release(active())
      const x=Number(k==='arrowright')-Number(k==='arrowleft')
      const y=Number(k==='arrowdown')-Number(k==='arrowup')
      e.preventDefault();held(active().goal).gesture(active().goal,.024*x,.039*y,1);touch();return
@@ -2794,7 +2827,7 @@ function notes(){
 </nav>
 <details class="shan-guide"><summary>游卷指南</summary>
 <p>横向展卷，看不同的年代。走入同一个时代，向山间、城里或海边去。</p>
-${Object.keys(ShanRecitations).length?'<p>有朗读的篇目可点按收听。字色随声音移动，点景句可换到那一句。</p>':''}
+${Object.keys(ShanRecitations).length?'<p>点朗读，画面会跟着读到的诗文走。有些句子可以点按跳读。自己拖动画面时，朗读继续，点「随诗入景」可恢复跟随。</p>':''}
 <p>拖动山河游览，点年代题签进入当地景色。「全卷」可以退远。默认随手平移，缩放由你掌握。可在右上角书案开启「循景」，再悬停或按住拖动预览，也可用方向键挑选景色。把一个年代名拖到另一个，两处便可并看。</p>
 <p>走近后可以纵向游览同一时期的别处。滚轮或双指改变远近。点楼台、舟船或题字可以走近，途中拖一下就能停下。来到人身边，拖动环顾，点地面或用方向键行走。</p>
 <p>点题句或诗名就地展开全文。翻读时景色留在原处，点金色的句子才会移步。横向拖出一句，原文留在这里，另一半长卷就展开那句里的景色。地名也能拖开并看。收起再展开，仍在刚才读到的地方。点画名，拖动画卷。用「对照」把原画和眼前的景放在一起，左右推移交界。点「并看」可以折卷，两处时空各自游览，合卷时保留刚刚触碰的一侧。</p>

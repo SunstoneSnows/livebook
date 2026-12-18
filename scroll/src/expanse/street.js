@@ -288,7 +288,7 @@ window.ShanStreet.prepare=function*(T,root){
    }else box(-.562,.849,0,.396,.196,.277,0xab7540)
    // Fitted jacket, collar and head. The hips rest over the saddle.
    const lean=[.034,-.025,.086,.03,.005,.06][i],h=i%2?.016:0
-   const shape=[[-.14,.961,.122,.153],[-.13,1.037,.135,.174],[-.093,1.16,.118,.157],
+   const shape=[[-.14,.958,.133,.192],[-.13,1.037,.135,.203],[-.093,1.16,.118,.157],
      [-.015+lean,1.316+h,.136,.182],[.012+lean,1.434+h,.11,.192],[.039+lean,1.482+h,.083,.093]]
    grid(5,12,(u,v,j)=>{
      const [x,y,w,d]=shape[j]
@@ -302,8 +302,13 @@ window.ShanStreet.prepare=function*(T,root){
    oval(hx+.092,hy-.018,0,.028,.023,.021,skin,9)
    if(i%2===0)oval(hx-.139,hy-.016,0,.062,.066,.059,hair,10)
    if(i===1||i===4){
-     oval(hx-.007,hy+.094,0,.123,.084,.113,cream,10)
-     oval(hx+.09,hy+.058,0,.108,.012,.104,cream,10)
+     // A continuous lower edge keeps the hair under the cap.
+     const crown=[[.047,.78],[.047,1],[.067,1],[.104,.94],[.141,.76],[.168,.46],[.18,0]]
+     grid(crown.length-1,16,(u,v,j)=>{
+       const [y,r]=crown[j],x=r*cos(tau*v)
+       point([hx-.016+.134*x,hy+y+.008*x,.117*r*sin(tau*v)],cream,.65+.44*u)
+     })
+     oval(hx+.097,hy+.055,0,.104,.009,.1,cream,14)
    }
    if(i===0||i===3){
      oval(hx-.044,hy-.143,0,.115,.044,.124,0xd74d2f,12)
@@ -312,14 +317,20 @@ window.ShanStreet.prepare=function*(T,root){
    for(const s of both){
      oval(hx-.018,hy-.017,.09*s,.019,.03,.016,skin)
      oval(hx+.081,hy+.002,.049*s,.006,.007,.008,hair)
-     const shoulder=[lean,1.398+h,.164*s],elbow=[.087+lean,1.135,.241*s],wrist=[.305,1.039,.226*s]
+     const elbow=[.087+lean,1.135,.241*s],wrist=[.305,1.039,.226*s]
      spar([.345,1.028,.235*s],[.26,1.036,.234*s],.021,ink)
-     spar(shoulder,elbow,.073,coat,.05,8)
-     oval(...shoulder,.076,.077,.07,coat);oval(...elbow,.055,.053,.05,coat)
+     // Carry the sleeve into the jacket instead of a ball at the shoulder.
+     const sleeve=[[.087,1.135,.241,.05],[.043,1.267,.201,.063],
+       [.009,1.386+h,.162,.074],[.004,1.427+h,.152,.069],[.017,1.456+h,.121,.045],[.03,1.461+h,.08,.022]]
+     grid(sleeve.length-1,10,(u,v,j)=>{
+       const [x,y,z,r]=sleeve[j],d=r*sin(tau*v)
+       point([lean+x+r*cos(tau*v),y-.32*d*s,s*z+d],coat,.88+.19*u)
+     })
+     oval(...elbow,.055,.053,.05,coat)
      spar(elbow,wrist,.055,coat,.04,8)
      oval(...wrist,.049,.038,.039,skin)
    }
-   oval(-.134,1.004,0,.145,.066,.16,pants)
+   oval(-.134,1.004,0,.114,.066,.16,pants)
    return b
  }
  const count=24,people=[],parts=[]

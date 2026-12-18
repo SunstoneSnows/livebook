@@ -758,6 +758,8 @@ body.zen .shan-profile,.shan:is(.dipping,.reading) .shan-profile,
 /* The voice stays in the margin of the text, never over the landscape. */
 .shan-proof:has(.shan-recital){gap:.45em}
 .shan-proof:has(.shan-recital) .draw-aside{display:none}
+.shan-proof:has([data-shan=followVoice])>span{display:none}
+.shan .shan-proof [data-shan=followVoice]{white-space:nowrap;color:#ffe4ae;letter-spacing:.08em}
 .shan-proof:has(.shan-recital)>button:last-child{white-space:nowrap}
 .shan-recital{display:flex;flex:none;align-items:center;gap:.58em}
 .shan-recital small{font-size:max(.57em,11px);letter-spacing:.07em;color:#e7d5b5}
@@ -773,6 +775,8 @@ body.zen .shan-profile,.shan:is(.dipping,.reading) .shan-profile,
 .shan-fragments .reading-aloud{color:#ffda8e}
 @container(max-width:400px){
  .shan-recital{gap:.35em}
+ .shan-proof:has([data-shan=followVoice]){flex-wrap:wrap;gap:.25em}
+ .shan-proof:has([data-shan=followVoice]) .shan-recital small{display:none}
  .shan-scroll[data-work=pipa] .shan-proof:has(.shan-thread) .shan-recital small{display:none}
  .shan-proof:has(.shan-recital){margin-inline:.85em .45em}
 }

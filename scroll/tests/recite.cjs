@@ -4,8 +4,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const base=process.env.ASTRA_URL||'http://127.0.0.1:8763/'
 function edition(){
  const scope=vm.createContext({});scope.window=scope
+ // Match serve.py --readings-from without copying recordings into Git.
+ const media=path.resolve(process.env.ASTRA_READINGS||path.join(__dirname,'..'))
+ const legacy=fs.existsSync(path.join(media,'expanse/recitations.js'))
  for(const f of ['data/content/poems.js','data/content/collection.js','src/expanse/recitations.js','src/expanse/recite.js'])
-   vm.runInContext(fs.readFileSync(path.resolve(__dirname,'..',f),'utf8'),scope)
+   vm.runInContext(fs.readFileSync(f.endsWith('recitations.js')?path.join(media,legacy?'expanse/recitations.js':f):path.resolve(__dirname,'..',f),'utf8'),scope)
  const texts={...scope.POEMS,boya:vm.runInContext('DB.boya.text',scope)}
  const {ShanRecitations:tables}=scope,han=s=>[...s.matchAll(/\p{Script=Han}/gu)]
  const start=han(texts.pipa.split('浔阳江头夜送客')[0]).length
@@ -31,7 +34,7 @@ function edition(){
      count++
    }
    // CBR 80 kbps. Account for the ID3 header, encoder delay and final frame.
-   const bytes=fs.statSync(path.resolve(__dirname,'../assets/sound/readings',key+'.mp3')).size
+   const bytes=fs.statSync(path.join(media,legacy?'sound/readings':'assets/sound/readings',key+'.mp3')).size
    assert(Math.abs(bytes-t.at(-2)*10)<1800,key)
  }
  console.log(Object.keys(texts).length,'works,',Object.keys(tables).length,'listed tracks,',count,'aligned passages')
@@ -42,7 +45,7 @@ async function run(phone){
    ?(await import('../../tools/qa-deps.mjs')).requireTool('playwright-core'):require('playwright')
  const b=await (phone?webkit:chromium).launch(phone?{executablePath:process.env.WEBKIT_PATH}:{args:['--enable-gpu','--ignore-gpu-blocklist','--use-angle=metal']})
  try{
-   const p=await b.newPage({viewport:phone?{width:375,height:812}:{width:1280,height:760},hasTouch:phone,reducedMotion:'reduce'})
+   const p=await b.newPage({viewport:phone?{width:375,height:812}:{width:1280,height:760},hasTouch:phone,reducedMotion:phone?'reduce':'no-preference'})
    const errors=[],requested=[]
    p.on('pageerror',e=>errors.push(e.message))
    p.on('request',r=>{if(r.url().includes('/sound/readings/'))requested.push(r.url())})
@@ -103,6 +106,41 @@ async function run(phone){
    }
    await hit(button('closeText'))
    await p.waitForFunction(()=>clips.every(c=>c.paused)&&!CSS.highlights?.has('shan-voice'))
+   if(tables.westWeather){
+     await open('westBoat?eye=301,346,2.83,0.78,-0.068,0','westWeather')
+     await play('westWeather')
+     const view=()=>p.evaluate(()=>snapshot().state.views[0])
+     await p.waitForFunction(()=>snapshot().state.views[0].chosen==='westCup')
+     assert.equal(await button('followVoice').count(),0)
+     await p.mouse.move(phone?184:860,240)
+     await p.mouse.down()
+     await p.mouse.move(phone?253:955,260,{steps:5})
+     await p.mouse.up()
+     await button('followVoice').waitFor()
+     await active('山色空蒙')
+     const manual=await view()
+     assert.equal(manual.at.wet,0)
+     assert(!await p.evaluate(()=>clips.at(-1).paused))
+     await hit(button('followVoice'))
+     await p.waitForFunction(()=>snapshot().state.views[0].at.wet>.97)
+     const back=await view()
+     assert.equal(back.history.length,manual.history.length)
+     assert(Math.abs(back.at.x-300.19)<.1)
+     await p.waitForFunction(()=>snapshot().state.views[0].chosen==='westBoat')
+     assert.equal(await button('followVoice').count(),0)
+     await hit(button('closeText'))
+   }
+   if(tables.fall){
+     await open('inn?eye=803,1,22,-0.37,0.048,0','fall')
+     await play('fall')
+     const historySize=()=>p.evaluate(()=>snapshot().state.views[0].history.length)
+     const before=await historySize()
+     await active('古道西风瘦马')
+     await p.waitForFunction(()=>snapshot().state.views[0].chosen==='horse')
+     await p.waitForFunction(()=>snapshot().state.views[0].chosen==='inn')
+     assert.equal(await historySize(),before)
+     await hit(button('closeText'))
+   }
    await open('redBoat?eye=585.13,107,3.86,-0.145,-0.14,0.12','red')
    if(tables.red)await play('red')
    await hit(button('wind:dongxiao'))

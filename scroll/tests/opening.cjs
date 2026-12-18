@@ -135,6 +135,27 @@ async function check(engine){
    // Block the first request in a clean context and use the offered retry.
    for(const directory of [false,true]){
      const urlToOpen=directory?new URL('progress.html?book=818068db3c20fa33&sub=语文&directory=1&start=letter&other=fuchun',url).href:url+'#shan/tang'
+     // Pages injects a deferred analytics tag. A content blocker can reject
+     // it before window.load, while the real reader is still only preloaded.
+     const blocked=await browser.newPage(options)
+     const beacon='https://static.cloudflareinsights.com/beacon.min.js'
+     let rejected=false
+     await blocked.route('**/*',async route=>{
+       if(route.request().url()===beacon){
+         rejected=true
+         return route.abort('blockedbyclient')
+       }
+       if(!route.request().isNavigationRequest())return route.continue()
+       const response=await route.fetch()
+       const body=(await response.text()).replace('</body>',`<script defer src="${beacon}"></script></body>`)
+       return route.fulfill({response,body})
+     })
+     await blocked.goto(urlToOpen)
+     assert(rejected,'The analytics request must actually be blocked')
+     await blocked.locator(directory?'[data-bind]':'.mountains').first().waitFor({timeout:15000})
+     await blocked.locator(directory?'#guide-opening':'#shan-opening').waitFor({state:'detached'})
+     await blocked.close()
+
      const retry=await browser.newPage(options)
      retry.setDefaultTimeout(12000)
      retry.on('pageerror',e=>errors.push(e.message))

@@ -787,13 +787,17 @@ window.ShanSoundscape=function(ac,out,noise){
      }
      const doppler=1-side*speed*dx/(343*d)
      const pulse=.94+.09*cos(tau*run/pitch)+.06*cos(tau*run*2/pitch)
+     // From the bank the wheels used to blend into the water. Bring
+     // out the paired impacts more than the continuous rush. Do not
+     // carry that extra sound into the carriage or the distant scroll.
+     const crossing=pos.rail?0:fade(160,66,d)*fade(285,146,span)*fade(110,38,abs(dz))
      a.roll(146*doppler,.224*pulse);a.hiss(1274*doppler,.037*pulse)
      approach(a.ch.cutoff,740+4160*pass,.14)
      approach(a.ch.pan,.87*(dx*cos(yaw)-dz*sin(yaw))/d,.1)
-     approach(a.ch.gain,pass,.128)
+     approach(a.ch.gain,pass*(1+.68*crossing),.128)
      const car=floor((front+scroll.bridge-x)*side/pitch)
      if(ac.currentTime>=holdUntil&&car!==a.car&&car>=0&&car<6){
-       const knock=.036+.033*horizon
+       const knock=(.036+.033*horizon)*(1+1.14*crossing)
        a.ch.hit('axle',knock,0,doppler);a.ch.hit('axle',knock*.731,2.42/speed,doppler)
      }
      a.car=car

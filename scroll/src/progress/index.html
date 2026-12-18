@@ -56,6 +56,8 @@ window.GuideOpening=(function(){
    button.hidden=false
  }
  function error(e){
+   // 网页版只有动态插入的主脚本是清单必需的。源码版仍检查各个脚本。
+   if(reader&&e.target.tagName==='SCRIPT'&&e.target!==script)return
    if(!failed&&e.target===script&&!retried)retryScript=true
    if(e.target===window||e.target.tagName==='SCRIPT'||e.target.rel==='stylesheet')fail()
  }
