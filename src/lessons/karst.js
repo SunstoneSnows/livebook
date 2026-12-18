@@ -128,6 +128,7 @@ export default {
     const makeKit = (C3) => { C3.kit = {}; for (const n of STAL.concat(MITE, ['column', 'curtain'])) { const im = new THREE.InstancedMesh(KIT[n].geo, KIT[n].mat, n === 'curtain' ? CURT.length : SPOTS.length); im.count = 0; im.raycast = () => {}; im.frustumCulled = false; C3.grp.parent.add(im); C3.kit[n] = im; } C3.drips.visible = C3.cols.visible = false; };
     const ROOF = (x, z) => { const pos = domeGeo.attributes.position; let best = -1; for (let i = 0; i < pos.count; i++) { if (Math.abs(pos.getX(i) - x) < 0.05 && Math.abs(pos.getZ(i) - z) < 0.05) best = Math.max(best, pos.getY(i)); } return best; };          // 穹顶在 (x, z) 正上方的高度（洞的单位坐标）：钟乳石正好长在洞顶上
     const SPOTS = (() => { const R = mkRnd(77), L = []; for (let i = 0; i < 90 && L.length < 34; i++) { const x = -0.82 + R() * 1.64, z = -(0.12 + R() * 0.7); if (x * x + z * z > 0.8) continue; L.push({ x, z, len: 0.35 + R() * 0.65, w: 0.7 + R() * 0.6, up: R() < 0.55, col: false, roof: 0 }); } for (const sp of L) sp.roof = ROOF(sp.x, sp.z); [3, 8, 13, 21].forEach((i) => { if (L[i]) L[i].col = true; }); return L; })();
+    const nearCol = (sp) => SPOTS.some((o) => o.col && Math.abs(o.x - sp.x) < 0.14);          // 紧挨着石柱的那几根不挂“石钟乳”标签，免得看着像在标石柱
     const CURTS = CURT.map(([x, z]) => ({ x, z, roof: 0.4 }));          // 洞里哪些地方长：一部分石钟乳下面对着长石笋，三处连成石柱
     function makeCave(g) {
       const grp = new THREE.Group(); grp.visible = false; g.add(grp);
@@ -157,8 +158,8 @@ export default {
       for (const sp of SPOTS) {
         const X = at.x + sp.x * rx, Z = BD / 2 + sp.z * rz, top = at.y + sp.roof * ry, bot = at.y + floorY, gap = top - bot; if (sp.roof < -0.2 || gap < 0.002) continue;
         if (sp.col && c.column) { m4c.compose(vc.set(X, top + 0.0006, Z), qc.identity(), sc.set(0.0016 * sp.w, gap + 0.0012, 0.0016 * sp.w)); C3.cols.setMatrixAt(nc++, m4c); if (!C3.at.col) C3.at.col = new THREE.Vector3(X, bot + gap * 0.5, Z); continue; }
-        const l1 = gap * (sp.col ? 0.48 : 0.62 * sp.len) * c.drip; if (l1 > 0.0004) { m4c.compose(vc.set(X, top + 0.0006, Z), qc.identity(), sc.set(Math.max(0.0005, l1 * 0.16 * sp.w), l1 + 0.0006, Math.max(0.0005, l1 * 0.16 * sp.w))); C3.drips.setMatrixAt(nd++, m4c); if (l1 > gap * 0.22 && sp.x > -0.35 && sp.x < 0.25 && (!C3.at.stal || l1 > C3.at.stalL)) { C3.at.stal = new THREE.Vector3(X, top - l1, Z); C3.at.stalL = l1; } }          // “石钟乳”写在中间一根长的下面          // 石钟乳：从洞顶往下
-        if ((sp.up || sp.col) && sp.x < 0.1) { const l2 = gap * (sp.col ? 0.46 : 0.3 * sp.len) * c.drip; if (l2 > 0.0004) { m4c.compose(vc.set(X, bot - 0.0004, Z), FLIP, sc.set(Math.max(0.0006, l2 * 0.26 * sp.w), l2 + 0.0004, Math.max(0.0006, l2 * 0.26 * sp.w))); C3.drips.setMatrixAt(nd++, m4c); if (l2 > gap * 0.1 && sp.x < -0.2 && sp.x > -0.6 && (!C3.at.mite || sp.x < C3.at.miteX)) { C3.at.mite = new THREE.Vector3(X, bot + l2, Z); C3.at.miteX = sp.x; } } }          // “石笋”写在靠左、但从洞口看得见的一根上          // “石笋”写在靠左的一根上，和“石钟乳”分开          // 石笋：从洞底往上，矮胖（地下河那边不长）
+        const l1 = gap * (sp.col ? 0.48 : 0.62 * sp.len) * c.drip; if (l1 > 0.0004) { m4c.compose(vc.set(X, top + 0.0006, Z), qc.identity(), sc.set(Math.max(0.0005, l1 * 0.16 * sp.w), l1 + 0.0006, Math.max(0.0005, l1 * 0.16 * sp.w))); C3.drips.setMatrixAt(nd++, m4c); if (!sp.col && !nearCol(sp) && l1 > gap * 0.22 && sp.x > -0.35 && sp.x < 0.25 && (!C3.at.stal || l1 > C3.at.stalL)) { C3.at.stal = new THREE.Vector3(X, top - l1 * 0.6, Z); C3.at.stalL = l1; } }          // “石钟乳”写在中间一根长的下面          // 石钟乳：从洞顶往下
+        if ((sp.up || sp.col) && sp.x < 0.1) { const l2 = gap * (sp.col ? 0.46 : 0.3 * sp.len) * c.drip; if (l2 > 0.0004) { m4c.compose(vc.set(X, bot - 0.0004, Z), FLIP, sc.set(Math.max(0.0006, l2 * 0.26 * sp.w), l2 + 0.0004, Math.max(0.0006, l2 * 0.26 * sp.w))); C3.drips.setMatrixAt(nd++, m4c); if (!sp.col && l2 > gap * 0.1 && sp.x < -0.2 && sp.x > -0.6 && (!C3.at.mite || sp.x < C3.at.miteX)) { C3.at.mite = new THREE.Vector3(X, bot + l2 * 0.6, Z); C3.at.miteX = sp.x; } } }          // “石笋”写在靠左、但从洞口看得见的一根上；石钟乳、石笋的标签都贴在那一根自己身上（不放进上下之间的空隙，免得看着像贴在对面那根上），也不挑石柱          // “石笋”写在靠左的一根上，和“石钟乳”分开          // 石笋：从洞底往上，矮胖（地下河那边不长）
       }
       C3.drips.count = nd; C3.cols.count = nc; placeNames(u); C3.drips.instanceMatrix.needsUpdate = true; C3.cols.instanceMatrix.needsUpdate = true;
     }
@@ -171,15 +172,15 @@ export default {
         const X = at.x + sp.x * rx, Z = BD / 2 + sp.z * rz, top = at.y + sp.roof * ry, bot = at.y + (sp.floor ?? -0.5) * ry, gap = top - bot; if (sp.roof < -0.2 || gap < 0.002) return;
         if (sp.col && c.column) { put('column', X, bot - 0.0004, Z, 0.0021 * sp.w, gap + 0.0012); if (!C3.at.col) C3.at.col = new THREE.Vector3(X, bot + gap * 0.5, Z); return; }
         const l1 = gap * (sp.col ? 0.48 : 0.62 * sp.len) * c.drip;
-        if (l1 > 0.0004) { put(STAL[i % 3], X, top + 0.0006, Z, Math.max(0.0005, l1 * 0.15 * sp.w), l1 + 0.0006); if (l1 > gap * 0.22 && sp.x > -0.35 && sp.x < 0.25 && (!C3.at.stal || l1 > C3.at.stalL)) { C3.at.stal = new THREE.Vector3(X, top - l1, Z); C3.at.stalL = l1; } }
-        if ((sp.up || sp.col) && sp.x < 0.1) { const l2 = gap * (sp.col ? 0.46 : 0.3 * sp.len) * c.drip; if (l2 > 0.0004) { put(MITE[i % 2], X, bot - 0.0004, Z, Math.max(0.0006, l2 * 0.32 * sp.w), l2 + 0.0004); if (l2 > gap * 0.1 && sp.x < -0.2 && sp.x > -0.6 && (!C3.at.mite || sp.x < C3.at.miteX)) { C3.at.mite = new THREE.Vector3(X, bot + l2, Z); C3.at.miteX = sp.x; } } }          // “石笋”写在靠左、但从洞口看得见的一根上
+        if (l1 > 0.0004) { put(STAL[i % 3], X, top + 0.0006, Z, Math.max(0.0005, l1 * 0.15 * sp.w), l1 + 0.0006); if (!sp.col && !nearCol(sp) && l1 > gap * 0.22 && sp.x > -0.35 && sp.x < 0.25 && (!C3.at.stal || l1 > C3.at.stalL)) { C3.at.stal = new THREE.Vector3(X, top - l1 * 0.6, Z); C3.at.stalL = l1; } }
+        if ((sp.up || sp.col) && sp.x < 0.1) { const l2 = gap * (sp.col ? 0.46 : 0.3 * sp.len) * c.drip; if (l2 > 0.0004) { put(MITE[i % 2], X, bot - 0.0004, Z, Math.max(0.0006, l2 * 0.32 * sp.w), l2 + 0.0004); if (!sp.col && l2 > gap * 0.1 && sp.x < -0.2 && sp.x > -0.6 && (!C3.at.mite || sp.x < C3.at.miteX)) { C3.at.mite = new THREE.Vector3(X, bot + l2 * 0.6, Z); C3.at.miteX = sp.x; } } }          // “石笋”写在靠左、但从洞口看得见的一根上；石钟乳、石笋的标签都贴在那一根自己身上（不放进上下之间的空隙，免得看着像贴在对面那根上），也不挑石柱
       });
       if (c.drip > 0.15) for (const cp of CURTS) { const top = at.y + cp.roof * ry, len = (top - (at.y - 0.5 * ry)) * 0.42 * Math.min(1, (c.drip - 0.15) / 0.6); if (len > 0.001) put('curtain', at.x + cp.x * rx, top + 0.0006, BD / 2 + cp.z * rz, rx * 0.22, len); }          // 石帘：洞顶顺着裂隙往下滴，结成一片帘子（比石钟乳晚一点长出来）
       for (const k in C3.kit) { C3.kit[k].count = n[k]; C3.kit[k].instanceMatrix.needsUpdate = true; C3.kit[k].visible = C3.grp.visible; }
     }
     function placeNames(u) {          // 洞里的标签：只在凑近看这一块的溶洞时显示；钟乳石、石笋、石柱长出来了才写
       const C3 = u.cave3, near = S.near === u && C3.grp.visible, A = C3.at;
-      for (const [k, t] of Object.entries(C3.names)) { const v = A[k]; t.show(!!(near && v)); if (v) t.loc(u.g, v.x, v.y + (k === 'stal' ? -0.003 : k === 'river' ? 0.0012 : 0.0035), v.z); }
+      for (const [k, t] of Object.entries(C3.names)) { const v = A[k]; t.show(!!(near && v)); if (v) t.loc(u.g, v.x, v.y + (k === 'col' ? 0.0035 : k === 'river' ? 0.0012 : 0), v.z); }
     }
     const faceBase = new Map();          // 切面的岩石底图（不随时间变）：每种岩石画一次，存着
     const baseOf = (rock, w, hh) => { if (!faceBase.has(rock)) { const c = document.createElement('canvas'); c.width = w; c.height = hh; rockFace(rock, true)(c.getContext('2d'), w, hh); faceBase.set(rock, c); } return faceBase.get(rock); };
