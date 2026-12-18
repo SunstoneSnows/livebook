@@ -273,8 +273,11 @@ function surface(x,z,line){
  // Short terrace behind the low road, with a soft shoulder into the fields.
  if(extra&&abs(x-1522)<18&&abs(z+56)<15)h=lerp(h,4.46,ramp(18,13,abs(x-1522))*ramp(15,10,abs(z+56)))
  if(!street||abs(x-street)>57||abs(z+49)>23)return h
- // The same narrow terrace supports the road, the walking plane and the trees.
- return lerp(h,4,ramp(57,50,abs(x-street))*ramp(23,16,abs(z+49)))
+ // Keep the clay below the asphalt, tapering under the sidewalks.
+ // The street mesh and its walking surface stay at y=4.
+ const dx=abs(x-street),dz=abs(z+49)
+ const bed=4-.08*ramp(52,48,dx)*ramp(9.3,5.6,dz)
+ return lerp(h,bed,ramp(57,50,dx)*ramp(23,16,dz))
 }
 function valley(x,z,line){
  const {left,right,u}=line
