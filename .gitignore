@@ -62,3 +62,44 @@ public/brand/wechat-qr.png
 !/src/home/folio/covers/meta.json
 /scroll/sound/readings/
 /scroll/**/*.pdf
+
+# 仅供本机制作的研究、原型和单次审稿。保留 docs/design、审稿模板和生成器读取的 docs/plans。
+/docs/research/
+/docs/scratch/
+/docs/reviews/lavoisier-audit-*.md
+
+# 各课制作过程留在本机，通用规范、数据和生成脚本继续跟踪。
+/tools/reading/课单候选.md
+/tools/reading/lessons/*/shots/
+/tools/reading/lessons/*/参照/
+/tools/reading/lessons/*/BRIEF*.md
+/tools/reading/lessons/*/方案*.md
+/tools/reading/lessons/*/审核记录.md
+/tools/reading/lessons/*/改动记录.md
+/tools/reading/lessons/*/试跑记录.md
+/tools/reading/lessons/*/词表.md
+
+# 长卷原始设计、协作约定与过程稿。保留公开说明、教材依据和素材署名。
+/scroll/AGENTS.md
+/scroll/CLAUDE.md
+/scroll/设计参照/
+/scroll/山河人间·各层进度与缺口.md
+/scroll/山河人间·顶层设计梳理.md
+/scroll/人文世界·设计解读.md
+/scroll/历史长卷·观看研究.md
+/scroll/人和器物·核对范围.md
+/scroll/长卷预览.jpg
+/scroll/assets/PROMPTS.md
+/scroll/assets/pass/*.md
+/scroll/sound/安塞腰鼓·实演取证.md
+
+# 本机配置及 Python 缓存
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.wrangler/
+__pycache__/
+*.pyc

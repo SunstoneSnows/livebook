@@ -1,5 +1,5 @@
-const BASE = 'APx3b8dxJa6URAsFa0ccss47nSh';
-const TABLE = 'tblaj7rfvIbJ6Joa';
+// 普通构建从 Worker 绑定读取表格位置。正式打包可单独提供两个定位标识。
+const feedbackTarget = {};
 const MAX = 20 * 1024 * 1024;
 const json = (data, status = 200) => Response.json(data, {status, headers:{'Cache-Control':'no-store'}});
 export default {
@@ -8,7 +8,9 @@ export default {
     if (url.pathname !== '/api/feedback') return env.ASSETS.fetch(request);
     if (request.method !== 'POST') return json({error:'Method not allowed'},405);
     if (request.headers.get('Origin') !== url.origin) return json({error:'请求来源无效。'},403);
-    if (!env.FEISHU_APP_ID || !env.FEISHU_APP_SECRET) return json({error:'提交服务暂时不可用，请稍后重试。'},503);
+    const {FEISHU_BASE_TOKEN: BASE, FEISHU_TABLE_ID: TABLE} =
+      env.FEISHU_BASE_TOKEN || env.FEISHU_TABLE_ID ? env : feedbackTarget;
+    if (!env.FEISHU_APP_ID || !env.FEISHU_APP_SECRET || !BASE || !TABLE) return json({error:'提交服务暂时不可用，请稍后重试。'},503);
     try {
       if (!request.headers.get('Content-Type')?.startsWith('multipart/form-data')) return json({error:'格式不正确。'},400);
       const reader=request.body.getReader(); const chunks=[]; let size=0;

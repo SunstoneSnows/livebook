@@ -33,6 +33,15 @@
 
 ### 开发
 
+只想在本机运行，可以[下载最新版 ZIP](https://github.com/derekfuture/livebook/archive/refs/heads/main.zip)，或用下面的命令只取最近一次提交。
+
+```bash
+git clone --depth 1 https://github.com/derekfuture/livebook.git
+cd livebook
+```
+
+在仓库根目录启动书桌。
+
 ```bash
 npm install
 npm run dev        # http://127.0.0.1:5188

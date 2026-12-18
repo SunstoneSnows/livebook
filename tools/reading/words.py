@@ -5,7 +5,7 @@ say 的值写成 /音标/（Kokoro 的英语音标）：还是同一个英语声
 --only：只重新合成、对齐这几段（别的段的音频和时间不动）
 writes <lesson_dir>/words.json: {pk: {page, words: [{w, b, pg, s, e}], file}}"""
 import json, os, re, subprocess, sys, wave, difflib
-sys.path.append('/Users/scout911/Library/Python/3.9/lib/python/site-packages')
+from pathlib import Path
 import numpy as np
 L = sys.argv[1].rstrip('/') + '/'
 SP = json.load(open(L + 'spec.json'))
@@ -13,7 +13,10 @@ OUT = SP['audio_out'] if os.path.isabs(SP['audio_out']) else os.path.join(os.pat
 if os.path.exists(L + 'words.json'): W = json.load(open(L + 'words.json'))
 else:
     import fitz
-    doc = fitz.open(SP['pdf']); W = {}
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from pdf_paths import LIB
+    # 相对路径以教材库为根（可用 LIVEBOOK_PDF_DIR 指定），旧配置的绝对路径也可直接使用。
+    doc = fitz.open(LIB / Path(SP['pdf']).expanduser()); W = {}
     for key, parts in SP['paras'].items():
         words = []; main = parts[0][0]
         for part in parts:
