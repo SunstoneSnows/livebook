@@ -6,7 +6,7 @@
 .chart-switch .ledger span{font:smaller sans-serif;margin-left:.22em}
 .chart-switch .ledger:hover,.chart-switch .ledger:focus-visible{color:var(--red)}
 .weft{width:100%;overflow:auto;min-height:390px;flex:1;display:flex;position:relative;border-bottom:1px solid var(--hair)}
-.weft:before{content:'';position:absolute;inset:0;background:linear-gradient(#fcf5e600,#f9f1dc44),url(assets/scroll.jpg) center 66%/cover;opacity:.24;mask-image:linear-gradient(transparent 3%,#000 93%)}
+.weft:before{content:'';position:absolute;inset:0;background:linear-gradient(#fcf5e600,#f9f1dc44),url(../../assets/scroll.jpg) center 66%/cover;opacity:.24;mask-image:linear-gradient(transparent 3%,#000 93%)}
 .cloth{flex:1;min-width:1220px;position:relative;margin:55px 1.6% 0}
 .filaments,.fibre{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .fibre{background:repeating-linear-gradient(90deg,transparent 0 calc(11.111% - 1px),#88532722 calc(11.111% - 1px) 11.111%);mask-image:linear-gradient(transparent,#000 20%,#000 90%,transparent)}
@@ -66,7 +66,7 @@
 .loom .weft{min-height:0;display:block}
 .weft:before{display:none}
 .loom .cloth{flex:none;min-width:0;margin:0}
-.loom .cloth:before{content:'';position:sticky;left:0;display:block;width:100vw;height:100%;background:linear-gradient(#fcf5e600,#f9f1dc44),url(assets/scroll.jpg) center 66%/cover;opacity:.27;mask-image:linear-gradient(transparent 3%,#000 93%);pointer-events:none}
+.loom .cloth:before{content:'';position:sticky;left:0;display:block;width:100vw;height:100%;background:linear-gradient(#fcf5e600,#f9f1dc44),url(../../assets/scroll.jpg) center 66%/cover;opacity:.27;mask-image:linear-gradient(transparent 3%,#000 93%);pointer-events:none}
 .loom .fibre{background:repeating-linear-gradient(90deg,transparent 0 calc(var(--slot) - 1px),#88532722 calc(var(--slot) - 1px) var(--slot))}
 .thread-era{top:30px}
 .thread-node{min-height:38px;max-width:calc(var(--slot) - 10px)}

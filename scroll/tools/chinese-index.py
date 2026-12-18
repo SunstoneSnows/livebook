@@ -11,7 +11,7 @@ import fitz
 
 ROOT = Path(__file__).resolve().parent.parent
 LIB = ROOT.parent.parent / '教材库'
-BOOKS = json.loads((ROOT/'pages.js').read_text().split('window.BOOKS = ')[1].strip().rstrip(';'))
+BOOKS = json.loads((ROOT/'src/content/pages.js').read_text().split('window.BOOKS = ')[1].strip().rstrip(';'))
 POEMS = json.loads((LIB/'索引/语文古诗词.json').read_text())
 CN = '一二三四五六七八九'
 # Each line is a unit in printed order. Page numbers are printed page numbers.

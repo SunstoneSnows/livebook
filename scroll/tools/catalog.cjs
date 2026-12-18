@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const assert=require('node:assert/strict')
 const home=path.resolve(__dirname,'..')
 const file=path.join(home,'books.md')
-const input=fs.readFileSync(path.join(home,'pages.js'),'utf8').split(/window\.BOOKS\s*=\s*/)[1]
+const input=fs.readFileSync(path.join(home,'src/content/pages.js'),'utf8').split(/window\.BOOKS\s*=\s*/)[1]
 assert(input,'pages.js 中找不到 window.BOOKS。')
 const books=JSON.parse(input.trim().replace(/;$/,''))
 const stages=['小学','初中','高中'],subjects=['语文','历史','音乐','美术']
@@ -45,7 +45,7 @@ function summary(){
     const counts=subjects.map(s=>list.filter(r=>r.subject===s).length)
     lines.push('| '+[stage,volumes(list).size,pages(list).size,...counts,list.length].join(' | ')+' |')
   }
-  lines.push('','[书目](pages.js)按作品或专题分成 '+Object.keys(books).length+' 组，各入口共标出 '+areas.size+' 个不同的原页选区。')
+  lines.push('','[书目](src/content/pages.js)按作品或专题分成 '+Object.keys(books).length+' 组，各入口共标出 '+areas.size+' 个不同的原页选区。')
   return lines.join('\n')
 }
 function order(row){

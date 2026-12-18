@@ -188,7 +188,7 @@ def catalogue():
     books = {}
     for path in sorted(LIBRARY.glob("*/艺术·音乐/*/*.pdf")):
         books[path.relative_to(LIBRARY).as_posix()] = read_volume(path)
-    sources = json.loads((ROOT / "pages.js").read_text().split("window.BOOKS", 1)[1]
+    sources = json.loads((ROOT / "src/content/pages.js").read_text().split("window.BOOKS", 1)[1]
                          .split("=", 1)[1].strip().rstrip(";"))
     entries = {f"{name}:{i}": row for name, group in sources.items()
                for i, row in enumerate(group) if "/艺术·音乐/" in row["file"]}

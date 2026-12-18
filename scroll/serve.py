@@ -15,7 +15,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 from urllib.request import build_opener, ProxyHandler
 
-from web_release import INSTRUMENTS, WebReader, digest, export_site, reading_files, stamp
+from tools.web_release import INSTRUMENTS, WebReader, digest, export_site, reading_files, stamp
 
 HERE = Path(__file__).resolve().parent
 HOST = "127.0.0.1"
@@ -27,7 +27,10 @@ NOTICES = {
     "expanse/浔阳·两把琵琶.md", "assets/OFL.txt", "expanse/OFL-ZhiMangXing.txt",
     "assets/THREE-LICENSE.txt", "textbooks/pdfjs/NOTICE.txt",
 }
-SCRIPTS = {".", "expanse", "tide", "city", "progress", "assets/pass", "textbooks"}
+SCRIPTS = {
+    ".", "src/core", "src/content", "src/reader", "src/lake", "src/pass", "src/vendor",
+    "expanse", "tide", "city", "progress", "assets/pass", "textbooks",
+}
 MEDIA = {"assets", "art", "expanse", "progress", "previews"}
 MEDIA_TYPES = {".woff", ".woff2", ".ttf", ".otf", ".svg", ".png", ".jpg", ".jpeg",
                ".webp", ".avif", ".ico", ".mp3", ".m4a", ".aac", ".ogg", ".wav",

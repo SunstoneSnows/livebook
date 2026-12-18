@@ -1,7 +1,7 @@
 /* The painted horizon and the reader share the full viewport. */
 #world{--cream:#fff2d2;--glint:#ffdc94;--travel:0;--lost:0;--paper-far:1;--floor:clamp(80px,11.5vh,129px);background:#2b281f;color:var(--cream)}
 #land,.pass-relief,.pass-still,.top-matte,#world:after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-body[data-view=world] #land{background:url(assets/pass/scroll.jpg) center/cover}
+body[data-view=world] #land{background:url(../../assets/pass/scroll.jpg) center/cover}
 .pass-still{background-size:100% 100%}
 .top-matte{background:linear-gradient(#14151299,transparent max(120px,17%));opacity:calc(1 - .18 * var(--paper-far))}
 #world:after{content:'';inset:auto 0 0;height:calc(var(--floor) + 25vh);z-index:0;background:linear-gradient(transparent,rgba(10,18,17,.25) 33%,rgba(10,18,17,.84) 88%,#07100fea);opacity:calc(.93 + .07 * var(--travel))}

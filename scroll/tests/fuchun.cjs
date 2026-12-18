@@ -3,7 +3,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict')
 const here=vm.createContext({})
 here.window=here
-for(const f of ['lake-three.js','city/lives.js','expanse/land.js','expanse/brush.js',
+for(const f of ['src/vendor/lake-three.js','city/lives.js','expanse/land.js','expanse/brush.js',
                   'expanse/places.js','expanse/foot.js','expanse/fuchun.js']){
  vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8'),here,{filename:f})
 }

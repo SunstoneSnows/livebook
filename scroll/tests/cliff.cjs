@@ -6,7 +6,7 @@ const path=require('node:path')
 const fs=require('node:fs')
 const scope=vm.createContext({atob})
 scope.window=scope
-for(const file of ['lake-three.js','city/head-data.js','city/portrait.js','expanse/land.js','expanse/brush.js','expanse/cliff.js']){
+for(const file of ['src/vendor/lake-three.js','city/head-data.js','city/portrait.js','expanse/land.js','expanse/brush.js','expanse/cliff.js']){
  const src=fs.readFileSync(path.join(__dirname,'..',file),'utf8')
  vm.runInContext(src,scope,{filename:file})
 }

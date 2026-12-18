@@ -6,7 +6,7 @@ const fs=require('node:fs')
 const path=require('node:path')
 const vm=require('node:vm')
 const env=vm.createContext({window:{}})
-for(const file of ['lake-three.js','expanse/stoneqin.js']){
+for(const file of ['src/vendor/lake-three.js','expanse/stoneqin.js']){
   vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),env,{filename:file})
 }
 const {THREE:T,window:{ShanStoneQin}}=env

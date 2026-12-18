@@ -23,7 +23,7 @@ function css(src){
 // at full resolution. Take the same CSS cover crop for both web and file.
 async function thumbnails(){
  const ctx=vm.createContext({})
- for(const file of ['collection.js','studio.js','traces.js','weave.js'])vm.runInContext(read(file),ctx,{filename:file})
+ for(const file of ['src/content/collection.js','src/reader/studio.js','src/content/traces.js','src/reader/weave.js'])vm.runInContext(read(file),ctx,{filename:file})
  const pictures=vm.runInContext('Object.values(Weave.lookup).map(Weave.preview)',ctx)
  const images={},dest=path.join(root,'progress/thumbs')
  fs.mkdirSync(dest,{recursive:true})

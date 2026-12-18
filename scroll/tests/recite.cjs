@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const base=process.env.ASTRA_URL||'http://127.0.0.1:8763/'
 function edition(){
  const scope=vm.createContext({});scope.window=scope
- for(const f of ['poems.js','collection.js','expanse/recitations.js','expanse/recite.js'])
+ for(const f of ['src/content/poems.js','src/content/collection.js','expanse/recitations.js','expanse/recite.js'])
    vm.runInContext(fs.readFileSync(path.resolve(__dirname,'..',f),'utf8'),scope)
  const texts={...scope.POEMS,boya:vm.runInContext('DB.boya.text',scope)}
  const {ShanRecitations:tables}=scope,han=s=>[...s.matchAll(/\p{Script=Han}/gu)]

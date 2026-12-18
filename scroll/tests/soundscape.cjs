@@ -74,7 +74,7 @@ async function main(){
  try{
    const p=await browser.newPage({viewport:{width:1330,height:820},reducedMotion:'reduce'}),errors=[]
    p.on('pageerror',e=>errors.push(e.message))
-   await p.addScriptTag({path:path.resolve(__dirname,'../lake-three.js')})
+   await p.addScriptTag({path:path.resolve(__dirname,'../src/vendor/lake-three.js')})
    for(const name of ['places','spacetime','weather','course','switchback','street','gusu-boats','soundscape','brush','headland','surf','meadow']){
      await p.addScriptTag({path:path.resolve(__dirname,'../expanse/'+name+'.js')})
    }

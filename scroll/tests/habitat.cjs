@@ -16,7 +16,7 @@ if(process.env.CHANNEL){
  script('expanse/channel.js')
  scope.ShanChannel=scope.window.ShanChannel
 }
-for(const file of ['lake-three.js','expanse/land.js','expanse/places.js','expanse/habitat.js'])script(file)
+for(const file of ['src/vendor/lake-three.js','expanse/land.js','expanse/places.js','expanse/habitat.js'])script(file)
 const {THREE:T,window:{ShanLand,ShanHabitat,ShanPlaces}}=scope
 const bridge=ShanPlaces.lookup.rail.pin[0]
 const scene=new T.Scene(),land=ShanLand(T,scene,{})

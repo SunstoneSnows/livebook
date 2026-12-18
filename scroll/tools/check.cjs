@@ -1,15 +1,16 @@
-// Run with node check.cjs from any directory. No packages or server required.
+// Run node tools/check.cjs from scroll/. No packages or server required.
 const fs = require('node:fs')
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const vm = require('node:vm')
-const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8')
-const local = file => assert(fs.statSync(path.join(__dirname, file)).size > 0, file)
+const root = path.resolve(__dirname, '..')
+const read = file => fs.readFileSync(path.join(root, file), 'utf8')
+const local = file => assert(fs.statSync(path.join(root, file)).size > 0, file)
 const writeCoverage=process.argv.includes('--write-coverage')
 const showCoverage=process.argv.includes('--coverage')
 let coverage
 const scope = {window:{}}
-const src = ['pages.js','poems.js','collection.js','walk.js','traces.js','weave.js'].map(read).join('\n')
+const src = ['src/content/pages.js','src/content/poems.js','src/content/collection.js','src/content/walk.js','src/content/traces.js','src/reader/weave.js'].map(read).join('\n')
 const { DB, LINKS, WALKS, SHORES, AGES, PINS, nights, Weave } = vm.runInNewContext(src+'\n;({ DB, LINKS, WALKS, SHORES, AGES, PINS, nights, Weave })',scope)
 const {BOOKS, POEMS} = scope.window
 const work = id => {
@@ -21,7 +22,9 @@ const focus = f => {
   assert(f[0]>=0&&f[0]<=1&&f[1]>=0&&f[1]<=1&&f[2]>0,'Invalid focus '+f)
 }
 for(const [file] of read('index.html').matchAll(/(?:href|src)="(?!#)[^"]+"/g))local(file.split('"')[1])
-for(const name of fs.readdirSync(__dirname).filter(n=>n.endsWith('.js')))new vm.Script(read(name),{filename:name})
+for(const name of fs.readdirSync(path.join(root,'src'),{recursive:true})){
+  if(name.endsWith('.js'))new vm.Script(read('src/'+name),{filename:name})
+}
 for(const [id,o] of Object.entries(DB)){
   assert(AGES[o.era],id)
   assert(BOOKS[id]?.length||BOOKS[o.ref]?.length,'Missing textbook reference for '+id)
@@ -76,7 +79,7 @@ for(const {id,key} of appearances){
 }
 for(const [a,b,reason] of Weave.edges)assert(Weave.lookup[a]&&Weave.lookup[b]&&reason, a+' → '+b)
 for(const id of Object.keys(DB))assert(appearances.some(o=>o.id===id), 'Off map '+id)
-for(const file of ['lake-three.js','lake-ink.js','lake-pavilion.js','lake-boat.js','assets/THREE-LICENSE.txt','assets/oarsman.jpg',...[0,2,3,4].map(i=>'assets/shore'+i+'.jpg')])local(file)
+for(const file of ['src/vendor/lake-three.js','src/lake/lake-ink.js','src/lake/lake-pavilion.js','src/lake/lake-boat.js','assets/THREE-LICENSE.txt','assets/oarsman.jpg',...[0,2,3,4].map(i=>'assets/shore'+i+'.jpg')])local(file)
 for(const [name,,stops] of nights){
   assert(stops.length>=2,name)
   for(const [id,date,label,detail,view,anchor] of stops){
@@ -89,7 +92,7 @@ console.log('Verified',Object.keys(DB).length,'works,',Object.values(BOOKS).flat
 
 
 // All world addresses are independent of the order of the teaching materials.
-for(const name of fs.readdirSync(path.join(__dirname,'expanse')).filter(n=>n.endsWith('.js'))){
+for(const name of fs.readdirSync(path.join(root,'expanse')).filter(n=>n.endsWith('.js'))){
   new vm.Script(read('expanse/'+name),{filename:name})
 }
 const atlas=vm.runInNewContext(read('expanse/curriculum.js')+';'+read('expanse/places.js')+';window.ShanPlaces',{window:{},DB})
@@ -252,13 +255,13 @@ console.log('Verified',groupCount,'themes,',total,'landings on the scroll and',b
 
 // Only replace the measured inventory, never editorial notes or past test results.
 if(coverage){
-  const file='山河人间·各层进度与缺口.md',doc=read(file)
+  const file='docs/coverage.md',doc=read(file)
   const start='<!-- coverage -->',end='<!-- /coverage -->'
   const a=doc.indexOf(start),b=doc.indexOf(end)
   assert(a>=0&&b>a&&a===doc.lastIndexOf(start)&&b===doc.lastIndexOf(end),'检查进度文档中的统计区标记')
   const output=doc.slice(0,a+start.length)+'\n\n'+coverage+'\n\n'+doc.slice(b)
-  if(writeCoverage&&doc!==output)fs.writeFileSync(path.join(__dirname,file),output)
-  else assert(doc===output,'进度统计已过期。请执行 node check.cjs --write-coverage，再复核待办和本轮变化。')
+  if(writeCoverage&&doc!==output)fs.writeFileSync(path.join(root,file),output)
+  else assert(doc===output,'进度统计已过期。请执行 node tools/check.cjs --write-coverage，再核对 docs/coverage.md。')
   console.log('进度文档统计与当前内容一致。')
-  if(showCoverage){require('./tools/ledger.cjs');require('./tools/textbooks.cjs')}
+  if(showCoverage){require('./ledger.cjs');require('./textbooks.cjs')}
 }

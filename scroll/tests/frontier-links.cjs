@@ -5,7 +5,7 @@ const assert=require('node:assert/strict')
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path')
 const env=vm.createContext({URLSearchParams})
 env.window=env
-for(const file of ['pages','poems','collection','expanse/curriculum','expanse/places','expanse/hold',
+for(const file of ['src/content/pages','src/content/poems','src/content/collection','expanse/curriculum','expanse/places','expanse/hold',
   'expanse/read','expanse/motion','expanse/threads','expanse/silk','expanse/waymark']){
   vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file+'.js'),'utf8'),env,{filename:file})
 }

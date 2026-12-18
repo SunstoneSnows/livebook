@@ -1,4 +1,4 @@
-@font-face{font-family:VoyBrush;src:url(assets/voy.woff2) format("woff2");font-display:swap}
+@font-face{font-family:VoyBrush;src:url(../../assets/voy.woff2) format("woff2");font-display:swap}
 .set-sail,.followstream{color:#9c321d}.set-sail svg,.followstream svg{width:24px;height:24px}
 #bar .set-sail{gap:5px}
 .river-tour{position:absolute;inset:0;overflow:hidden;isolation:isolate;touch-action:none;cursor:grab;user-select:none;background:var(--paper)}

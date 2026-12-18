@@ -14,7 +14,7 @@ const ctx=vm.createContext({
 })
 // Browser globals used by the brush also live on window.
 ctx.window=ctx
-for(const file of ['lake-three.js','city/lives.js','expanse/brush.js','expanse/atelier.js']){
+for(const file of ['src/vendor/lake-three.js','city/lives.js','expanse/brush.js','expanse/atelier.js']){
  const js=fs.readFileSync(path.join(__dirname,'..',file),'utf8')
  vm.runInContext(js,ctx,{filename:file})
 }

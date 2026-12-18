@@ -15,7 +15,7 @@ from zipfile import ZipFile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import serve
 from tools.web_zip import package
-from web_release import PageTags, WebReader, export_site
+from tools.web_release import PageTags, WebReader, export_site
 
 
 class ReaderTest(unittest.TestCase):

@@ -24,7 +24,7 @@
 [沧源崖画1号点 - 2024-10-15 02](https://commons.wikimedia.org/wiki/File:沧源崖画1号点_-_2024-10-15_02.jpg)　© 瑞丽江的河水　2024 年 10 月 15 日　[知识共享署名—相同方式共享 4.0 国际许可协议](https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans)（CC BY-SA 4.0）。
 
 - [原片](./cangyuan.jpg)为作者上传的 4032 × 3024 像素 JPEG，文件保持原样。校验值 SHA-256 为 `6af8a2f3f8930de9afc8c5f47b4b4886f0508929181657ae5d0927c813d66233`。本图单独适用上述许可。
-- 在[实拍](http://127.0.0.1:8763/#shan/cangyuan)中可放大全片或局部。网页预览使用局部取景。[林间拟景](http://127.0.0.1:8763/#shan/ya)把照片中部映在虚构的岩面上，随光照、透视和遮挡变化。没有加描人形。[《沧源入画》短片](../previews/山河人间·沧源入画.mp4)与上述取景、场景中改编的摄影画面按同一 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 许可提供。原摄影者未参与环境设计。
+- 在[实拍](http://127.0.0.1:8763/#shan/cangyuan)中可放大全片或局部。网页预览使用局部取景。[林间拟景](http://127.0.0.1:8763/#shan/ya)把照片中部映在虚构的岩面上，随光照、透视和遮挡变化。没有加描人形。《沧源入画》短片（未附）与上述取景、场景中改编的摄影画面按同一 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 许可提供。原摄影者未参与环境设计。
 - [云南省文物考古研究所调研报道](https://www.news.cn/20240910/1f3f0711633449a097040469c8fe7837/c.html)所述距今约 3800 至 2700 年是这批崖画的测年范围。早期卷段在这里与先秦相接。卷内的相邻关系不证明同年、同地或具有传承关系。不能由教材图推定具体点位，也不以线描替代岩画残迹。
 - [一年级下册第 15 页](http://127.0.0.1:8763/#book/cangyuan/0)可对看上方单个人形和横排图形。[高中第 2 页](http://127.0.0.1:8763/#book/cangyuan/1)与[第 6 页](http://127.0.0.1:8763/#book/cangyuan/2)另有四足轮廓、五人图和提炼出的图案。教材原页只供配有本机教材库时查阅。
 
@@ -105,3 +105,18 @@
 白居易、座中客、王维、元二和苏轼共用 [MakeHuman 社区基础网格与表情数据](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data)。原文件标注 CC0，见[随附资产说明](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.md)。原作与资料署名包括 Manuel Bastioni、Data Collection AB、Joel Palmius、Jonas Hauquier。
 
 用 tools/portrait.py 从 3dobjs/base.obj 截取头部，合入 asian-male-young、asian-male-old 两组形态与双侧 eye-closure、eyebrows-inner-up 数据，烘焙局部明暗。肤色、五官比例、目光、眉须、衣帽和动作由本卷制作。这些形象属于作品演绎，不用作历史人物肖像证据。唐代衣帽参考中国国家博物馆[陶男俑](https://www.chnmuseum.cn/zp/zpml/kgfjp/202111/t20211116_252268.shtml)和[三彩釉陶牵马俑](https://www.chnmuseum.cn/zp/zpml/kgfjp/202111/t20211116_252267.shtml)的藏品说明。
+
+## 场景插画与署名
+
+`assets/` 中的 `tang.jpg`、`song.jpg`、`qin.jpg`、`night.jpg`、`jin.jpg`、`han.jpg`、`yuan.jpg`、`ming.jpg`、`scroll.jpg` 和 `assets/pass/` 中的 22 幅情境插画由 image_gen 生成。建筑、服饰、人物和动作均为艺术想象。观看存世画作时使用上文所列的数字图像。
+
+`assets/pass/` 的[相对深度数据](../assets/pass/survey.js)由 [Depth Anything V2 Small 的 ONNX 版本](https://huggingface.co/onnx-community/depth-anything-v2-small)估算，供浏览器取景使用，无法据此测量实景距离。
+
+下列 18 张 JPEG 来自本项目运行画面，均保存在 `assets/` 目录。截图经过裁切、缩放或压缩，关联缩略图用于课本目录。
+
+- 赵州桥、百坭村、贾湖、兰亭、观星和春江：`anji`、`baini`、`jiahu`、`lanting`、`fast-dish`、`sky-antenna`、`spring-bank`。
+- 编钟、浔阳、雪景、敕勒川、维港：`scene-bells`、`scene-guest`、`scene-snowfall`、`chile`、`harbour`。
+- 湖上各处和回望舟子：`lake-view`、`shore0`、`shore2`、`shore3`、`shore4`、`oarsman`。
+
+作者头像 `gzh-avatar.jpg` 和公众号二维码 `gzh-qr.jpg` 取自 LiveBook 书桌的 `public/brand/` 同名公开文件，供卷尾署名与题记使用。
+卷尾署名 `expanse/signature.woff2` 仅收“德里克未来”五字，取自 [Ma Shan Zheng](https://fonts.google.com/specimen/Ma+Shan+Zheng)，随附许可见 [OFL.txt](../assets/OFL.txt)。

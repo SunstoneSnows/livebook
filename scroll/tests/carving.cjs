@@ -7,7 +7,7 @@ const fs=require('node:fs')
 const path=require('node:path')
 const assert=require('node:assert/strict')
 const ctx=vm.createContext({window:{}})
-for(const file of ['poems.js','pages.js','lake-three.js','expanse/carving.js']){
+for(const file of ['src/content/poems.js','src/content/pages.js','src/vendor/lake-three.js','expanse/carving.js']){
  vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),ctx,{filename:file})
 }
 const {THREE:T,window:{ShanCarving,POEMS,BOOKS}}=ctx

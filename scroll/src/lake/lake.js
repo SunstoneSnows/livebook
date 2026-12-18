@@ -35,7 +35,7 @@ const SnowLake=(()=>{
   }
   let libs
   function load(){
-    if(!libs)libs=Promise.all(['lake-ink'].map(id=>new Promise((done,fail)=>{
+    if(!libs)libs=Promise.all(['src/lake/lake-ink'].map(id=>new Promise((done,fail)=>{
       const el=document.createElement('script')
       el.src=id+'.js';el.onload=done;el.onerror=fail;document.head.appendChild(el)
     }))).catch(err=>{libs=null;throw err})

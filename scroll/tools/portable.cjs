@@ -63,14 +63,14 @@ const css=src=>read(src).replace(/url\(([^)]+)\)/g,(token,name)=>{
 })
 function script(src){
  let code=read(src)
- if(src==='lake.js')code=code.replace("['lake-ink'].map","[].map")
+ if(src==='src/lake/lake.js')code=code.replace("['src/lake/lake-ink'].map","[].map")
  if(src==='tide/river.js')code=code.replace(/Promise\.all\(\['brush'[^\]]*\]\.map/,'Promise.all([].map')
- if(src==='app.js')code=code.replace("bridge.href='city/index.html'","bridge.href='#shan/arch'").replace("location.replace('city/index.html'+(path==='walk/4'?'#tour':''))","location.replace('#shan/arch')")
- if(src==='world.js')code=code.replace("location.assign('city/index.html'+(silent?'':'?sound=1')+'#'+hash)","location.assign('#shan/arch')")
- if(src==='pass-render.js')code=code.replace(/ const survey=document\.createElement\('script'\)[\s\S]*?document\.head\.appendChild\(survey\)/,'')
+ if(src==='src/core/app.js')code=code.replace("bridge.href='city/index.html'","bridge.href='#shan/arch'").replace("location.replace('city/index.html'+(path==='walk/4'?'#tour':''))","location.replace('#shan/arch')")
+ if(src==='src/core/world.js')code=code.replace("location.assign('city/index.html'+(silent?'':'?sound=1')+'#'+hash)","location.assign('#shan/arch')")
+ if(src==='src/pass/pass-render.js')code=code.replace(/ const survey=document\.createElement\('script'\)[\s\S]*?document\.head\.appendChild\(survey\)/,'')
  if(src==='expanse/shan.js')code=code.replace("location.protocol!=='file:'&&silk.imprint","silk.imprint").replace("${aLink('books.md','教材')}","<button data-do=\"books\">教材篇目</button>　${aLink('assets/THREE-LICENSE.txt','Three.js')}　${aLink('assets/OFL.txt','马善政')}　${aLink('expanse/OFL-ZhiMangXing.txt','志莽行书')}").replace('<p>横向展卷','<p>随身卷 · 画作、音色与文字可离线使用。导入自己的教材 PDF 后，即可查看原页。</p>\n<p>横向展卷')
- if(src==='pass-audio.js')code=code.replace("if(loading||location.protocol==='file:')","if(loading)")
- if(src==='night.js')code=code.replace('src="assets/night.jpg"','src="$'+'{ShanFile(\'assets/night.jpg\')}"').replace('src="sound/pipa.mp3"','src="$'+'{ShanFile(\'sound/pipa.mp3\')}"')
+ if(src==='src/pass/pass-audio.js')code=code.replace("if(loading||location.protocol==='file:')","if(loading)")
+ if(src==='src/reader/night.js')code=code.replace('src="assets/night.jpg"','src="$'+'{ShanFile(\'assets/night.jpg\')}"').replace('src="sound/pipa.mp3"','src="$'+'{ShanFile(\'sound/pipa.mp3\')}"')
  code=code.replaceAll('src="assets/seal.svg"','src="'+sealed+'"')
  // URL-valued styles created by the booklet and study view.
  code=code.replace(/url\(((?:art|assets)\/(?:pass\/)?'\+[^;\n]+?\+'\.jpg)\)/g,(_,name)=>"url('+ShanFile('"+name+"')+')")
@@ -90,7 +90,7 @@ const index=read('index.html')
   .replace('href="assets/seal.svg"','href="'+sealed+'"')
   .replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,name)=>'<style>\n'+css(name)+'\n</style>')
   .replace(/<script src="([^"]+)"><\/script>/g,(_,name)=>{
-    const prefix=name==='lake.js'?['lake-ink.js']:name==='tide/river.js'?
+    const prefix=name==='src/lake/lake.js'?['src/lake/lake-ink.js']:name==='tide/river.js'?
       ['brush','timber','wings','junks','market','frontier','zhou','banks','silk','water'].map(k=>'tide/'+k+'.js'):[]
     return [...prefix,name].map(script).join('\n')
   })

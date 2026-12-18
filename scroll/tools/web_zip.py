@@ -11,7 +11,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import serve
-from web_release import export_site
+from tools.web_release import export_site
 
 
 def write_entry(archive, name, data, method):

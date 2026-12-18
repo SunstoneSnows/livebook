@@ -1,4 +1,4 @@
-@font-face{font-family:Brush;src:url(assets/brush.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Brush;src:url(../../assets/brush.woff2) format("woff2");font-display:swap}
 :root{--paper:#f7efdf;--ink:#252d2b;--red:#ac3928;--teal:#254f46;--gold:#a3834e;--hair:#997c4d46;--serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;--ui:var(--serif);--bar:80px;--side:3.4vw;--shelf:106px}
 *{box-sizing:border-box}
 [hidden]{display:none!important}html,body{margin:0;overflow:hidden;height:100%;overscroll-behavior:none}body{color:var(--ink);background:var(--paper);font:16px/1.5 var(--serif);-webkit-font-smoothing:antialiased}

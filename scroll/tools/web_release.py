@@ -118,7 +118,7 @@ class WebReader:
                 # Keep the original classic-script format on machines without
                 # LiveBook's build dependencies. No installation at runtime.
                 if ext == "js" and len(data) > 256_000 and shutil.which("node"):
-                    tool = Path(__file__).parent / "tools" / "compact-reader.cjs"
+                    tool = Path(__file__).with_name("compact-reader.cjs")
                     if tool.is_file():
                         compact = subprocess.run(["node", str(tool)], input=data, stdout=subprocess.PIPE)
                         if compact.returncode != 2:
@@ -159,7 +159,7 @@ class WebReader:
 
 # Explicit set of published images, runtime dependencies and source notices.
 # Do not recurse through project assets: a newly saved screenshot is private.
-DYNAMIC = {"lake-ink.js", "assets/pass/survey.js"}
+DYNAMIC = {"src/lake/lake-ink.js", "assets/pass/survey.js"}
 DYNAMIC.update("tide/" + name + ".js" for name in
                "brush timber wings junks market frontier zhou banks silk water".split())
 IMAGES = {"assets/seal.svg", "assets/gzh-avatar.jpg", "assets/gzh-qr.jpg", "assets/pass/scroll.jpg", "progress/range.jpg"}
@@ -209,7 +209,6 @@ def published_notice(name, text, manifest):
         return match.group() if target in manifest else label
 
     if name == "books.md":
-        text = text.replace("双击「展开长卷.command」启动", "打开")
         text = re.sub(r"(?m)^- 按\[项目说明\].*8763.*$", "- 教材 PDF 由浏览器在本机按页读取，网页包不含教材。", text)
     return re.sub(r"\[([^\]\n]*)\]\(([^)\s]+)\)", link, text)
 
