@@ -1,0 +1,164 @@
+/* Follows the mounting of the surviving scroll. The trace is read from
+   right to left; its small chapter names are stops, never required tasks. */
+.silk-world{position:absolute;inset:0;z-index:10;container-type:inline-size}
+/* The landscape remains visible behind the same three ink drops as the opening. */
+.silk-arrival{
+  position:absolute;inset:0;z-index:10;display:grid;place-content:center;justify-items:center;
+  gap:6px;pointer-events:none;text-shadow:0 1px 5px #0a2421;
+  background:radial-gradient(ellipse 245px 132px at center,#112c29db,#112c2975 49%,transparent)
+}
+.silk-arrival .unveil-state{color:#fff9e9;white-space:nowrap}
+.silk-arrival i{display:inline-block;width:.25em;height:.25em;margin:0 0 .08em .3em;border-radius:50%;background:currentColor;animation:silk-drop 1.2s ease infinite}
+.silk-arrival i+i{animation-delay:.18s}
+.silk-arrival i+i+i{animation-delay:.36s}
+@keyframes silk-drop{0%,65%,100%{opacity:.32}30%{opacity:1}}
+.silk-arrival:is(.failed,.paused) i{display:none}
+.silk-arrival.refining{
+  inset:calc(max(2.9%,env(safe-area-inset-top)) + 44px) auto auto 3.9%;
+  display:flex;align-items:center;gap:0;padding:5px 10px;
+  color:#fff9e9;font-size:13px;letter-spacing:.08em;background:#242019b8;border-radius:3px
+}
+.silk-arrival.refining button{margin:-5px -8px -5px 5px}
+body.zen .silk-arrival.refining{display:none}
+.silk-proof{position:absolute;inset:0;max-width:none!important}
+.silk-arrival button{pointer-events:auto;min-width:66px;min-height:44px;justify-content:center;font-size:15px}
+.silk-arrival button+button{margin-left:4px}
+.silk-arrival button:first-child{color:#ffedbd}
+@media(prefers-reduced-motion:reduce){.silk-arrival .unveil-state i{animation:none}}
+.shan .shan-art{background:#3c3022 radial-gradient(ellipse at 50% 50%,#ab9167,#544433 72%,#393023)}
+/* On upright sheets a long painting hangs against the actual river.
+   The weave sits outside the original, with no tint over the paint. */
+.shan .shan-art.hung{
+  background:
+    repeating-linear-gradient(44deg,#fffdd007 0 1px,#0b1b180a 1px 2px,transparent 2px 4px),
+    repeating-linear-gradient(-44deg,transparent 0 3px,#f1d1aa07 3px 4px),
+    linear-gradient(#102722a8,#283b2b8c 41%,#0d1b1acc)
+}
+.shan-art.hung :is(.shan-image,.silk-proof){
+  box-shadow:0 0 0 1px #c9af74,0 0 0 4px #b1a077,0 0 0 5px #756043,
+    0 0 0 8px #af9764,0 0 0 9px #3e301f,
+    0 11px 16px #12140ee0,0 -12px 26px #090d0b57
+}
+.silk-world.with-colophon .silk-head small{
+  display:block;position:absolute;top:calc(100% + 12px);
+  font:400 clamp(11px,3.1vw,14px)/1.8 var(--serif);left:50%;
+  transform:translateX(-50%);white-space:nowrap;letter-spacing:.14em;opacity:.94
+}
+.shan-art:after{inset:0;background:linear-gradient(#150e057d,transparent 16%,transparent 77%,#1f1509a6)}
+.shan.through-silk :is(.shan-top,.shan-pins,.shan-position,.shan-works,.shan-steps,.shan-verse,.shan-help){opacity:0;pointer-events:none}
+.shan.reading :is(.shan-help,.shan-inscription,.shan-seam){visibility:hidden}
+.silk-head{position:absolute;top:max(2.9%,env(safe-area-inset-top));inset-inline:3.9%;display:flex;align-items:center;gap:1.7vw;z-index:8}
+.silk-head b{font:400 clamp(20px,2.1vw,32px)/1.21 VoyBrush,Jiang,var(--serif);letter-spacing:.1em}
+.silk-head small{color:#f8ebd0;font-size:14px;letter-spacing:.12em}
+.silk-head .silk-caption{white-space:nowrap;gap:7px}
+.silk-head .silk-caption i{display:inline-block;font:400 13px/1.25 var(--serif);letter-spacing:0;transform:rotate(-5deg);color:#ffeed4;border:1px solid #ffdcacb8;box-shadow:0 0 0 1px #9c3d26,0 2px 4px #28161855;background:#9d3421;padding:2px 3px;border-radius:2px 3px 2px 3px;text-shadow:none}
+.silk-head .silk-caption:hover i{background:#c84d2b}
+.shan.split .silk-head .silk-caption i{display:none}
+.shan.split .silk-head .silk-caption{pointer-events:none}
+@media(max-width:425px){
+ .silk-head .silk-caption i{font-size:11px;padding:1px 2px}
+ .silk-head .silk-caption{gap:4px}
+}
+@media(max-width:365px){
+ .silk-head .silk-caption b{font-size:13px}
+ .silk-head .silk-caption i{font-size:10px}
+}
+.silk-head div{margin-left:auto;display:flex;align-items:center;gap:2.1vw}
+.silk-head button,.silk-trace button{font-size:15px;gap:6px}
+.silk-original{
+   display:block;position:absolute;bottom:max(12.4%,48px);left:50%;transform:translateX(-50%);
+   touch-action:none;pointer-events:auto;cursor:ew-resize;user-select:none;isolation:isolate;
+   min-height:22px;box-shadow:0 0 0 2px #eee0b576,0 6px 26px #170d05a8
+ }
+ .silk-original[hidden]{display:none}
+ .silk-original img{display:block;width:100%;pointer-events:none}
+ .silk-original i{position:absolute;display:block;outline:1.5px solid #ffe3ab;box-shadow:0 0 0 3px #98431dbe;pointer-events:none}
+ .silk-original i:before,.silk-original i:after{content:'';position:absolute;top:100%;left:50%;height:7px;width:7px;transform:rotate(45deg) translate(-36%,57%);background:#ae4122;border:1px solid #ffe9af}
+ .silk-original i:after{top:-9px}
+ .silk-original:before{content:'';position:absolute;inset:-14px -1%;z-index:-1}
+ .long-painting .silk-trace{bottom:max(2.8%,13px)}
+ .silk-world.long-painting:before{content:'';position:absolute;inset:69% 0 0;background:linear-gradient(transparent,#20130799 84%);z-index:-1}
+ .shan-art.entire-painting :is(.shan-image,.silk-proof){box-shadow:0 0 0 1px #feeaba70,0 7px 24px #1f12079c}
+ .silk-points{position:absolute;inset:0}
+.silk-points button{position:absolute;top:-22px;left:-22px;width:44px;height:44px;overflow:visible;align-items:center;justify-content:center}
+.silk-points button i{position:relative;width:8px;height:8px;background:#a73421;border:1px solid #ffe3a2;border-radius:47% 49% 41% 47%;transform:rotate(-7deg);box-shadow:0 0 2px #713806,0 0 8px #ffebbb;transition:scale .3s,background .3s}
+.silk-points button i:before{content:'';position:absolute;inset:-4px;border:1px solid #ffefbda3;box-shadow:0 0 2px #5e200c52;border-radius:47% 46% 48% 49%;transition:inset .54s}
+.silk-points:has(button:is(:hover,:focus-visible)) button:not(:hover,:focus-visible) span{opacity:0;pointer-events:none}
+.shan.idle .silk-points button:not(:focus-visible,:hover) span{opacity:0;pointer-events:none}
+.shan.idle .silk-points button:not(:focus-visible,:hover) i{opacity:.54}
+.silk-points button span{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);writing-mode:vertical-rl;letter-spacing:.23em;white-space:nowrap;font-size:16px;color:#fff6d9;text-shadow:0 1px 4px #1c1907,1px 2px 9px #1c1006,0 0 13px #180e00;background:radial-gradient(ellipse 118% 62%,#2c1b0966,transparent);padding:1em .45em;transition:opacity .21s}
+.silk-points button span:after{content:'';position:absolute;bottom:-11px;left:50%;width:1px;height:23px;background:linear-gradient(transparent,#ffe8b5)}
+.silk-points button.slant span{transform:translateX(19px);bottom:68%}
+.silk-points button.slant span:after{height:32px;transform:rotate(62deg);bottom:-11px;left:-10px}
+.silk-points button i{flex-shrink:0}
+.silk-points button.south span{top:100%;bottom:auto}
+.silk-points button.south span:after{bottom:auto;top:-11px;transform:scaleY(-1)}
+.silk-points button.quiet:not(:focus-visible,:hover) span{opacity:0;pointer-events:none}
+.silk-points button:is(:focus-visible,:hover) i{background:#c54a22;scale:1.14}
+.silk-points button:is(:focus-visible,:hover) i:before{inset:-7px}
+.silk-trace{position:absolute;bottom:max(3.4%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;justify-content:center;width:max-content;max-width:94%;gap:clamp(10px,3vw,63px);align-items:center}
+.silk-trace button{position:relative;color:#fff7e0;font-size:15px;letter-spacing:.18em;white-space:nowrap}
+.silk-trace button:before{content:'';width:11px;height:1px;background:#dfbf7a;position:absolute;bottom:0;left:50%;transform:translateX(-50%) scaleX(0);transition:transform .55s}
+.silk-trace button[aria-current=location]:before{transform:translateX(-50%) scaleX(2)}
+.silk-trace button[aria-current=location]{color:#ffe6a7}
+.silk-world.reading-verse :is(.silk-trace,.silk-points),.silk-world.compare :is(.silk-trace,.silk-points){display:none}
+/* Read two portions of the same handscroll right to left. Only the
+   surrounds receive a mount and shadow, never the calligraphy. */
+.silk-world.ink-duet .silk-points,
+.silk-world.ink-duet [data-shan=inspect]{display:none}
+.silk-letters{
+  position:absolute;inset:0;display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;
+  gap:min(7vw,7vh);padding-top:3vh;z-index:1;
+  background:
+    repeating-linear-gradient(40deg,#fff4dc06 0 1px,#141c1907 1px 2px,transparent 2px 4px),
+    radial-gradient(ellipse at 52% 43%,#6e624c,#3c392e 63%,#27271f)
+}
+.silk-letters[hidden]{display:none}
+.shan .silk-letters button{
+  padding:0;display:flex;flex-direction:column;gap:clamp(8px,1.85vh,22px);
+  font-size:clamp(14px,2.24vh,23px);letter-spacing:.16em
+}
+.silk-letters canvas{
+  width:min(37vw,24vh);height:auto;
+  box-shadow:0 1px 1px #fae7be47,0 2px 3px #241c13ae,0 9px 22px #241c1357;
+  transition:transform .25s ease
+}
+.silk-letters button:is(:hover,:focus-visible) canvas{transform:translateY(-3px)}
+.silk-letters p{position:absolute;top:10%;font:400 clamp(13px,1.95vh,18px)/1.65 var(--serif);letter-spacing:.12em;color:#efe0c3}
+@media(max-height:600px){
+  .silk-letters canvas{width:min(37vw,20vh)}
+  .silk-letters p{top:13%;font-size:12px}
+}
+.silk-world:not(.compare) .silk-split{display:none}
+.silk-split{position:absolute;top:0;bottom:0;left:var(--expose);width:1px;background:linear-gradient(transparent,#ffe4a1 15%,#ffe4a1 85%,transparent)}
+.silk-split:after{content:'‹　›';position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);font:25px/1 serif;white-space:nowrap;text-shadow:0 1px 4px #302109}
+.shan-sounding{position:absolute;top:max(8.6%,52px);right:3.7%;font-size:14px;z-index:11;display:flex;gap:12px;align-items:center}
+.shan-sounding[data-work=cadence] span{display:inline-block;min-width:4.52em;letter-spacing:.05em;font-size:1.06em;color:#fffdf5}
+.shan-sounding[data-work=cadence] .unison{color:#ffe29b;text-shadow:0 0 10px #ffae52}
+.shan-sounding[data-work=cadence] button:last-child{border:1px solid #e7cc9180;padding:3px 5px;min-height:0;letter-spacing:0}
+.shan-sounding button{color:#ffedc2;gap:.45em;text-shadow:0 1px 3px #211911,0 0 7px #1c1d19,0 0 15px #1c1d19}
+.shan-sounding button small{font:italic .85em Georgia,serif;letter-spacing:.035em;color:#ffefcb}
+.shan-sounding button:first-child:before{content:'';display:block;border-inline:2px solid currentColor;width:3px;height:.8em}
+.shan-sounding button:first-child[aria-pressed=false]:before{width:0;height:0;border:5px solid transparent;border-left:7px solid currentColor}
+body.zen .shan-art:after{opacity:0}
+@media(max-width:780px){
+ .silk-head small{display:none}
+ .silk-head button,.silk-trace button{font-size:13px;letter-spacing:.086em}
+ .silk-head div{gap:3.4vw}
+ .silk-head{gap:3vw}
+ .silk-head b{font-size:clamp(16px,5vw,23px)}
+ .silk-points button span{font-size:15px}
+ .silk-trace{gap:3.3vw}
+ .shan-sounding{font-size:13px;gap:clamp(7px,2.8vw,15px);top:max(57px,7.2%,calc(env(safe-area-inset-top) + 39px))}
+ .shan-sounding button{letter-spacing:.045em;min-height:38px}
+ .shan-sounding button:is([data-shan^=study],[data-shan=end]){min-width:26px;justify-content:center}
+}
+@media(max-width:530px){
+ .silk-original{bottom:max(10%,55px)}
+ .silk-head{inset-inline:3%;gap:1.9vw}
+ .silk-head b{font-size:clamp(14px,4.6vw,22px);letter-spacing:.03em}
+ .silk-head div{gap:2.6vw}
+ .silk-head button{letter-spacing:.052em;font-size:13px}
+ .silk-head button span{display:none}.silk-head button:first-child{min-width:32px}}
+@media(max-height:500px){.silk-trace{bottom:1.7%}.silk-head{top:1%}.silk-points button span{font-size:14px}.shan-sounding{top:max(56px,calc(env(safe-area-inset-top) + 39px))}}
+@media(prefers-reduced-motion:reduce){.shan .shan-art{transition-duration:0s}}

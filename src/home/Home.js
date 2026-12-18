@@ -1,11 +1,16 @@
+import { deskArrangement, makeHumanities, fanVolumes, volumeBar, volumePose } from './humanitiesDesk.js';
+import { contactPad } from './humanitiesProps.js';
+import { humanitiesSubjects, humanitiesBooks, humanitiesHref } from './humanitiesRoute.js';
 import { viewport } from '../ui/viewport.js';
 // 首页：一张书桌。每一科在书桌靠里那一头：一摞这一科的课本，旁边放着这一科的一件东西，前面立着一张桌签——
 //   物理：一块三棱镜，一束白光从后面照进去，另一边在桌上散开成一道彩虹（按折射定律算的：红光偏折最少、紫光最多）；
 //   化学：一只锥形瓶，瓶里是蓝色的硫酸铜溶液；
 //   地理：一个复古的桌面地球仪（黄铜子午圈、胡桃木底座），球面就是地理世界那颗地球：按此刻真实的太阳分出昼夜，夜里亮着城市灯光。
 //   英语：三块写着字母的木头积木，B、C 并排，A 摞在上面——说到英语，谁都先想到 ABC。
-//   桌签上写着科目、几册、几张活页。
-// 各科一前一后错开着往两边排（物理在前、化学在后、地理在前……；超过 6 科排成前后两排），科目多了镜头往后退一点就都装得下——不像书架那样一层一层往上摞、书越来越小。
+//   桌签上写着科目、几册、几张活页（宣纸、楷书；九科同桌时往后仰到正面朝着人，下沿压一道贴桌的暗边）。
+// 有山河人间时九科同桌：理科五摞在左照原样前后交错，人文四摞（线装书衣）在右围成一道缓弧，卷着的《山河人间》横在弧口前面，是人文四科共用的那件东西。
+//   横屏略放低镜头，窄屏抬高看清前后排，按九科实际占的范围取景，并给便签让位。
+//   指着人文一摞：下面几本像扑克牌一样错开，画卷往前滚开一小截；指着画卷：滚开更多，露出天头和远山。点画卷进山河人间，点一摞摊开各册。
 // 指着一科：那一摞书像扑克牌一样错开一点，那件东西动一下（三棱镜转一点、彩虹跟着摆；瓶子晃一晃，像振荡；地球仪转起来；上面那块积木 A 跳起来转四分之一圈，换成小写 a 朝前）。
 // 点一科：物理、化学——这一摞在桌上摊开成一排（下面一张小纸条：翻到哪、活页做了几张）；点一本，它落到书桌中间，和书里一开始的样子一模一样，
 //   别的书收回那一摞，就在这个舞台上换成书里那本书。地理——屋里的窗光暗下去、变成夜空，星星出来，地球仪的球离开铜圈飞起来、越来越大，
@@ -84,19 +89,34 @@ export async function bootHome(stage, { enterBook = null, enterWorld = null } = 
     const k = i - (n - 1) / 2;
     return { x: k * GAPX, z: ROW_Z - row * 1.4 - (i % 2) * STAGGER, yaw: -k * 0.08 };
   };
+  const group = new THREE.Group();
+  stage.scene.add(group);
+  const desk = __HAS_SHANHE__ ? makeHumanities(group, tentCard) : null;
+  let arrangement;
   const positionSubject = (s, i) => {
+    const pos = arrangement?.places[s.name];
+    if (pos) { [s.x,s.z,s.yaw] = pos; return; }
     const r = i < front ? 0 : 1;
     Object.assign(s, sparseDesk && N === 1 ? { x: 0, z: ROW_Z, yaw: 0 } : deskSlot(r ? i - front : i, r ? N - front : front, r));
   };
+  const arrange = () => {
+    if (!desk) return;
+    arrangement = deskArrangement(viewport.width, viewport.height);
+    desk.arrange(arrangement);
+  };
+  arrange();
   subjects.forEach((s, i) => {
     positionSubject(s, i);
     s.leaves = s.books.reduce((m, b) => m + Object.keys(getBook(b.id).lessons).length, 0);
     s.hot = 0;
   });
 
-  const group = new THREE.Group();
-  stage.scene.add(group);
-  const mood = windowLight(stage, new THREE.Vector3(0, 0, ROW_Z - 0.35));
+  const deskMid = () => {          // 两组之间的中点：窗光默认照在这里，同时覆盖理科和人文
+    const all = [...subjects.map((x) => [x.x, x.z]), ...(arrangement?.human || []).map((h) => [h[0], h[1]])];
+    const sx = subjects.reduce((a, x) => a + x.x, 0) / subjects.length, hx = arrangement.human.reduce((a, h) => a + h[0], 0) / arrangement.human.length;
+    return new THREE.Vector3((sx + hx) / 2, 0, all.reduce((a, q) => a + q[1], 0) / all.length);
+  };
+  const mood = windowLight(stage, desk ? deskMid() : new THREE.Vector3(0, 0, ROW_Z - 0.35), desk ? { angle: 0.27, penumbra: 0.62 } : null);
   let moodK = 1, moodT = 1, moodRate = 1;          // 1：窗光（首页）… 0：书里白天的光
   document.body.classList.add('mood');
 
@@ -104,23 +124,14 @@ export async function bootHome(stage, { enterBook = null, enterWorld = null } = 
   const items = [];
   for (const s of subjects) {
     const root = (s.root = new THREE.Group()); root.position.set(s.x, 0, s.z); root.rotation.y = s.yaw; group.add(root);
-    s.card = tentCard(s); s.card.position.set(CARD.x, 0, CARD.z); s.card.rotation.y = (hash(s.x, 5) - 0.5) * 0.08; root.add(s.card);
+    s.card = tentCard(s, desk ? 30 : 12); s.card.position.set(CARD.x, 0, CARD.z); s.card.rotation.y = (hash(s.x, 5) - 0.5) * 0.08; root.add(s.card);
     let y = 0;
     for (let j = s.books.length - 1; j >= 0; j--) {
       const b = s.books[j], man = manifests[b.id];
       const W = (BOOK_H * man.pageSize[0]) / man.pageSize[1], T = Math.max(0.018, ((Math.floor(man.pageCount / 2) + 1) * LEAF_T * BOOK_H) / 2);
       const g = new THREE.Group();
-      // 桌上那几摞书用中等大小的封面（mid，720 高，一张几十 KB）；摊开一科、拿起一本时再换高清的（hiCover）。
-      // 高清封面一张近 1 MB，十几本书一起下，首屏要 9 MB。离线版里封面本来就缩过，直接用；没有 mid 的（旧的本地书页）退回高清
-      const base = getBook(b.id).base, hiUrl = fileUrl(`${base}hi/000.jpg`);
-      const tex = (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
-      const cover = tex(loader.load(OFFLINE ? hiUrl : fileUrl(`${base}mid/000.jpg`), () => { g.userData.coverReady = true; if (OFFLINE) g.userData.coverHi = g.userData.coverHiReady = true; },
-        undefined, () => g.userData.hiCover()));
-      g.userData.hiCover = () => {
-        const u = g.userData; if (u.coverHi) return; u.coverHi = true;
-        const t = tex(loader.load(hiUrl, () => { const old = face.map; face.map = t; if (old !== t) old?.dispose(); u.coverReady = u.coverHiReady = true; }));
-      };
-      const pages = new THREE.MeshLambertMaterial({ color: 0xf1ebde }), back = new THREE.MeshLambertMaterial({ color: b.side }), face = new THREE.MeshLambertMaterial({ map: cover });
+      const pages = new THREE.MeshLambertMaterial({ color: 0xf1ebde }), back = new THREE.MeshLambertMaterial({ color: b.side });
+      const face = deskBookFace(b, g.userData, loader);
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(W, T, BOOK_H), [pages, pages, face, back, pages, pages]);   // 封面在 +y；书脊和书口都是纸色（和书里那本书一样）
       mesh.castShadow = mesh.receiveShadow = true; g.add(mesh); group.add(g);
       if (bookmark.get(b.id)) {          // 翻过的书：书口下沿露出一截红书签带
@@ -134,6 +145,7 @@ export async function bootHome(stage, { enterBook = null, enterWorld = null } = 
       items.push(g);
     }
     s.sp = Math.max(...items.filter((g) => g.userData.s === s).map((g) => g.userData.W)) + 0.14;          // 摊开时一本和一本之间
+    if (desk) { s.ao = contactPad(s.sp - 0.14, BOOK_H); s.ao.position.set(STACK.x, 0.0006, STACK.z); root.add(s.ao); }          // 书摞底下压一圈暗影，免得从高处看像浮着
     const level = (b) => (/年级/.test(b.vol) ? 0 : 1);          // 学段：初中（几年级）、高中（必修、选择性必修）
     s.levels = [...new Set(s.books.map(level))].sort().map((lv) => s.books.filter((b) => level(b) === lv));
     s.thing = s.name === '物理' ? prismThing() : s.name === '化学' ? flaskThing() : s.name === '地理' ? deskGlobe() : s.name === '数学' ? compassThing() : s.name === '英语' ? abcThing() : null;
@@ -144,7 +156,9 @@ export async function bootHome(stage, { enterBook = null, enterWorld = null } = 
   // ---- 每本书该在哪（书桌的坐标） ----
   const toW = (s, x, y, z, yaw) => ({ p: new THREE.Vector3(x, y, z).applyAxisAngle(Y, s.yaw).add(new THREE.Vector3(s.x, 0, s.z)), yaw: s.yaw + yaw });
   const stackPose = (g) => {
-    const u = g.userData, s = u.s, n = s.books.length;
+    const u = g.userData, s = u.s;
+    if (u.volume) return {p:s.root.position.clone(),yaw:s.yaw,sc:s.root.scale.x};
+    const n = s.books.length;
     const a = n > 1 ? s.hot * 0.3 * (u.j / (n - 1)) : 0;          // 指着这一科：绕左后角像扑克牌一样错开（最上面一本不动）
     const px = STACK.x - u.W / 2, pz = STACK.z - BOOK_H / 2;
     const c = new THREE.Vector3(u.stack.x - px, 0, u.stack.z - pz).applyAxisAngle(Y, a);
@@ -155,6 +169,7 @@ export async function bootHome(stage, { enterBook = null, enterWorld = null } = 
   const fanRows = (s) => { const per = viewport.width / viewport.height < 0.75 ? 3 : 6, rows = []; for (const bs of s.levels) for (let i = 0; i < bs.length; i += per) rows.push(bs.slice(i, i + per)); return rows; };
   const fanX = (s, rows) => Math.min(s.x * 0.6, -0.06 - (Math.max(...rows.map((r) => r.length)) * s.sp - 0.14) / 2);          // 摊在书桌中间偏左：拿一本落到书桌中间（x > 0 那一半）时不会碰到别的书
   const fanPose = (g) => {
+    if (g.userData.volume) return volumePose(g, viewport.width < viewport.height);
     const u = g.userData, s = u.s, rows = fanRows(s), r = rows.findIndex((x) => x.includes(u.b)), k = rows[r].indexOf(u.b) - (rows[r].length - 1) / 2;
     return { p: new THREE.Vector3(fanX(s, rows) + k * s.sp, u.T / 2 + 0.001, fanZ() + r * FAN_ROW + Math.abs(k) * 0.04), yaw: -k * 0.035, sc: 1 };
   };
@@ -192,7 +207,7 @@ export async function bootHome(stage, { enterBook = null, enterWorld = null } = 
     h('header', { class: 'home-top' },
       h('div', { class: 'home-brand' }, h('b', {}, '活页课本'), h('span', {}, '纸上得来，不再浅')),
       h('div', { class: 'home-find' }, searchBox(books, manifests),          // 找内容的放一起：搜索框，下面是活页总览
-        h('button', { class: 'home-link home-overview', onclick: () => openOverview(books, manifests, subjects, pagesOk) }, '⊞ 活页总览'))),
+        h('button', { class: 'home-link home-overview', onclick: () => openOverview(books, manifests, subjects, pagesOk) }, '活页总览'))),
     h('section', { class: 'home-notes' },
       last ? h('a', { class: 'note-card', href: bookHref(last.book) + (last.lesson ? `#live=${last.lesson}` : `#p=${last.page || 0}`) }, h('small', {}, '继续上次'), h('b', {}, last.title), h('span', {}, last.where)) : null,
       next ? h('a', { class: 'note-card next', href: next.href }, h('small', {}, last ? '接着学' : '从这里开始'), h('b', {}, next.title), h('span', {}, next.where)) : null),
@@ -200,18 +215,21 @@ export async function bootHome(stage, { enterBook = null, enterWorld = null } = 
     homeLine([
       authorCard(),
       h('a', { class: 'home-link home-wechat', href: 'https://derekfuture.club/', target: '_blank', rel: 'noopener', title: '打开个人微信好友二维码' }, '联系我'),
-      groupCard(),
+      deskFiles?.group === false ? null : groupCard(),
     ], [
       githubButton(), feedbackButton(),
       OFFLINE ? h('a', { class: 'home-link', href: 'https://livebook.derekfuture.club/', target: '_blank', rel: 'noopener' }, '联网下载新版')
         : (FEATURES.offline || import.meta.env.DEV) ? offlineButton({ link: true }) : null,
     ]));
+  const access = h('div', {class:'folio-access'}, ...(desk?.entries || []).map(s=>
+    h('button', {type:'button', onclick:()=>select(s)}, s.scroll ? '展开山河人间' : s.name+'课本')));
+  if (desk) { ui.classList.add('with-folio'); ui.append(access); }
   document.body.append(ui);
   document.querySelector('#loader')?.classList.add('done');
 
   // ---- 机位：把要看的东西（几个点）放进屏幕上空出来的那块（上面是标题和搜索框，右边是便签，下面是按钮），尽量大 ----
   let open = null, leaving = null, hoverS = null, hoverB = null;
-  const frame = (pts, el, { bottom = 76, minDist = 0, center = false } = {}) => {          // 下面只剩左下角一行小字：给桌上的几科多留点地方
+  const frame = (pts, el, { bottom = 76, minDist = 0, center = false, volumes = false } = {}) => {          // 下面只剩左下角一行小字：给桌上的几科多留点地方
     const ph = viewport.width <= 760, top = ui.querySelector('.home-top')?.getBoundingClientRect();
     const rect = { l: ph ? 8 : 56, r: viewport.width - (ph ? 8 : 56), t: ph && top ? top.bottom + 14 : 150, b: viewport.height - bottom };          // 手机：左右几乎贴边、从标题栏下面开始，桌上的几摞书尽量大、好点
     if (viewport.landscape) {
@@ -219,6 +237,17 @@ export async function bootHome(stage, { enterBook = null, enterWorld = null } = 
       rect.r = top.right - 28 * viewport.scale;
       rect.t = top.bottom + 10 * viewport.scale;
       rect.b = viewport.height - bottom * viewport.scale;
+    }
+    if (desk && !open) {
+      rect.t = top.bottom + 16 * viewport.scale;
+      rect.b = viewport.height - 62 * viewport.scale;
+      if (viewport.width > 760 && !viewport.landscape) { rect.l = 38; rect.r = viewport.width - 38; }
+    }
+    if (volumes) {
+      const nav = ui.querySelector('.folio-nav').getBoundingClientRect();
+      rect.t = nav.bottom + 12 * viewport.scale;
+      rect.b = viewport.height - Math.max(70 * viewport.scale,ui.querySelector('.home-line')?.getBoundingClientRect().height+38);
+      rect.l = 16; rect.r = viewport.width - 16;
     }
     const nb = ui.querySelector('.home-notes')?.getBoundingClientRect();          // 便签在右边一列（宽屏）或下面一行（4:3）：让开
     if (nb && nb.height > 0) { if (nb.left > viewport.width * 0.5) rect.r = nb.left - 36 * viewport.scale; else rect.b = Math.min(rect.b, nb.top - 24); }
@@ -245,7 +274,8 @@ export async function bootHome(stage, { enterBook = null, enterWorld = null } = 
     const pts = [];
     for (const s of subjects) { pts.push(...corners(s.card)); if (s.thing) pts.push(...corners(s.thing.userData.body || s.thing)); }
     for (const g of items) { const P = stackPose(g), u = g.userData; for (const sx of [-1, 1]) for (const sz of [-1, 1]) pts.push(new THREE.Vector3((sx * u.W) / 2, u.T / 2, (sz * BOOK_H) / 2).applyAxisAngle(Y, P.yaw).add(P.p)); }
-    const el = THREE.MathUtils.degToRad(tall ? 56 : 36);
+    if (desk) for (const entry of desk.entries) pts.push(...corners(entry.root));
+    const el = THREE.MathUtils.degToRad(arrangement?.elevation ?? (tall ? 56 : 36));
     let framing;
     if (sparseDesk) {
       // 按网站三科的占地估算取景距离，再把实际有的书和器材摆在画面中央。
@@ -255,14 +285,50 @@ export async function bootHome(stage, { enterBook = null, enterWorld = null } = 
         for (const dx of [-0.46, 0.46]) for (const dy of [0, 0.34]) for (const dz of [-0.33, 0.46]) reference.push(new THREE.Vector3(x + dx, dy, z + dz));
       }
       framing = frame(pts, el, { minDist: frame(reference, el).dist, center: true });
-    } else framing = frame(pts, el);
+    } else framing = desk ? fitTight(pts, el) : frame(pts, el);
     stage.shot({ ...framing, instant, minEl: 0.05 });
   };
+  // 九科都在桌上：按书、签和器物实际占的范围贴着取景，不按平均位置居中，免得一边空出一大块。
+  // 上面留出标题、搜索框和“从这里开始”的便签，下面留出页脚（竖屏时留出底部的便签）。
+  function fitTight(pts, el) {
+    const W = viewport.width, H = viewport.height, cam = new THREE.PerspectiveCamera(stage.camera.fov, W / H, 0.02, 60);
+    const side = W * .045;
+    const region = arrangement.narrow ? [24, 110, W - 24, H - 190] : [
+      side, ui.querySelector('.home-top').getBoundingClientRect().bottom + 18,
+      W - side, ui.querySelector('.home-line').getBoundingClientRect().top - 20,
+    ];
+    // 矮横屏的便签在右边排成一列，书桌占左侧，不把书挤到便签下方。
+    const notes = ui.querySelector('.home-notes');
+    const r = notes?.getBoundingClientRect();
+    if (r?.height) {
+      if (getComputedStyle(notes).flexDirection === 'column') region[2] = Math.min(region[2], r.left - 18);
+      else if (r.top < H / 2) region[1] = Math.max(region[1], r.bottom + 21);
+      else region[3] = Math.min(region[3], r.top - 17);
+    }
+    if (region[3] <= region[1] || region[2] <= region[0]) return frame(pts, el);
+    const dir = new THREE.Vector3(0, Math.sin(el), Math.cos(el));
+    const box = new THREE.Box3().setFromPoints(pts), target = box.getCenter(new THREE.Vector3()); target.y = 0.08;
+    let dist = 8;
+    const extent = () => {
+      cam.position.copy(target).addScaledVector(dir, dist); cam.lookAt(target); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for (const q of pts) { const v = q.clone().project(cam), px = (v.x + 1) / 2 * W, py = (1 - v.y) / 2 * H; x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); }
+      return { x0, x1, y0, y1 };
+    };
+    for (let i = 0; i < 40; i++) {
+      const e = extent();
+      dist *= Math.pow(Math.max((e.x1 - e.x0) / (region[2] - region[0]), (e.y1 - e.y0) / (region[3] - region[1])), 0.6);
+      const f = extent(), mpp = dist * Math.tan((cam.fov * D2R) / 2) * 2 / H;
+      target.x += ((f.x0 + f.x1) / 2 - (region[0] + region[2]) / 2) * mpp;
+      target.z += ((f.y0 + f.y1) / 2 - (region[1] + region[3]) / 2) * mpp / Math.sin(el);
+    }
+    return { target, dir, dist: dist * 1.04 };
+  }
   const fanShot = (s, instant = false) => {
     stage.cameraOffsetX = 0;
     const pts = [];
     for (const g of items) if (g.userData.s === s) { const P = fanPose(g), u = g.userData; for (const sx of [-1, 1]) for (const sz of [-1, 1]) pts.push(new THREE.Vector3((sx * u.W) / 2, u.T / 2, (sz * BOOK_H) / 2 + (sz > 0 ? 0.12 : 0)).applyAxisAngle(Y, P.yaw).add(P.p)); }          // 前面留出小纸条的地方
-    stage.shot({ ...frame(pts, THREE.MathUtils.degToRad(62), { bottom: 150 }), instant });
+    stage.shot({ ...frame(pts, THREE.MathUtils.degToRad(s.human ? 68 : 62), { bottom: 150, volumes:s.human }), instant });
   };
   const deskShot = (u, instant = false) => { stage.cameraOffsetX = 0; const Wv = u.W * u.sv; stage.shot({ target: new THREE.Vector3(Wv / 2, 0, 0.06), dir: new THREE.Vector3(0, Math.sin(BOOK_ELEV), Math.cos(BOOK_ELEV)), dist: stage.fitDistance(Wv * 1.25, 2 * 1.2, 1.04), instant }); };
 
@@ -270,23 +336,80 @@ export async function bootHome(stage, { enterBook = null, enterWorld = null } = 
   const slips = new Map();
   const slipOf = (g) => {
     let t = slips.get(g);
+    if (!t && g.userData.volume) {
+      const u=g.userData, b=u.volume;
+      t=tag('', 'desk-slip folio-volumes'+(b.made?'':' empty'), ()=>location.assign(humanitiesHref(u.s.name,b.key)));
+      t.el.append(h('button', {type:'button', 'aria-label':u.s.name+' '+b.edition+' '+b.title},
+        '入卷 '+b.made+' 课'),
+        h('button', {type:'button', class:'folio-read', 'aria-label':'翻阅'+b.subject+b.title+b.edition,
+          onclick:e=>{e.stopPropagation(); readVolume(g, e.currentTarget);}}, '翻书'));
+      slips.set(g,t);
+    }
     if (!t) { const u = g.userData, p = progress(u.id, manifests[u.id]); t = tag(`<b>${u.b.vol}</b><small>${p.where} · 活页 ${p.done}/${p.total}</small>`, 'desk-slip', () => openBook(u.id)); t.show(false); slips.set(g, t); }
     return t;
   };
 
   // ---- 摊开一科、收回去、拿一本书 ----
+  // 只为桌面上当前展开的学段生成装帧和贴图。
+  async function readVolume(g, button) {
+    if (leaving || !open) return;
+    const u = g.userData;
+    leaving = { reader: true };
+    ui.classList.add('leaving');
+    for (const t of slips.values()) t.show(false);
+    moodT = 0;
+    try {
+      const { openHumanitiesReader } = await import('./humanitiesReader.js');
+      await openHumanitiesReader(stage, u.volume, u.s.name, {group, ui});
+    } catch (error) {
+      console.warn('翻书未能打开',error);
+      button.textContent = '重试翻书';
+    } finally {
+      leaving = null;
+      moodT = 1;
+      ui.classList.remove('leaving');
+      stage.onResize();
+      button.focus({preventScroll:true});
+    }
+  }
+  function releaseVolumes() {
+    for (let i=items.length-1;i>=0;i--) {
+      const g=items[i];
+      if (!g.userData.volume) continue;
+      slips.get(g)?.remove(); slips.delete(g);
+      group.remove(g); disposeTree(g); items.splice(i,1);
+    }
+    ui.querySelector('.folio-nav')?.remove();
+    hoverB=null;
+  }
+  function showVolumes(s, shelf) {
+    releaseVolumes();
+    s.shelf=shelf;
+    ui.classList.add('folio-open');
+    ui.append(volumeBar(s, i=>showVolumes(s,i), ()=>closeFan()));
+    for (const g of fanVolumes(s)) {
+      group.add(g); items.push(g); place(g,stackPose(g));
+      move(g,fanPose(g),'tofan');
+    }
+    fanShot(s);
+    mood.focus(new THREE.Vector3(0,0,.48));
+  }
   function openFan(s) {
     if (open === s || leaving) return;
     if (open) closeFan(true);
-    open = s; backBtn.hidden = false;
+    open = s;
+    access.hidden=true;
+    if (s.human) { showVolumes(s,s.shelf); return; }
+    backBtn.hidden = false;
     for (const g of items) if (g.userData.s === s) { move(g, fanPose(g), 'tofan'); g.userData.hiCover(); }          // 摊开来看得大：换高清封面
     fanShot(s); mood.focus(fanCenter(s));
   }
   function closeFan(quick = false) {
     const s = open; if (!s) return;
-    open = null; backBtn.hidden = true; hoverB = null;
+    open = null; backBtn.hidden = true; hoverB = null; access.hidden=false;
+    if (s.human) { releaseVolumes(); ui.classList.remove('folio-open'); }
     for (const g of items) if (g.userData.s === s) { move(g, stackPose(g), 'tostack'); slipOf(g).show(false); }
-    if (!quick) { homeShot(); mood.focus(null); }
+    if (!quick) { homeShot(); mood.focus(null); lit = null; }
   }
   function openBook(id) {
     if (leaving) return;
@@ -346,14 +469,37 @@ export async function bootHome(stage, { enterBook = null, enterWorld = null } = 
     enterBook(u.id, () => { stage.scene.remove(group); disposeTree(g); });
   }
 
+  // 从纸面进入独立运行的长卷。按原速连续收近，在离开本站前不会请求三维世界。
+  function openScroll() {
+    if (leaving || !desk) return;
+    if (open) closeFan(true);
+    if (desk.reduce.matches) { location.assign(humanitiesHref()); return; }
+    const rig=stage.rig.cur;
+    leaving={scroll:true, start:performance.now(), target:rig.target.clone(), dir:rig.dir.clone(), dist:rig.dist};
+    stage.calm=true; stage.resetView(); canvas.style.cursor='';
+    ui.classList.add('leaving');
+    mood.focus(desk.scroll.root.position);
+  }
+  function select(s) {
+    if (!s || leaving || landing) return;
+    if (s.scroll) return openScroll();
+    if (s.human) return openFan(s);
+    if (s.name === '地理') goWorld(s); else if (s.books.length === 1) openBook(s.books[0].id); else openFan(s);
+  }
   // ---- 指针 ----
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   const aim = (e) => { ndc.set((e.clientX / viewport.width) * 2 - 1, -(e.clientY / viewport.height) * 2 + 1); ray.setFromCamera(ndc, stage.camera); };
+  let lit = null;
+  const groupCenter = (side) => {
+    const list = side === 'human' ? [...desk.subjects.map((x) => x.root.position), desk.scroll.root.position] : subjects.map((x) => x.root.position);
+    const c = list.reduce((a, p) => a.add(p), new THREE.Vector3()).divideScalar(list.length); c.y = 0; return c;
+  };
   const owners = new Map();
   for (const subject of subjects) {
     for (const part of [subject.card, subject.thing?.userData.body || subject.thing]) part?.traverse(mesh => { if (mesh.isMesh) owners.set(mesh, subject); });
   }
   for (const book of items) owners.set(book.userData.mesh, book.userData.s);
+  for (const entry of desk?.entries || []) entry.root.traverse(m=>{ if (m.isMesh) owners.set(m,entry); });
   const surfaces = [...owners.keys()];
   const pickSubject = () => owners.get(ray.intersectObjects(surfaces, false)[0]?.object);
   const pickBook = () => { const fan = items.filter((g) => g.userData.s === open && g.userData.mode === 'fan'); const hit = ray.intersectObjects(fan.map((g) => g.userData.mesh), false)[0]; return hit ? fan.find((g) => g.userData.mesh === hit.object) : null; };
@@ -363,6 +509,10 @@ export async function bootHome(stage, { enterBook = null, enterWorld = null } = 
     aim(e);
     hoverB = open ? pickBook() : null;
     hoverS = open ? null : pickSubject();
+    if (desk && hoverS) {          // 窗光跟着指向移到那一组（理科或人文），离开后留在原处
+      const side = hoverS.human || hoverS.scroll ? 'human' : 'science';
+      if (side !== lit) { lit = side; const mid = deskMid(); mood.focus(mid.clone().lerp(groupCenter(side), 0.25), 0.6); }
+    }
     const other = open && !hoverB ? pickSubject() : null;
     canvas.style.cursor = hoverB || hoverS || (other && other !== open) ? 'pointer' : '';
   }, on);
@@ -371,13 +521,14 @@ export async function bootHome(stage, { enterBook = null, enterWorld = null } = 
     if (leaving || landing) return;
     aim(e);
     if (open) {
-      const g = pickBook(); if (g) return openBook(g.userData.id);
+      const g = pickBook();
+      if (g?.userData.volume) return location.assign(humanitiesHref(open.name,g.userData.volume.key));
+      if (g) return openBook(g.userData.id);
       const s = pickSubject();
       if (!s || s === open) return closeFan();
-      return s.name === '地理' ? goWorld(s) : s.books.length === 1 ? openBook(s.books[0].id) : openFan(s);
+      return select(s);
     }
-    const s = pickSubject(); if (!s) return;
-    if (s.name === '地理') goWorld(s); else if (s.books.length === 1) openBook(s.books[0].id); else openFan(s);
+    select(pickSubject());
   }, on);
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && open && !leaving && !document.getElementById('overview')) closeFan(); }, on);
 
@@ -412,9 +563,15 @@ export async function bootHome(stage, { enterBook = null, enterWorld = null } = 
     landing = { T, ball, p: start.p.clone(), sc: start.sc, q: ball.quaternion.clone(), t: -0.36 };          // 先等盖着的截图淡出（0.34 秒）
     window.__dropSnap?.();
   } else { homeShot(true); window.__dropSnap?.(); }
+  addEventListener('pageshow', () => {
+    if (!leaving?.scroll) return;
+    leaving=null; stage.calm=false; ui.classList.remove('leaving');
+    desk.scroll.unroll(0); mood.focus(null); homeShot(true);
+  }, on);
   stage.onResize = () => {
     if (leaving) return;
-    if (viewport.phone && tall !== tallDesk()) {
+    if (desk || (viewport.phone && tall !== tallDesk())) {
+      arrange();
       tall = tallDesk();
       subjects.forEach((s, i) => {
         positionSubject(s, i);
@@ -422,6 +579,7 @@ export async function bootHome(stage, { enterBook = null, enterWorld = null } = 
         s.root.rotation.y = s.yaw;
       });
     }
+    for (const g of items) if (g.userData.mode==='tofan') g.userData.to=fanPose(g);
     if (open) fanShot(open, true); else homeShot(true);
   };
 
@@ -431,10 +589,25 @@ export async function bootHome(stage, { enterBook = null, enterWorld = null } = 
     const time = performance.now() / 1000;
     if (moodK !== moodT) { moodK = moodT > moodK ? Math.min(moodT, moodK + dt * moodRate) : Math.max(moodT, moodK - dt * moodRate); mood.set(moodK); }
     mood.tick(dt, time);
+    if (leaving?.reader) { updateTags(stage.camera); return; }
+    if (desk) {
+      const travel=leaving?.scroll ? leaving : null;
+      const f=travel ? clamp01((performance.now()-travel.start)/1220) : 0;
+      desk.tick(dt,time,!open && !leaving ? hoverS : null,smooth(0,.7,f));
+      if (travel) {
+        const p=ease(f), root=desk.scroll.root;
+        const end=Math.min(.91,2.52/stage.camera.aspect)*root.scale.x/(2*Math.tan(stage.camera.fov*D2R/2));
+        stage.shot({target:travel.target.clone().lerp(root.position,p),
+          dir:travel.dir.clone().lerp(new THREE.Vector3(0,1,.012),p),
+          dist:travel.dist*(1-p)+end*p,instant:true});
+        if (f===1 && !travel.sent) { travel.sent=true; location.assign(humanitiesHref()); }
+      }
+    }
     for (const s of subjects) {
       const want = !open && !leaving && hoverS === s ? 1 : 0;
       s.hot += (want - s.hot) * Math.min(1, dt * 7);
       s.card.userData.face.material.emissiveIntensity = 0.16 + s.hot * 0.12;
+      if (s.ao) s.ao.visible = open !== s;
       if (leaving?.world && leaving.s === s) continue;          // 飞去地理世界的那一个：下面单独转（不重复转两次）
       s.thing?.userData.tick(dt, s.hot, time);
     }
@@ -444,7 +617,7 @@ export async function bootHome(stage, { enterBook = null, enterWorld = null } = 
       else if (u.mode === 'fan') {
         const P = fanPose(g); u.hv += ((hoverB === g ? 1 : 0) - u.hv) * Math.min(1, dt * 9);
         P.p.y += u.hv * 0.03; place(g, P);
-        slipOf(g).at(P.p.x, 0.004, P.p.z + BOOK_H / 2 + 0.07).show(!leaving);
+        slipOf(g).at(P.p.x, 0.004, P.p.z + BOOK_H / 2 + (u.volume && viewport.width <= 550 ? .135 : .07)).show(!leaving);
       } else if (u.mode !== 'held') {
         u.k = clamp01(u.k + dt / (u.mode === 'todesk' || u.mode === 'back' ? 1.0 : 0.75));
         place(g, lerpPose(u.from, u.mode === 'tostack' ? stackPose(g) : u.to, u.k, u.mode));
@@ -485,20 +658,21 @@ export async function bootHome(stage, { enterBook = null, enterWorld = null } = 
   };
   stage.updaters.add(tick);
   stage.start();
-  window.__home = { stage, items, subjects, openBook, openFan, closeFan, goWorld };          // 给测试、录屏脚本用（同书里的 window.__lb）
+  window.__home = { stage, items, subjects, openBook, openFan, closeFan, goWorld, humanities: desk };          // 给测试、录屏脚本用（同书里的 window.__lb）
 }
 
 /**
  * 首页的光：一扇窗（在左后方、画面外）透进来的傍晚阳光——一盏带窗格图案的聚光灯，投出窗格和窗外树叶的影子；屋里的天光调暗、偏冷，
  * 远处的桌面没进暗处。set(k)：k = 1 首页的窗光，k = 0 书里白天的光（舞台原来的灯）；dispose()：拿走这盏灯，舞台的灯原样放回。
  */
-function windowLight(stage, target) {
+function windowLight(stage, target, wide = null) {
   const sc = stage.scene, hemi = sc.children.find((o) => o.isHemisphereLight), sun = stage.sun;
   const desk = stage.desk?.material;
   const base = { hI: hemi.intensity, hC: hemi.color.clone(), hG: hemi.groundColor.clone(), sI: sun.intensity, sC: sun.color.clone(), bg: sc.background.clone(), fC: sc.fog.color.clone(), fN: sc.fog.near, fF: sc.fog.far, dC: desk?.color.clone() };
   const dusk = { hI: 0.62, hC: new THREE.Color(0xa7b6d2), hG: new THREE.Color(0x5b4534), sI: 0.22, sC: new THREE.Color(0xffe2bd), bg: new THREE.Color(0x2b231d), fC: new THREE.Color(0x2b231d), fN: 5.2, fF: 12.5, dC: new THREE.Color(0xd6cbbd) };          // 桌面：窗光底下木头不那么橙
   const LIGHT = new THREE.Vector3(-5.4, 6.4, -6.1);          // 窗在哪个方向（离那几科多远）：和物理那束白光的方向一致
-  const spot = new THREE.SpotLight(0xffe6c8, 0, 0, 0.19, 0.3, 0);
+  // 九科都在桌上时窗光开大一些、边更柔，默认就照到两组
+  const spot = new THREE.SpotLight(0xffe6c8, 0, 0, wide ? wide.angle : 0.19, wide ? wide.penumbra : 0.3, 0);
   spot.position.copy(target).add(LIGHT); spot.target.position.copy(target);
   spot.map = goboTexture(); spot.castShadow = true; spot.shadow.mapSize.set(2048, 2048); spot.shadow.bias = -0.0002; spot.shadow.normalBias = 0.008;
   Object.assign(spot.shadow.camera, { near: 3, far: 22 });
@@ -526,9 +700,10 @@ function windowLight(stage, target) {
   const FOG_REF = 4.75;
   const fog = () => { sc.fog.near = L(L(base.fN, dusk.fN + fogOff, kNow), NIGHT.fN, nNow); sc.fog.far = L(L(base.fF, dusk.fF + fogOff, kNow), NIGHT.fF, nNow); };
   const aimAt = target.clone(), home = target.clone();          // 窗光照着哪里：平时是那几科，摊开一科时挪到摊开的那一排（光的方向不变，影子还是朝右前方）
+  let glide = 2.4;          // 窗光挪过去的快慢：指向时只慢慢偏一点
   const api = {
     /** 窗光挪去照 p（null：回到那几科） */
-    focus(p) { aimAt.copy(p || home); },
+    focus(p, rate = 2.4) { aimAt.copy(p || home); glide = rate; },
     set(k, n = nNow) {
       kNow = k; nNow = n;
       hemi.intensity = L(L(base.hI, dusk.hI, k), NIGHT.hI, n); hemi.color.copy(base.hC).lerp(dusk.hC, k).lerp(NIGHT.hC, n); hemi.groundColor.copy(base.hG).lerp(dusk.hG, k).lerp(NIGHT.hG, n);
@@ -545,7 +720,7 @@ function windowLight(stage, target) {
       curtain.position.copy(stage.camera.position);
       const off = Math.max(0, stage.rig.cur.dist * stage.user.cur.zoom - FOG_REF);          // 跟着镜头现在的远近（镜头在走时雾也慢慢跟上，不会一下子变）
       if (Math.abs(off - fogOff) > 0.005) { fogOff = off; fog(); }
-      if (target.distanceToSquared(aimAt) > 1e-8) { target.lerp(aimAt, Math.min(1, dt * 2.4)); spot.target.position.copy(target); spot.position.copy(target).add(LIGHT); }
+      if (target.distanceToSquared(aimAt) > 1e-8) { target.lerp(aimAt, Math.min(1, dt * glide)); spot.target.position.copy(target); spot.position.copy(target).add(LIGHT); }
       if (kNow <= 0.001) return;
       seeds.forEach((m, i) => {
         const along = LIGHT.clone().multiplyScalar(m.t + Math.sin(t * 0.05 + m.ph) * 0.01);
@@ -590,19 +765,85 @@ function disposeTree(root) {
   });
 }
 
+// 无教材图片时也能选书。纸签下的烫金线图与桌上的学科教具相呼应。
+function deskJacket(b) {
+  const c = document.createElement('canvas'); c.width = 384; c.height = 540;
+  const x = c.getContext('2d'), kai = '"Kaiti SC", "STKaiti", "KaiTi", serif';
+  x.fillStyle = b.color; x.fillRect(0, 0, 384, 540);
+  const shade = x.createLinearGradient(0, 0, 384, 540);
+  shade.addColorStop(0, '#17212040'); shade.addColorStop(1, '#17212088');
+  x.fillStyle = shade; x.fillRect(0, 0, 384, 540);
+  x.fillStyle = '#161c233b'; x.fillRect(0, 0, 18, 540);
+  x.strokeStyle = '#e2cc91'; x.lineWidth = 2; x.strokeRect(30, 18, 336, 504);
+  x.fillStyle = '#f2e6c9'; x.fillRect(39, 27, 318, 234);
+  x.strokeStyle = '#a48b58'; x.strokeRect(46, 34, 304, 220);
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = '#675338'; x.font = '700 25px "Songti SC", "STSong", serif';
+  x.fillText(b.publisher, 198, 65, 280);
+  x.fillStyle = '#202927'; x.font = '700 102px ' + kai; x.fillText(b.subject, 198, 140, 280);
+  x.font = '700 46px ' + kai; x.fillText(b.vol, 198, 219, 284);
+  x.translate(198, 388);
+  x.strokeStyle = '#f4dc9f'; x.beginPath(); x.arc(0, 0, 88, 0, Math.PI * 2); x.stroke();
+  x.lineWidth = 4; x.lineJoin = x.lineCap = 'round';
+  const emblem = {
+    物理: 'M0 -56 L-57 43 H57 Z M-72 12 L-25 -12 H25 L68 5 M25 -12 L65 18 M25 -12 L61 31',
+    化学: 'M-23 -54 H23 M-15 -54 V-15 L-51 40 Q-57 51 -41 51 H41 Q57 51 51 40 L15 -15 V-54 M-31 10 Q-17 4 0 10 T31 10',
+    地理: 'M0 -60 A60 60 0 1 1 0 60 A60 60 0 1 1 0 -60 M0 -60 C-39 -60 -39 60 0 60 C39 60 39 -60 0 -60 M-60 0 H60 M-51 -31 Q0 -13 51 -31 M-51 31 Q0 13 51 31',
+    数学: 'M-43 -57 V43 H57 Z M-43 26 H-26 V43 M27 43 A30 30 0 0 1 36 22',
+  }[b.subject];
+  if (emblem) x.stroke(new Path2D(emblem));
+  else { x.fillStyle = '#f4dc9f'; x.font = 'italic 80px Georgia, serif'; x.fillText('Aa', 0, 5); }
+  return new THREE.CanvasTexture(c);
+}
+
+// 开发服务器和离线包仍按原有方式读本机资源。
+const deskFiles = typeof __DESK_FILES__ === 'undefined' ? null : __DESK_FILES__;
+
+// 始终保留一张可用的贴图。先读中图，摊开或缺中图时再读高清；离线版只读高清。
+function deskBookFace(b, u, loader) {
+  const tex = (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  const face = new THREE.MeshLambertMaterial({ map: tex(deskJacket(b)) });
+  const base = getBook(b.id).base;
+  let hasHi = false;
+  function load(high) {
+    const size = high ? 'hi' : 'mid';
+    if (deskFiles && !deskFiles.covers.includes(b.id + '/' + size)) {
+      if (high) u.coverHiReady = true;
+      else u.hiCover();
+      return;
+    }
+    loader.load(fileUrl(base + size + '/000.jpg'), t => {
+      if (hasHi) { t.dispose(); return; } // 高清先到时，不让迟到的中图覆盖它
+      face.map.dispose(); face.map = tex(t);
+      if (high) hasHi = u.coverHiReady = true;
+    }, undefined, () => {
+      if (high) u.coverHiReady = true; // 没有原图，返回书桌也无需再等
+      else u.hiCover();
+    });
+  }
+  u.coverReady = true;
+  u.hiCover = () => { if (!u.coverHi) { u.coverHi = true; load(true); } };
+  if (OFFLINE) u.hiCover(); else load(false);
+  return face;
+}
+
 /** 桌签：一张对折的卡片立在桌上，正面写着科目（楷体，字距拉开）、版本 · 几册 · 几张活页，顶上一道这一科的颜色 */
-function tentCard(s) {
-  const CW = 0.52, CH = 0.185, TILT = 12 * D2R;
+function tentCard(s, lean = 12) {
+  const CW = 0.52, CH = 0.185, TILT = lean * D2R;          // 镜头高时桌签往后仰得多一些，正面朝着看的人
   const W = 1024, H = Math.round((W * CH) / CW), c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
-  g.fillStyle = '#fbf8f0'; g.fillRect(0, 0, W, H);
-  for (let i = 0; i < 900; i++) { g.strokeStyle = `rgba(150,130,100,${Math.random() * 0.05})`; g.lineWidth = 1 + Math.random(); const x = Math.random() * W, y = Math.random() * H, a = Math.random() * Math.PI; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 10, y + Math.sin(a) * 10); g.stroke(); }     // 纸的纤维
-  g.fillStyle = s.color; g.fillRect(0, 0, W, 9);
+  // 宣纸：暖白底、细纤维、四边略深；一道细框；科目名用楷书，下面一道这一科颜色的细线，再一行小字
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#f6efdf'); bg.addColorStop(1, '#efe5cf'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  let seed = s.name.charCodeAt(0); const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 700; i++) { g.strokeStyle = `rgba(150,120,80,${rnd() * 0.06})`; g.lineWidth = 0.6 + rnd(); const x = rnd() * W, y = rnd() * H, a = rnd() * Math.PI, L = 8 + rnd() * 26; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); }
+  const v = g.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, W * 0.62); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(110,80,40,.13)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(90,60,35,.32)'; g.lineWidth = 2; g.strokeRect(14, 14, W - 28, H - 28);
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  g.fillStyle = '#2c3245'; g.font = '700 150px "Kaiti SC", "STKaiti", "KaiTi", serif'; g.fillText([...s.name].join(' '), W / 2, 172);
-  g.fillStyle = '#6b5f48'; g.font = '54px "Songti SC", "STSong", serif'; g.fillText(`${s.publisher} · ${s.books.length} 册 · ${s.leaves} 张活页`, W / 2, 262);
-  g.fillStyle = s.color; g.font = '700 54px "Songti SC", "STSong", serif';          // 点一下会怎样（第一次来的人一看就知道）
-  g.fillText(s.name === '地理' ? '点一下 · 进入地理世界' : s.books.length > 1 ? '点一下 · 展开课本' : '点一下 · 打开课本', W / 2, 340);
+  g.fillStyle = '#231c16'; g.font = '700 140px "Kaiti SC", "STKaiti", "KaiTi", serif'; g.fillText([...s.name].join(' '), W / 2, 168);
+  g.globalAlpha = 0.85; g.fillStyle = s.color; g.fillRect(W / 2 - 44, 196, 88, 3); g.globalAlpha = 1;
+  g.fillStyle = '#7d6b52'; g.font = '44px "Songti SC", "STSong", serif'; g.fillText(s.line ?? `${s.publisher} · ${s.books.length} 册 · ${s.leaves} 张活页`, W / 2, 262);
+  g.fillStyle = s.color; g.globalAlpha = 0.8; g.font = '40px "Songti SC", "STSong", serif';          // 点一下会怎样（第一次来的人一看就知道），字小一点、淡一点
+  g.fillText(s.name === '地理' ? '点一下 · 进入地理世界' : s.books.length > 1 ? '点一下 · 展开课本' : '点一下 · 打开课本', W / 2, 322); g.globalAlpha = 1;
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 16;
   const card = new THREE.Group();
   const face = new THREE.Mesh(new THREE.PlaneGeometry(CW, CH), new THREE.MeshLambertMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.16 }));          // 立着的面太阳照得少：自己亮一点，字才清楚
@@ -610,6 +851,17 @@ function tentCard(s) {
   const back = new THREE.Mesh(new THREE.PlaneGeometry(CW, CH), new THREE.MeshLambertMaterial({ color: 0xf3eee2 }));
   back.rotation.set(TILT, Math.PI, 0); back.position.set(0, (CH / 2) * Math.cos(TILT), -(CH / 2) * Math.sin(TILT));
   for (const m of [face, back]) { m.castShadow = true; m.receiveShadow = true; card.add(m); }
+  // 桌签贴桌的那条边：正面下沿往前一小段桌面压暗，紧贴着最深、往前很快淡掉（接触阴影）。
+  // 从高处看，背光的桌签和它投在前面的影子容易连成“一块牌子浮在影子上”，这一道暗边让它站稳。
+  const sc = document.createElement('canvas'); sc.width = 256; sc.height = 64;
+  const sg = sc.getContext('2d'), gr = sg.createLinearGradient(0, 0, 0, 64);
+  gr.addColorStop(0, 'rgba(26,15,6,.78)'); gr.addColorStop(.18, 'rgba(26,15,6,.5)'); gr.addColorStop(.55, 'rgba(26,15,6,.16)'); gr.addColorStop(1, 'rgba(26,15,6,0)');
+  sg.fillStyle = gr; sg.fillRect(0, 0, 256, 64);
+  const ends = sg.createLinearGradient(0, 0, 256, 0); ends.addColorStop(0, 'rgba(0,0,0,1)'); ends.addColorStop(.05, 'rgba(0,0,0,0)'); ends.addColorStop(.95, 'rgba(0,0,0,0)'); ends.addColorStop(1, 'rgba(0,0,0,1)');
+  sg.globalCompositeOperation = 'destination-out'; sg.fillStyle = ends; sg.fillRect(0, 0, 256, 64);
+  const foot = CH * Math.sin(TILT);          // 正面下沿离折线有多远（往前）
+  const contact = new THREE.Mesh(new THREE.PlaneGeometry(CW * 1.03, 0.05), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
+  contact.rotation.x = -Math.PI / 2; contact.position.set(0, 0.0012, foot + 0.025 - 0.004); contact.renderOrder = 1; card.add(contact);
   card.userData.face = face;
   return card;
 }
@@ -895,13 +1147,21 @@ function searchBox(books, manifests) {
     }
     for (const [id, L] of Object.entries(c.lessons)) entries.push({ kind: '活页', title: L.title, where: `${b.full} · ${L.fig} · ${L.sec}`, cap: L.cap || '', href: `${bookHref(b.id)}#live=${id}`, done: stamps.has(id) });          // cap：课本图题，搜得到但不显示
   }
+  if (__HAS_SHANHE__) {
+    entries.push({kind:'长卷', title:'山河人间', where:'语文 · 历史 · 音乐 · 美术', href:humanitiesHref()});
+    for (const s of humanitiesSubjects) {
+      entries.push({kind:'学科',title:s,where:'山河人间 · 全卷关系',href:humanitiesHref(s)});
+      for (const b of humanitiesBooks(s)) entries.push({kind:'课本',title:s+' '+b.title,
+        where:b.edition+' · '+b.stage+' · '+(b.made ? '入卷 '+b.made+' 课' : '查看目录'), href:humanitiesHref(s,b.key)});
+    }
+  }
   const input = h('input', { type: 'search', placeholder: '搜一节课或一张活页，比如“凸透镜”“电解水”' });
   const list = h('div', { class: 'search-list', hidden: true });
   input.addEventListener('input', () => {
     const q = input.value.trim();
     list.innerHTML = '';
     if (!q) { list.hidden = true; return; }
-    const hits = entries.filter((e) => e.title.includes(q) || e.where.includes(q) || e.cap?.includes(q)).sort((a, b) => (a.kind === '活页' ? -1 : 0) - (b.kind === '活页' ? -1 : 0)).slice(0, 10);
+    const hits = entries.filter((e) => e.title.replace(/\s/g,'').includes(q.replace(/\s/g,'')) || e.where.includes(q) || e.cap?.includes(q)).sort((a, b) => (a.kind === '活页' ? -1 : 0) - (b.kind === '活页' ? -1 : 0)).slice(0, 10);
     for (const e of hits) list.append(h('a', { href: e.href, class: 'search-item' }, h('i', { class: `k k-${e.kind}` }, e.kind), h('b', {}, e.title), h('span', {}, e.where)));
     if (!hits.length) list.append(h('div', { class: 'search-empty' }, '没有找到。试试换个词。'));
     list.hidden = false;
@@ -913,11 +1173,14 @@ function searchBox(books, manifests) {
 /** 活页总览：按科目、按书、按章节排的活页卡片，缩略图截取课本上的原图 */
 function openOverview(books, manifests, subjects, pagesOk) {
   const body = h('div', { class: 'ov-body' });
-  const tabs = h('div', { class: 'ov-tabs' });
+  // 先选科目，再选册：上一行五科，下一行是这一科的各册（初中、高中分开）。选中的字变深，下面一道这一科颜色的细线。
+  const subjRow = h('div', { class: 'ov-subjects', role: 'group', 'aria-label': '科目' });
+  const volRow = h('div', { class: 'ov-volumes', role: 'group', 'aria-label': '册次' });
+  const stage = (b) => (/年级/.test(b.vol) ? '初中' : '高中');
   const show = (bid) => {
     body.innerHTML = '';
     body.scrollTop = 0;
-    tabs.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.id === bid));
+    volRow.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.id === bid)));
     const c = getBook(bid), man = manifests[bid];
     const seen = new Set();
     for (const ch of man.chapters) {
@@ -939,19 +1202,25 @@ function openOverview(books, manifests, subjects, pagesOk) {
       })));
     }
   };
-  // 标签按科目分组：人教版 物理［八年级上册 八年级下册 九年级全一册］ 人教版 化学［九年级上册 九年级下册］
-  for (const s of subjects) {
-    tabs.append(h('span', { class: 'ov-subj', style: `--c:${s.color}` }, `${s.publisher} ${s.name}`));
-    for (const b of s.books) tabs.append(h('button', { 'data-id': b.id, style: `--c:${s.color}`, onclick: () => show(b.id) }, b.vol));
-  }
+  const pick = (s, bid) => {
+    subjRow.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.s === s.name)));
+    volRow.style.setProperty('--c', s.color);
+    pub.textContent = s.publisher;
+    volRow.replaceChildren(...[...new Set(s.books.map(stage))].map((g) => h('div', { class: 'ov-line' }, h('span', { class: 'ov-stage' }, g),
+      ...s.books.filter((x) => stage(x) === g).map((b) => h('button', { type: 'button', 'data-id': b.id, onclick: () => show(b.id) }, b.vol)))));
+    show(bid || s.books[0].id);
+  };
+  for (const s of subjects) subjRow.append(h('button', { type: 'button', 'data-s': s.name, style: `--c:${s.color}`, onclick: () => pick(s) }, s.name));
+  const pub = h('span', { class: 'ov-pub' }); subjRow.append(pub);          // 版本写在科目一行的末尾，小字
   const sheet = h('div', { id: 'overview' },
     h('div', { class: 'ov-paper' },
-      h('div', { class: 'ov-head' }, h('h2', {}, '活页总览'), tabs, h('button', { class: 'ov-close', onclick: () => sheet.remove() }, '合上 ×')),
+      h('div', { class: 'ov-head' }, h('h2', {}, '活页总览'), h('button', { class: 'ov-close', onclick: () => sheet.remove() }, '合上')),
+      h('nav', { class: 'ov-filter' }, subjRow, volRow),
       body));
   const close = (e) => { if (e.key === 'Escape') { sheet.remove(); removeEventListener('keydown', close); } };
   addEventListener('keydown', close);
   document.body.append(sheet);
-  show(subjects[0].books[0].id);
+  pick(subjects[0]);
 }
 
 // 宽屏排成一行，手机把作者与项目链接分成两行。

@@ -3,7 +3,7 @@
 **纸上得来，不再浅。**<br>
 探索让课本活起来的方式
 
-在线体验：<https://livebook.derekfuture.club>
+[打开 LiveBook 书桌](https://livebook.derekfuture.club) · [走进《山河人间》](https://livebook.derekfuture.club/scroll) · [长卷源码与运行说明](scroll/)
 
 ![书桌上的五摞课本：物理、化学、数学、地理、英语](docs/readme/desk.jpg)
 
@@ -19,7 +19,15 @@
 数学，是放回真实世界的关系<br>
 英语，是用单词和语法搭出的世界
 
-人教版 33 册 · 240 张活页 · 仍在继续
+原有五科 · 人教版 33 册 · 240 张活页 · 仍在继续
+
+### 山河人间
+
+沿着历史长卷，逛逛课本里的中国。语文、历史、音乐和美术共用同一幅画，点开一处可以找到相关课本和页码。
+
+[去浔阳江弹琵琶](https://livebook.derekfuture.club/scroll/#shan/player) · [去汴京看虹桥](https://livebook.derekfuture.club/scroll/#shan/arch) · [查教材](https://livebook.derekfuture.club/scroll/progress.html)
+
+只运行长卷，在仓库根目录执行 `python3 scroll/serve.py` 即可。公开版使用自绘书衣，诗文朗读可在[在线版](https://livebook.derekfuture.club/scroll)体验。
 
 ---
 
@@ -34,7 +42,7 @@ npm run dev        # http://127.0.0.1:5188
 
 ### 许可
 
-[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans)。教材版权归出版社，仓库与网站不含课本书页。
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans)。教材版权归出版社，仓库与网站不含课本内页。长卷中的[图像](scroll/art/SOURCES.md)、[器乐录音](scroll/sound/SOURCES.md)及[字体等第三方素材](scroll/README.md#公开版包含什么)各自适用原许可。
 
 <details>
 <summary>已支持的教材（33 册）</summary>

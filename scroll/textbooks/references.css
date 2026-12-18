@@ -1,0 +1,163 @@
+/* 题名下的双行小注。纸上用墨，景中反白，页码向书口对齐。 */
+.work-refs,.ref-leaves{
+ --ref-ink:#233e3b;--ref-key:#863629;--ref-note:#5a6863;--ref-rule:#8a826d40;
+ color:var(--ref-ink);font:400 15px/1.55 var(--serif);letter-spacing:.045em;text-align:left
+}
+.work-refs{min-width:0}
+.work-refs .ref-turn,.ref-leaves .ref-page{
+ display:flex;align-items:center;color:inherit;font:inherit;letter-spacing:inherit;
+ text-decoration:none;text-align:left;white-space:normal;min-height:36px;padding:0;border:none;
+ background:none;cursor:pointer;text-shadow:inherit
+}
+.work-refs .ref-turn{justify-content:flex-start;gap:.82em;max-width:100%}
+.ref-label{display:inline-flex;align-items:center;gap:.42em;white-space:nowrap;letter-spacing:.12em;color:var(--ref-key);font-weight:600}
+.ref-label svg{width:1.18em;height:1.18em;flex:none}
+.ref-summary{display:flex;align-items:baseline;flex-wrap:wrap;gap:.03em .8em;min-width:0}
+.ref-summary span,.ref-summary em{white-space:nowrap}
+.ref-summary em{font:inherit;color:var(--ref-note);margin-left:.24em;font-size:.94em;letter-spacing:.02em}
+.ref-turn:after,.ref-page:after{
+ content:"";width:.43em;height:.43em;flex:none;border-right:1.3px solid currentColor;border-bottom:1.3px solid currentColor;
+ transform:rotate(-45deg);margin-right:3px;color:var(--ref-key);transition:transform .2s
+}
+.ref-turn[aria-expanded=false]:after{transform:translateY(-.12em) rotate(45deg)}
+.ref-turn[aria-expanded=true]:after{transform:translateY(.14em) rotate(-135deg)}
+.ref-leaves{overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--ref-rule) transparent}
+.ref-leaves[hidden]{display:none!important}
+.ref-subject{position:relative;padding:.85em 0 .85em 3.45em;border-top:1px solid var(--ref-rule);break-inside:avoid}
+.ref-discipline{position:absolute;left:0;top:.85em;font-weight:600;letter-spacing:.15em;color:var(--ref-key)}
+.ref-volume{font-size:.95em;color:var(--ref-note);line-height:1.62;letter-spacing:.075em}
+.ref-leaves .ref-page{width:100%;gap:.62em;justify-content:space-between;padding:.32em 0}
+.ref-page span{text-wrap:pretty}
+.ref-page em{font:400 .86em/1.5 var(--serif);margin-right:.65em;color:var(--ref-note)}
+.ref-page strong{margin-left:auto;white-space:nowrap;font-weight:500;font-variant-numeric:tabular-nums;color:var(--ref-key)}
+.ref-page:after{font-size:.82em}
+:is(.work-refs,.ref-leaves) :is(button,a):focus-visible{outline:1px solid var(--ref-key);outline-offset:2px}
+@media(hover:hover){
+ .ref-turn:hover .ref-summary span,.ref-turn:hover .ref-summary em,.ref-leaves .ref-page:hover span{color:var(--ref-key)}
+ .ref-leaves .ref-page:hover strong{text-decoration:underline;text-underline-offset:.34em}
+}
+/* Each column cites its own work. Only the central couplet explains the line. */
+.loom .thread-end{min-width:0}
+.loom .thread-end>.north,.loom .thread-end>.south{max-width:100%}
+.loom .thread-end:last-child{text-align:right}
+.loom .thread-end>.south{margin-left:auto}
+.loom .thread-folio:has(.thread-end){max-height:calc(100% - 52px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.loom .thread-folio:has(.thread-end) .thread-ends{padding-block:34px .4em;row-gap:.32em}
+.loom .thread-ends .thread-end>button i{width:clamp(64px,6.5vw,96px)}
+.loom .thread-end .work-refs{margin-top:.54em;font-size:14px}
+.loom .thread-end:last-child .ref-turn{margin-left:auto}
+.loom .thread-ends .thread-end .ref-turn{gap:.68em;letter-spacing:.04em;font-weight:400}
+.loom .ref-turn .ref-summary{gap:.05em .6em}
+.loom .thread-end .ref-label{letter-spacing:.08em}
+.loom .thread-relation{display:block;font-weight:600;color:#273f3c;font-size:clamp(16px,1.32vw,21px);letter-spacing:.12em;line-height:1.5}
+.loom .thread-relation+small{margin-top:.22em}
+.loom .thread-ends:has(.thread-end) .evidence p{font-size:clamp(15px,1.08vw,18px);line-height:1.65}
+.thread-folio>.ref-leaves{max-height:min(36vh,340px);overflow:auto;display:grid;align-items:start;
+ grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:0 4%;padding:0 .35em .25em;border-bottom:1px solid var(--ref-rule)}
+.ref-running{grid-column:1/-1;color:var(--ref-note);letter-spacing:.13em;text-align:center;font-size:14px;padding:.6em 0}
+.thread-folio .ref-subject{padding:.48em 0 .48em 3.2em}
+.thread-folio .ref-discipline{top:.48em}
+@media(max-width:1030px){
+ .loom .thread-ends .thread-end .ref-turn{font-size:13px;gap:.4em}
+ .loom .thread-end .ref-label svg{display:none}
+}
+@media(max-width:740px){
+ .loom .thread-end:last-child{grid-area:1/2}
+ .loom .thread-end{align-self:start}
+ .loom .thread-end>button{min-height:48px}
+ .loom .thread-end>button small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ .loom .thread-ends .thread-end>button i{width:clamp(34px,10vw,49px)}
+ .loom .thread-ends .thread-end .ref-turn{flex-wrap:wrap;justify-content:flex-start;column-gap:.65em;row-gap:0;line-height:1.55}
+ .loom .thread-ends .thread-end:last-child .ref-turn{justify-content:flex-end}
+ .loom .thread-end .ref-label{order:1}
+ .loom .thread-end .ref-turn:after{order:2}
+ .loom .thread-end .ref-summary{flex-basis:100%;order:3;gap:0 .68em}
+ .loom .thread-end:last-child .ref-summary{justify-content:end}
+ .loom .thread-folio:has(.thread-end) .thread-ends{padding-top:26px}
+ .loom .thread-ends:has(.thread-end) .evidence p{font-size:14px}
+ .loom .thread-relation{font-size:15px;letter-spacing:.075em}
+ .thread-folio>.ref-leaves{max-height:32vh;padding-inline:.15em}
+ .thread-folio .ref-subject{border-top:1px solid var(--ref-rule)}
+ .loom .rethread{min-width:0;overflow-x:auto;justify-content:safe center;padding:5px 3px;scrollbar-width:none}
+ .loom .rethread span{flex:none;font-size:12px;letter-spacing:.04em}
+}
+@media(max-height:520px){
+ .loom .thread-ends .thread-end>button i{width:34px}
+ .loom .thread-end .work-refs{margin-top:0}
+ .loom .thread-folio:has(.thread-end) .thread-ends{padding-top:22px}
+ .loom .thread-folio:has(.ref-leaves:not([hidden])) :is(.evidence,.weave-tools){display:none}
+ .thread-folio>.ref-leaves{max-height:43vh}
+}
+/* In the scene a short running line, opening within the reading margin.
+   Keep the verse mounted so closing the references restores its exact line. */
+.shan :is(.work-refs,.ref-leaves){
+ --ref-ink:#fff9e9;--ref-key:#ffddac;--ref-note:#e6d9c4;--ref-rule:#f5dbb44a;
+ text-shadow:0 1px 4px #081b21c4;font-size:clamp(14px,1.12cqw,19px)
+}
+.shan-scroll>.work-refs{
+ margin:1.05em calc(.55 * var(--type)) 0 calc(1.05 * var(--type));
+ flex:none;min-height:0;display:flex;flex-direction:column
+}
+.shan-scroll .ref-turn{min-height:2.2em;flex:none;gap:.68em}
+.shan-scroll .ref-label{letter-spacing:.08em}
+.shan-scroll .ref-summary{gap:.08em .62em}
+.shan-scroll .ref-leaves{overflow-y:auto;padding-right:.35em;margin-top:.32em}
+.shan-scroll:has(>.work-refs [aria-expanded=true])>.work-refs{flex:0 1 auto}
+.shan-scroll:has(>.work-refs [aria-expanded=true])>:not(.work-refs,.shan-byline){display:none}
+.shan .ref-subject{padding-block:.66em}
+.shan .ref-discipline{top:.66em}
+.shan-scroll:has(>.work-refs)>.shan-fragments{margin-top:0}
+.shan-scroll:has(>.work-refs) .shan-byline:after{bottom:-.39em}
+@container (max-width:660px){
+ .shan-scroll>.work-refs{margin-top:.72em}
+ .shan-scroll .ref-turn{gap:.55em}
+ .shan-scroll .ref-label{letter-spacing:.04em}
+ .shan-scroll .ref-summary{gap:.06em .54em}
+ .shan-scroll .ref-summary em{font-size:13px}
+ .shan-scroll:has(>.work-refs [aria-expanded=true]){top:25%}
+}
+@container (max-width:415px){.shan-scroll .ref-label svg{display:none}}
+@container (max-width:377px){.shan-scroll .ref-summary:has(span:nth-child(3)) em{display:none}}
+.shan .ref-many .ref-summary em{display:none}
+.shan .ref-many .ref-summary{gap:.9em}
+@media(max-width:740px){.loom .thread-origin{display:none}}
+.library .leaf>.work-refs{margin:1.35em auto;max-width:38em}
+.library .leaf .ref-turn{margin-inline:auto}
+.library .leaf .ref-leaves{margin-top:.7em}
+.library.vertical .leaf>.work-refs{display:none}
+#drawer .ref-leaves{margin-bottom:1.8em}
+@media(prefers-reduced-motion:reduce){.ref-turn:after{transition:none}}
+.silk-world.with-colophon>.work-refs{
+ top:calc(max(2.9%,env(safe-area-inset-top)) + 5.6em);left:50%;transform:translateX(-50%);
+ width:max-content
+}
+.silk-world.with-colophon>.work-refs .ref-turn{margin-inline:auto}
+.silk-world.with-colophon>.work-refs:has([aria-expanded=true]){
+ padding-inline:1em
+}
+.silk-world.with-colophon>.work-refs:has([aria-expanded=true]):before{
+ inset:-2em -24vw -4em;background:linear-gradient(90deg,transparent,#142722f2 19% 81%,transparent);
+ mask-image:linear-gradient(transparent,#000 3em,#000 calc(100% - 5em),transparent)
+}
+/* In a mounted painting the book note follows its caption, leaving the
+   original's navigable surface and the lower trace untouched. */
+.silk-world>.work-refs{
+ position:absolute;top:calc(max(2.9%,env(safe-area-inset-top)) + 2.6em);left:3.9%;z-index:7;
+ max-width:91%;text-shadow:0 1px 3px #1e190e,0 0 6px #160f09;
+}
+.silk-world>.work-refs>.ref-turn{font-size:14px;line-height:1.5}
+.silk-world>.work-refs:has([aria-expanded=true]){
+ width:min(28em,91%);padding:0 1.5em 1.6em 0
+}
+.silk-world>.work-refs:has([aria-expanded=true]):before{
+ content:"";position:absolute;inset:-4em -3em -2em -6vw;z-index:-1;pointer-events:none;
+ background:linear-gradient(90deg,#112327f5,#152623ee 69%,transparent);
+ mask-image:linear-gradient(transparent,#000 4em,#000 calc(100% - 4em),transparent)
+}
+.silk-world>.work-refs .ref-leaves{pointer-events:auto;max-height:min(56vh,calc(100vh - 214px));overflow:auto;padding-right:.5em}
+.silk-world:is(.reading-verse,.compare)>.work-refs,.shan.split .silk-world>.work-refs{display:none}
+@media(max-width:700px){
+ .silk-world>.work-refs{top:calc(max(2.9%,env(safe-area-inset-top)) + 1.95em)}
+ .silk-world>.work-refs .ref-turn{font-size:13px}
+ .silk-world>.work-refs .ref-label svg{display:none}
+}

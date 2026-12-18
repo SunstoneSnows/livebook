@@ -1,0 +1,3 @@
+Mozilla PDF.js · pdfjs-dist 6.5.438 (Apache-2.0)
+https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.5.438.tgz
+Unmodified legacy/build modules. Third-party licenses in cmaps, standard_fonts, wasm. JavaScript actions and interactive forms are not used.

@@ -217,6 +217,7 @@ wait_online() {
 }
 
 if [[ $mode != preview ]]; then
+  [[ -n ${LIVEBOOK_SCROLL_MEDIA:-} ]] || die '正式站需要指定 LIVEBOOK_SCROLL_MEDIA，避免覆盖山河人间的书衣和诗文朗读。见 scroll/README.md。'
   step 工作区检查 clean
   step 同步主线 sync_main
   step 计算改动课 plan_lessons
@@ -234,6 +235,7 @@ if [[ $mode == preview ]]; then
   wait "$pid"
   exit
 fi
+[[ -s dist/scroll/index.html && -s dist/scroll/progress.html && -s dist/scroll/sound/readings/pipa.mp3 ]] || die '山河人间入口、教材清单或朗读缺失，停止发布。'
 step 语法兼容检查 node tools/jsparse-check.mjs dist/assets
 step 离线ZIP完整性 check_zip
 step 启动预览 start_preview

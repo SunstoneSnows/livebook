@@ -1,0 +1,113 @@
+body[data-view=river] #bar,body[data-view=river] #world,body[data-view=river]:after{display:none}
+body[data-view=river] #room{padding:0;background:#f9f2e4}
+.jiang{position:absolute;inset:0;overflow:hidden;isolation:isolate;user-select:none;color:#122f34;--script:VoyBrush,Brush,"Kaiti SC",var(--serif);--seal:#ae3521;--edge:clamp(18px,3.1vw,66px)}
+.river-art,.jiang-menu,.jiang-focus{position:absolute;inset:0;width:100%;height:100%}
+.river-art{touch-action:none;cursor:grab}
+.river-art:active{cursor:grabbing!important}
+.jiang .reopen{position:absolute;inset:40%}
+.jiang-sign{position:absolute;pointer-events:none;display:flex;align-items:flex-start;flex-direction:row-reverse;top:8.4%;left:7.1%;gap:.94em;text-shadow:0 0 25px #fffbe992}
+.jiang-sign h1{font:clamp(38px,min(4.7vw,7.6vh),108px)/1 Brush,var(--serif);writing-mode:vertical-rl;letter-spacing:.028em}
+.jiang-inscription{display:flex;gap:12px;align-items:center;margin-top:.65em;writing-mode:vertical-rl;font-size:clamp(14px,1.02vw,21px);letter-spacing:.25em;font-weight:600}
+.jiang-inscription b,.seal-index{font-family:var(--serif);background:var(--seal);color:#fff7e5;letter-spacing:.12em;border-radius:4px 2px 5px 3px;outline:1px solid var(--seal);outline-offset:1px;padding:.29em .12em .17em;line-height:1.16;text-shadow:none}
+.jiang-tools{position:absolute;bottom:max(3.9%,env(safe-area-inset-bottom));left:var(--edge);right:var(--edge);display:flex;align-items:center;justify-content:flex-end;gap:clamp(6px,1vw,24px);pointer-events:none;color:#fff7dc;filter:drop-shadow(0 1px 2px #0c242c90)}
+.jiang-tools button{pointer-events:auto;min-width:36px;min-height:42px;text-shadow:0 1px 3px #0c2228,0 0 8px #0c2228;font-weight:550;letter-spacing:.16em}
+.jiang-tools button:hover,.jiang-tools button[aria-pressed=true]{color:#ffdb89}
+.jiang-tools .entire{margin-right:auto}
+.jiang-tools .seal-index{writing-mode:vertical-rl;text-shadow:none;font-size:15px;min-width:25px;margin-left:.73em;letter-spacing:.13em;transform:rotate(-2deg);outline-color:#f8ecce;box-shadow:0 0 0 3px #8e311d}
+.jiang-tools button svg{stroke-width:1.42;filter:drop-shadow(0 0 2px #0d2022b5)}
+.jiang-hint,.jiang-label,.jiang-names button{position:absolute;font-size:clamp(13px,1.05vw,20px);letter-spacing:.22em;text-align:center;white-space:nowrap}
+.jiang-hint{bottom:calc(4% + 9px);left:50%;transform:translateX(-50%);color:#fffbee;text-shadow:0 0 8px #041f28,0 1px 3px #071f23;pointer-events:none}
+.jiang-hint.gone,.jiang.wide .jiang-sign,.jiang.contemplating>.hud,.jiang.show-index>.hud{opacity:0!important;visibility:hidden;pointer-events:none}
+.jiang-dates button,.jiang-names button,.jiang-label{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;color:#18373c;text-shadow:0 0 4px #fff9dd,0 0 10px #fff9dd,0 0 3px #fff9dd}
+.jiang-dates button{writing-mode:vertical-rl;font:clamp(20px,min(2.16vw,4.1vh),54px)/1 var(--script);letter-spacing:.06em;min-width:37px;gap:10px}
+.jiang-dates button:after{content:'';width:1px;height:clamp(10px,2.8vh,38px);background:linear-gradient(#b94428,transparent)}
+.jiang-dates button:hover{color:var(--red)}
+.jiang.wide .jiang-tools,.jiang.wide .jiang-tools button{color:#1e3d41;text-shadow:none;filter:none}
+.jiang.wide .jiang-tools button svg{filter:none}
+.jiang.wide .jiang-tools .seal-index{color:#ffefd8}
+.jiang-label,.jiang-names button{pointer-events:none;background:radial-gradient(ellipse at center,#fff6dcdf,#fff6dc66 47%,transparent 72%);font:600 17px var(--serif);padding:10px 26px;letter-spacing:.18em}
+.jiang-names button{pointer-events:auto;font-size:16px;padding:11px 14px}
+.jiang-names button:hover{color:#ad301b}
+.jiang-focus{pointer-events:none;background:linear-gradient(90deg,#fff7e4f5,#fff6e2e6 18%,#fff8e599 33%,transparent 57%)}
+.jiang-focus button,.real-silk,.jiang-focus a{pointer-events:auto}
+.jiang-focus .unfold-back,.jiang-menu .unfold-back{position:absolute;left:var(--edge);top:4.5%;font-size:16px;letter-spacing:.21em;padding:11px 0;z-index:3}
+.manuscript{position:absolute;top:23%;left:5.5%;display:flex;flex-direction:column;align-items:flex-start;gap:5.6vh;max-width:37%}
+.verse{writing-mode:vertical-rl;letter-spacing:.14em;font:clamp(24px,min(2.68vw,4.7vh),62px)/1.68 var(--script);white-space:nowrap}
+.river-byline{display:flex;flex-direction:column;gap:.56em;font-size:clamp(14px,1.11vw,22px);letter-spacing:.16em}
+.river-byline strong{font-size:1.25em}
+.river-byline span{color:#75462b}
+.jiang-focus .fragment{font-size:clamp(19px,1.68vw,31px);line-height:2.04;max-width:18em}
+.river-action{position:absolute;bottom:7%;left:5.5%;display:flex;align-items:center;gap:1.7em;flex-wrap:wrap;font-size:clamp(14px,1.15vw,21px)}
+.river-action button{letter-spacing:.12em;min-height:40px;font-weight:600;text-shadow:0 0 8px #fff9e0,0 0 4px #fff9e0}
+.river-action .read-on{color:var(--seal)}
+.jiang-focus.inlay{background:linear-gradient(#fbf6eaff,#f8efdb90,#fcf8ee);pointer-events:auto}
+.real-silk{position:absolute;inset:15% 0 17%;box-shadow:0 8px 32px #40281738}
+.real-silk .art-bar,.real-silk .art-nav{display:none}
+.inlay .river-byline{position:absolute;top:7.3%;left:50%;transform:translate(-50%,-50%);align-items:center;white-space:nowrap}
+.inlay .river-action{left:0;right:0;justify-content:center;bottom:5.7%}
+.jiang-menu{z-index:4;background:linear-gradient(#fbf6e9,#fcf6e9e8 53%,#fff8ebe8);display:grid;place-items:center;overflow:auto}
+.river-contents{margin:6em auto 4em;text-align:center}
+.river-contents h2{font:clamp(36px,6vh,76px)/1 var(--script);letter-spacing:.1em}
+.river-ages{display:flex;flex-direction:row-reverse;justify-content:center;margin:6vh 0 7vh}
+.river-ages button{display:flex;flex-direction:column;gap:18px;width:clamp(46px,8vw,160px);justify-content:flex-start}
+.river-ages strong,.river-ages span{writing-mode:vertical-rl;letter-spacing:.14em}
+.river-ages strong{font:clamp(20px,min(2.1vw,3.6vh),48px)/1.1 var(--script)}
+.river-ages span{font-size:clamp(13px,1.07vw,20px);color:#925036}
+.river-access{display:flex;justify-content:center;gap:3vw;margin-bottom:4vh}
+.river-access button{padding:8px 0;font-weight:bold;letter-spacing:.17em}
+.river-contents p{font-size:clamp(13px,1vw,18px);line-height:1.94;color:#504f44;margin:1em 1em 0}
+@media(max-aspect-ratio:94/100){
+ .jiang-sign{top:7.2%;left:7%;gap:6px}
+ .jiang-sign h1{font-size:min(10.7vw,6.4vh)}
+ .jiang-inscription{font-size:13px}
+ .jiang-hint{font-size:12px;bottom:14%;letter-spacing:.12em}
+ .jiang-tools{bottom:max(4.4%,env(safe-area-inset-bottom));gap:14px}
+ .jiang-dates button{font-size:min(5vw,3.2vh)}
+ .jiang-focus:not(.inlay){background:linear-gradient(#fffaed,#fff4dae8 30%,transparent 57%,transparent 76%,#fff9e3ed)}
+ .manuscript{top:11%;left:6%;max-width:88%;width:88%;flex-direction:row-reverse;justify-content:space-around;gap:10px}
+ .manuscript .river-byline{writing-mode:vertical-rl;white-space:nowrap;gap:4px}
+ .verse{font-size:min(6vw,3.4vh);line-height:1.44}
+ .jiang-focus .fragment{max-width:70%;font-size:17px;line-height:1.9}
+ .river-action{font-size:14px;left:2%;right:2%;justify-content:center;bottom:3%;gap:4vw}
+ .river-action button{letter-spacing:.04em}
+ .jiang-focus .unfold-back,.jiang-menu .unfold-back{font-size:14px;top:2.3%}
+ .inlay .river-byline{font-size:13px;top:9%}
+ .river-access button{flex-direction:column;font-size:14px}
+ .river-ages button{width:13.6vw}
+ .river-contents p{font-size:13px}
+}
+@media(max-height:520px){
+ .jiang-sign h1{font-size:9vh}
+ .jiang-inscription{font-size:12px;gap:4px}
+ .jiang-tools{bottom:2%}
+ .jiang-hint{display:none}
+ .verse{font-size:5.4vh}
+ .manuscript{top:21%;gap:3.2vh}
+ .manuscript .river-byline{gap:5px;font-size:13px}
+ .river-action,.inlay .river-action{bottom:1.3%;font-size:13px}
+ .jiang-focus .fragment{font-size:16px}
+ .jiang-focus .unfold-back{top:1%}
+ .inlay .river-byline{font-size:12px;gap:2px}
+}
+@font-face{font-family:Jiang;src:url(../assets/jiang.woff2) format("woff2");font-display:swap}
+.jiang{--script:Jiang,VoyBrush,Brush,"Kaiti SC",var(--serif)}
+.jiang-sign{top:6.9%;left:8.7%}
+.jiang-sign:before{content:"";position:absolute;z-index:-1;inset:-22% -74% -23%;background:radial-gradient(ellipse at center,#fff4d79c 4%,#fff4d771 39%,transparent 70%)}
+.jiang-sign h1{font-family:var(--script);font-size:clamp(35px,min(4.62vw,6.57vh),100px)}
+.jiang-dates small{display:none}
+.jiang-dates.measured small{display:block;position:absolute;top:100%;font:14px var(--serif);writing-mode:horizontal-tb;white-space:nowrap;letter-spacing:.06em;text-shadow:none}
+.jiang-dates.measured button{gap:6px}
+.jiang-dates.measured button:after{height:1.6vh}
+.jiang-hint{font-weight:650;text-shadow:0 0 6px #071f23,0 1px 2px #071f23,0 0 15px #071f23}
+@media(max-aspect-ratio:94/100){
+ .jiang-sign{left:7%}
+ .jiang-dates button{min-width:30px}
+}
+.jiang-margin button{position:absolute;transform:translateX(-50%);display:flex;writing-mode:vertical-rl;align-items:flex-start;gap:8px;letter-spacing:.06em;white-space:nowrap}
+.jiang-margin strong{font:clamp(18px,min(2vw,2.74vh),42px)/1.12 var(--script)}
+.jiang-margin span{font-size:clamp(12px,min(1vw,1.6vh),20px);color:#904530}
+.jiang-margin button:before{content:"";position:absolute;top:-23px;left:50%;width:1px;height:17px;background:linear-gradient(transparent,#9d4228)}
+@media(max-height:535px){.jiang-margin button{writing-mode:horizontal-tb;flex-direction:column;align-items:center}.jiang-margin strong{font-size:16px}.jiang-margin span{font-size:11px}}
+.jiang-margin button{writing-mode:horizontal-tb;gap:6px;align-items:start}
+.jiang-margin button>*{writing-mode:vertical-rl}
+@media(max-height:535px){.jiang-margin button>*{writing-mode:horizontal-tb}}

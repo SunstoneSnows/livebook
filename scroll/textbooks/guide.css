@@ -1,0 +1,104 @@
+@font-face{font-family:ShanHand;src:url(../expanse/free.woff2) format('woff2')}
+.guide-page,.guide,.paper-dialog{--g-ink:#243b36;--g-red:#a33e29;--g-soft:#716c5f;--g-rule:#b1a58954;--g-serif:"Songti SC","STSong","Source Han Serif SC",serif;color:var(--g-ink);font:16px/1.6 system-ui,sans-serif;text-align:left;letter-spacing:0}
+.guide-page{margin:0;background:#faf7ee}
+.guide-page *,.guide *,.paper-dialog *{box-sizing:border-box}
+.guide-art{background:linear-gradient(to right,#f9f4e6 4%,#f9f4e6ed 19%,transparent 60%),linear-gradient(0deg,#faf7ee,transparent 23%),url(../progress/range.jpg) center 34% / cover}
+.guide-art>div,.guide{width:min(91%,960px);margin:auto}
+.guide-art>div,.g-top,.g-row,.guide-reader header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.guide-art>div{height:clamp(120px,16vh,176px)}
+.guide-art span{font:32px ShanHand,var(--g-serif);letter-spacing:.09em}
+.guide-art h1{margin:6px 0 0;font:700 28px/1.2 var(--g-serif);letter-spacing:.15em}
+.guide-art a{font:600 15px var(--g-serif);text-decoration:none;padding:9px 17px;color:var(--g-ink);background:#fffaf0ed;border-radius:2px}
+#cover.books .bodyarea{display:block;width:100%;overscroll-behavior:contain}
+.guide{padding:14px 0 44px}
+.guide button,.guide select,.paper-dialog button{font:inherit;letter-spacing:inherit;border:none;background:none;color:inherit;cursor:pointer;padding:0;display:inline-block;min-height:36px;line-height:1.45}
+.guide [hidden],.paper-dialog [hidden],.shan-facsimile span[hidden]{display:none!important}
+.guide :is(button,a,select):focus-visible,.paper-dialog :focus-visible{outline:2px solid var(--g-red);outline-offset:2px}
+.guide button:hover,.guide a:hover,.paper-dialog button:hover{color:var(--g-red)}
+.g-top{border-bottom:1px solid var(--g-rule);padding-block:4px}
+.g-search,.g-private,.guide-reader nav{display:flex;align-items:center;gap:12px}
+.g-search{color:var(--g-soft);gap:8px;min-width:0}
+.g-search input,.paper-dialog input[type=number]{border:none;color:var(--g-ink);background:transparent;font:16px/36px system-ui;max-width:205px;min-width:0}
+.g-private{white-space:nowrap;font-size:14px;color:var(--g-soft)}
+.g-private .g-bind{color:#276458}
+.guide h3,.guide .g-group{margin:20px 0 0;font:600 15px/1.6 var(--g-serif);letter-spacing:.08em;color:#826042;background:#b2914d11;padding:6px 13px;display:block;text-align:left;width:100%}
+.g-row{padding:13px 14px;border-bottom:1px solid var(--g-rule);font:600 18px/1.6 var(--g-serif);overflow-wrap:anywhere}
+.g-row>span,.g-row small,.g-row [data-pdf],.g-related,.guide footer,.g-empty,.g-reset{font:14px/1.65 system-ui,sans-serif;font-weight:400;color:var(--g-soft)}
+.g-row>span{white-space:nowrap}
+.g-row.done>span{color:#236251}.g-row.part>span{color:#345d59}
+.g-row a,.g-row [data-pdf]{text-decoration:none;color:#1b6052}
+.g-row [data-pdf]{display:block;text-decoration:underline;text-underline-offset:4px}
+.g-row a span{font:14px system-ui;opacity:.68}
+.g-row small{display:block;margin-top:2px}
+.g-related a{margin-right:1.3em}
+.guide footer{padding:28px 0 0;font-size:13px}
+.paper-dialog{color-scheme:light;width:min(94vw,470px);background:#faf7ee;border:1px solid #b5a17d;box-shadow:0 15px 50px #14231b33;padding:24px;max-height:90dvh;overscroll-behavior:contain;margin:auto}
+.paper-dialog::backdrop{background:#10272188}
+.paper-dialog h2{font:600 23px var(--g-serif);margin:2px 0}
+.paper-dialog p{margin:12px 0;font-size:15px}
+.paper-dialog .paper-close{font:26px system-ui;position:absolute;right:12px;top:8px;width:38px}
+.paper-drop,.paper-dialog .paper-accept{display:block;width:100%;position:relative;cursor:pointer;color:white;text-align:center;padding:10px;background:#265b50;font-size:16px}
+.paper-drop:focus-within{outline:2px solid #b7684e;outline-offset:2px}
+.paper-drop input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.paper-dialog .paper-accept{background:#93432a;margin-top:12px}
+.paper-dialog .paper-accept:hover{color:#fff;background:#7c3621}
+.paper-dialog button:disabled{opacity:.5}
+.paper-dialog small,.paper-save{display:block;color:var(--g-soft);font-size:14px;margin-top:12px}
+.paper-check{text-align:center}
+.paper-check canvas{width:auto;height:auto;max-height:35dvh;max-width:100%;display:block;margin:auto}
+.paper-dialog input[type=number]{border-bottom:1px solid var(--g-soft);max-width:4em;text-align:center}
+.guide-reader[open]{width:min(96vw,940px);height:93dvh;display:flex;flex-direction:column;padding:0}
+.guide-reader header{padding:12px 55px 12px 18px;font:16px var(--g-serif);min-height:50px}
+.guide-reader section{overflow:auto;background:#d8d4c8;text-align:center;flex:1}
+.guide-reader img{display:block;width:100%;margin:auto;max-width:none}
+.guide-reader img.large{width:max(150%,980px)}
+.guide-reader nav{justify-content:center;flex-wrap:wrap;gap:0 15px;padding:6px;font-size:14px}
+.guide-reader section p:empty{display:none}
+@media(max-width:660px){
+ .guide{padding-top:8px}.guide-art>div{height:98px}.guide-art span{font-size:26px}.guide-art h1{font-size:22px}
+ .g-top{gap:5px;flex-wrap:wrap}
+ .g-search{flex:1 1 155px;gap:4px}.g-search input{width:100%;max-width:none;padding:0;font:14px var(--g-serif)}
+ .g-private{margin-left:auto;gap:8px;font-size:13px}.g-private button{min-height:32px}
+ .g-row{font-size:16px;padding:11px 5px;gap:8px}.g-row>span,.g-row small{font-size:13px}
+ .guide h3,.guide .g-group{margin-top:10px;padding:5px 7px;font-size:14px}
+ .guide-reader nav{gap:0 8px}.guide-reader nav input[type=number]{max-width:3em}
+}
+@media(max-width:370px){.guide{width:94%}}
+
+
+/* A loose leaf, with its own lower bank of ink. */
+.paper-dialog.paper-picker{
+ --g-ink:#203732;--g-soft:#5f594e;
+ width:min(93vw,496px);padding:clamp(24px,5vw,41px) clamp(21px,6vw,44px) 32px;
+ border:none;text-align:center;letter-spacing:.05em;font-family:var(--g-serif);
+ background:radial-gradient(ellipse at 10% 12%,#ede5ce6b,transparent 65%),linear-gradient(164deg,#fffdf4,#faf6ec 65%,#e8ece1);
+ box-shadow:0 12px 68px #1b281e32
+}
+.paper-picker:before,.paper-picker:after{
+ content:"";position:absolute;z-index:-1;inset:auto 0 0;height:39px;pointer-events:none;
+ background:linear-gradient(7deg,#496a5f21,#65817403);clip-path:polygon(0 13%,4% 28%,7% 26%,11% 52%,15% 55%,18% 65%,23% 69%,34% 88%,44% 81%,59% 96%,84% 64%,91% 25%,93% 34%,97% 14%,100% 22%,100% 100%,0 100%)
+}
+.paper-picker:after{transform:scaleX(-1);height:27px;opacity:.55}
+.paper-picker::backdrop{background:#202a275e;backdrop-filter:blur(3px)}
+.paper-picker h2{font-size:clamp(22px,4vw,26px);letter-spacing:.18em;font-weight:600;line-height:1.65}
+.paper-picker .paper-edition{margin:6px 0 17px;color:#6a5943;letter-spacing:.12em}
+.paper-picker .paper-close{width:44px;min-height:44px;right:4px;top:4px}
+.paper-picker .paper-drop,.paper-picker .paper-accept,.paper-picker .paper-accept:hover{
+ position:relative;width:fit-content;max-width:100%;margin-inline:auto;min-width:9em;
+ font:600 18px/1.7 var(--g-serif);letter-spacing:.12em;color:#913a25;
+ padding:.46em .82em .6em;background:none
+}
+.paper-picker .paper-drop:after,.paper-picker .paper-accept:after{
+ content:"";position:absolute;inset:auto 9% 5px;height:3px;pointer-events:none;
+ background:linear-gradient(90deg,#a24d2a44,#a54228 28% 53%,#a4442377 88%,transparent);
+ clip-path:polygon(0 55%,13% 21%,66% 6%,54% 25%,100% 44%,58% 80%,6% 92%)
+}
+.paper-picker .paper-drop:hover,.paper-picker .paper-accept:hover{color:#782214}
+.paper-picker .paper-drop:focus-within{outline:none}
+.paper-picker .paper-drop:has(input:focus-visible){outline:1px dotted #873822;outline-offset:2px}
+.paper-picker .paper-save{display:flex;align-items:center;justify-content:center;gap:9px;min-height:42px;cursor:pointer;margin:6px auto 0;font-size:15px}
+.paper-picker .paper-save input{appearance:none;flex:none;width:16px;height:16px;border-radius:50%;border:1px solid #776749;background:none;margin:0;cursor:pointer}
+.paper-picker .paper-save input:checked{background:#9d3f23;box-shadow:inset 0 0 0 3px #faf6ec;border-color:#9d3f23}
+.paper-picker small{margin-top:10px;font-size:13px;line-height:1.9;letter-spacing:.02em;text-wrap:balance}
+.paper-picker .paper-message:empty{display:none}
+@media(forced-colors:active){.paper-picker .paper-save input{appearance:auto}}

@@ -1,0 +1,108 @@
+/* A translucent leaf at the edge of the live view. Keep the other bank
+   uncovered for the specimen, the player, and the movement of the rain. */
+.shan-pane.in-museum :is(.shan-works,.shan-pins,.shan-verse,.shan-steps,.shan-resonance){display:none}
+.mr-study{
+ --mr-rice:#f5ecda;--mr-celadon:#b6d6ce;--mr-peach:#f6cd8e;
+ position:absolute;inset:0;z-index:3;pointer-events:none;
+ display:flex;align-items:center;justify-content:space-between;
+ color:var(--mr-rice);font:clamp(16px,1.3cqw,20px)/1.78 var(--serif);
+ letter-spacing:.045em;text-shadow:0 2px 9px #041c24;
+ background:linear-gradient(90deg,#091c25fa,#0e2026df min(40cqw,30rem),transparent min(86cqw,48rem));
+ animation:letterOpen .4s ease both
+}
+.mr-study .mr-cover,.mr-study .mr-paper{
+ display:flex;flex-direction:column;width:min(26rem,70cqw);max-height:86%;
+ margin:4vh 0 0 4cqw;pointer-events:auto;cursor:default;
+}
+.shan .mr-study button{justify-content:center;min-height:39px;letter-spacing:.08em;font-weight:normal;font-size:.87em;text-shadow:0 1px 4px #08222a}
+.shan .mr-study button[data-muse]:is(:hover,:focus-visible,[aria-pressed=true]),.shan .mr-study button[data-shan]{color:var(--mr-peach)}
+.shan .mr-study button:focus-visible{outline-offset:-1px;outline:1px dashed currentColor}
+.shan .mr-study button:disabled{opacity:.4}
+.shan .mr-study button span{font-size:inherit}
+.mr-title,.mr-study nav,.mr-row,.mr-actions,.mr-role,.mr-hear,.mr-bookhead,.mr-controls{display:flex;align-items:center;justify-content:space-between}
+.mr-title{letter-spacing:.18em;font-size:.85em;color:var(--mr-celadon)}
+.shan .mr-title button{font-size:1em}
+.mr-study nav{position:relative;margin:0 0 1.2em}
+.mr-study nav:after,.mr-label:before{content:"";position:absolute;left:0;bottom:0;width:100%;height:1px;background:linear-gradient(90deg,#c8dacf80,#afcdc451 58%,#afcdc415)}
+.shan .mr-study nav button{position:relative;min-width:2.7em;font-size:1.03em;letter-spacing:.18em}
+.mr-study nav button[aria-pressed=true]:after,.mr-role button[aria-pressed=true]:after{content:'';position:absolute;bottom:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,transparent,var(--mr-peach) 33% 56%,transparent);clip-path:polygon(0 24%,85% 0,100% 100%,20% 85%)}
+.mr-leaves,.mr-leaf{min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c8dece3d transparent}
+.mr-leaves{margin-right:-.8em;padding-right:.8em;overflow-x:hidden}
+.mr-study h3{margin:0 0 .32em;color:inherit;font:normal clamp(21px,2.2cqw,29px)/1.36 VoyBrush,Jiang,Brush,var(--serif);letter-spacing:.08em;text-wrap:balance}
+.mr-study p{margin:0;text-align:start;line-height:1.75;overflow-wrap:anywhere}
+.mr-study .mr-aside,.mr-study .mr-foot,.mr-study .mr-writing{color:var(--mr-celadon);font-size:.85em;letter-spacing:.055em}
+.mr-study .mr-foot{font-size:max(12px,.76em)}
+.mr-study .mr-detail{font-size:.95em;margin:.35em 0}
+.mr-row{margin:.85em 0 .2em;gap:.22em;align-items:stretch}
+.shan .mr-study .mr-row button{position:relative;flex:1;min-width:0;flex-direction:column;color:#dfdfcb;gap:.22em;font-size:.81em}
+.shan .mr-study .mr-row button[aria-pressed=true]{color:var(--mr-peach)}
+.mr-row svg,.mr-exhibit svg{width:min(100%,5.25em);height:auto;aspect-ratio:1;fill:#adc5b725;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;transition:transform .28s,filter .28s}
+.mr-row svg .mr-dot{fill:currentColor;stroke:none}
+.mr-row svg .mr-hole{fill:#142229;stroke-width:.6}
+.mr-row button:is(:focus-visible,:hover,[aria-pressed=true]) svg{transform:translateY(-.22em);fill:#ce995133;filter:drop-shadow(0 0 .42em #e2bd7955)}
+.mr-row svg .mr-halo{stroke-dasharray:1 3;fill:none}
+.mr-actions{justify-content:flex-start;flex-wrap:wrap;gap:0 clamp(10px,2.2cqw,1.5em);margin:.3em 0}
+.mr-actions button span{margin-left:.4em}
+.mr-label{position:relative;padding-top:.84em;margin-top:.48em}
+.mr-label:before{bottom:auto;top:0}
+.mr-label strong{font-size:1.1em;font-weight:500;letter-spacing:.12em}
+.mr-label em{font:normal .81em var(--serif);color:var(--mr-celadon);margin-left:1.1em}
+.mr-writing{display:flex;align-items:center;gap:1em;margin:.8em 0}
+.mr-writing input{flex:1;color:var(--mr-peach);min-width:0;background:none;border:0;border-radius:0;border-bottom:1px solid #c7eece55;font:16px/2 var(--serif);user-select:text;-webkit-user-select:text}
+.mr-writing input::placeholder{color:#d9e8d9b0;font-size:14px}
+.mr-exhibit>div{display:grid;grid-template-columns:3.7em 3.1em auto;gap:.8em;align-items:center;margin:.72em 0}
+.mr-exhibit p,.mr-exhibit span{font-size:.87em;color:var(--mr-celadon)}
+.mr-chars{display:flex;justify-content:space-evenly;align-items:center;margin:1.3em 0}
+.shan .mr-study .mr-chars button{font:normal 2em/1.6 VoyBrush,Jiang,Brush,var(--serif);letter-spacing:.13em;min-width:1.65em}
+.mr-chars button[aria-pressed=true]{background:radial-gradient(ellipse,#fac97a30,transparent 72%)}
+.mr-role{justify-content:space-around;gap:.65em}
+.mr-role button{position:relative}
+.mr-hear{margin-top:.5em;justify-content:flex-start;flex-wrap:wrap;gap:0 1em}
+.mr-hear button span{display:none}
+.mr-study.with-page{background:linear-gradient(90deg,#0a2029f5,#0b202be6)}
+.mr-study .mr-paper{margin:6vh 4cqw 0 3cqw;max-height:78%;width:min(45cqw,70vh);min-width:0}
+.mr-study .mr-bookhead{font-size:.92em}
+.mr-paper .mr-leaf{text-align:center;touch-action:pan-x pan-y}
+.mr-leaf img{display:block;margin:auto;max-width:100%;max-height:66vh;object-fit:contain}
+.mr-leaf.magnify img{max-width:none;max-height:none;width:175%}
+.mr-leaf p:not(:empty){margin-block:1em;font-size:.91em}
+.mr-invite{color:var(--mr-peach);text-align:start}
+@container (max-width:760px){
+ .mr-study{font-size:16px;align-items:flex-end;justify-content:center;background:linear-gradient(transparent 7%,#0a2029d9 29%,#0a2029f9 66%,#0e2026ef)}
+ .mr-study .mr-cover,.mr-study .mr-paper{width:min(89cqw,28rem);max-height:72%;margin:0 0 max(3vh,env(safe-area-inset-bottom))}
+ .mr-study.with-page .mr-cover{display:none}
+ .mr-study.with-page .mr-paper{max-height:78%}
+ .mr-study nav{margin-bottom:.8em}
+ .mr-study .mr-detail{font-size:.94em}
+ .mr-row{margin-top:.55em}
+ .mr-actions{column-gap:clamp(9px,3cqw,18px)}
+ .mr-label{padding-top:.58em;margin-top:.4em}
+ .mr-leaf img{max-height:62vh}
+}
+@container (max-width:370px){
+ .mr-study{font-size:15px}
+ .mr-row{gap:0}
+ .mr-study .mr-cover,.mr-study .mr-paper{width:91cqw}
+ .mr-actions{column-gap:2.25cqw}
+ .mr-exhibit>div{grid-template-columns:3em 2.9em auto;gap:.35em}
+ .mr-exhibit span{letter-spacing:0}
+}
+@media(max-height:540px){
+ .mr-study,.shan.split .mr-study{align-items:flex-end;background:linear-gradient(#0a20294f,#0a2029fa 27%)}
+ .mr-study .mr-cover,.mr-study .mr-paper{margin-bottom:2vh;max-height:73%}
+ .mr-study .mr-title,.mr-study nav{font-size:.82em}
+ .mr-study nav{margin-bottom:.38em}
+ .shan .mr-study button{min-height:32px}
+ .mr-leaf img{max-height:53vh}
+}
+@media(prefers-reduced-motion:reduce){
+ .mr-study{animation:none}
+ .mr-row svg{transition:none}
+}
+.shan-pane.in-museum .shan-position{z-index:4}
+.shan:has(.in-museum) .shan-help{display:none}
+.shan .in-museum .mr-title button[data-amble]{color:var(--mr-peach)}
+.mr-study [data-hear]{margin:.46em 0 .84em}
+.mr-study [data-hear] small{display:block;color:var(--mr-celadon);font-size:.76em;letter-spacing:.04em}
+.mr-study [data-hear] button{color:var(--mr-peach)}
+.mr-study [data-hear] input[hidden]{display:none}

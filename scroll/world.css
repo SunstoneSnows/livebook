@@ -1,0 +1,50 @@
+@font-face{font-family:Brush;src:url(assets/brush.woff2) format("woff2");font-display:swap}
+:root{--paper:#f7efdf;--ink:#252d2b;--red:#ac3928;--teal:#254f46;--gold:#a3834e;--hair:#997c4d46;--serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;--ui:var(--serif);--bar:80px;--side:3.4vw;--shelf:106px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}html,body{margin:0;overflow:hidden;height:100%;overscroll-behavior:none}body{color:var(--ink);background:var(--paper);font:16px/1.5 var(--serif);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}button,a{-webkit-tap-highlight-color:transparent}a{color:var(--red);text-underline-offset:4px}button{background:none;border:none;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;letter-spacing:.06em;transition:color .2s,background-color .25s,opacity .25s}button:disabled{opacity:.4;cursor:default}
+button:not(:disabled):hover{color:var(--red)}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:4px}svg{flex-shrink:0;vertical-align:middle}input,button{border-radius:0}
+h1,h2,h3,p{margin:0}::selection{background:#b7432926}::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background-color:#866a4142;border-radius:4px}
+#world,#canvas,#sky,#air,#marks,#axisTitles{position:absolute;inset:0}
+#canvas{cursor:grab;user-select:none;touch-action:none;overflow:hidden}
+#canvas.drag{cursor:grabbing}#canvas.drag button{cursor:grabbing}
+body:after{content:'';position:fixed;inset:0;z-index:150;pointer-events:none;opacity:.055;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 190' width='190' height='190'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.71' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' d='M0 0H190V190H0z'/%3E%3C/svg%3E") mix-blend-mode:multiply}
+#world{background:radial-gradient(ellipse at center,#fffbef,#eee0c4);isolation:isolate}
+#sky{overflow:hidden;pointer-events:none}
+#air,#marks,#axisTitles{pointer-events:none}
+#bar{position:absolute;z-index:20;top:0;width:100%;height:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:0 var(--side);gap:16px}
+#bar:before{content:'';position:absolute;z-index:-1;inset:0 0 -41% 0;background:linear-gradient(180deg,#fbf2deee 0%,#fbf1dfad 42%,#f8ead600 100%);pointer-events:none}
+.barleft,.barcontrols,.brand,.sign,.actionline,.tabrow,.icongroup{display:flex;align-items:center}.barleft{gap:22px;min-width:0}
+.brand{gap:11px;font-size:23px;font-weight:800;letter-spacing:.145em;white-space:nowrap}
+.brand img{width:36px;height:36px}
+.barcontrols{gap:clamp(18px,2.2vw,38px);font-size:16px;font-weight:650;white-space:nowrap}
+.barcontrols button{height:40px;gap:8px;position:relative}.barcontrols button:after{position:absolute;bottom:0;left:0;right:0;content:"";height:1px;transform:scaleX(0);background:var(--red);transition:transform .25s}
+.barcontrols button:hover:after{transform:scaleX(1)}
+.barcontrols b{font:13px Georgia;color:var(--red);margin-left:-5px}
+.vline{width:1px;height:20px;flex-shrink:0;background:#785e3863}
+.icongroup{gap:20px}
+.stamp{display:inline-grid;place-items:center;margin:0 0 0 .75em;font:600 clamp(12px,1.1vw,19px)/1.16 var(--serif);color:#fff2d6;letter-spacing:.08em;writing-mode:vertical-rl;border-radius:5px 3px 5px 3px;padding:.25em .17em;background:var(--red);outline:1px solid var(--red);outline-offset:2px;transform:rotate(3deg)}
+.zen .hud,.zen #marks,.zen #axisTitles{opacity:0!important;pointer-events:none!important}.zen .hud *,.zen #marks *,.zen #axisTitles *{pointer-events:none!important}
+.hud{transition:opacity .38s}
+/* 收起界面后唤回它：不画方框，字后衬一团没有边的纸色淡光，前面一粒朱点 */
+#resume{position:fixed;z-index:112;bottom:4%;right:3%;display:inline-flex;align-items:center;gap:9px;padding:18px 30px;font:14px var(--serif);letter-spacing:.18em;color:#2b3a36;
+ background:radial-gradient(closest-side,#f7efdff2 40%,#f7efdf00);opacity:.66;transition:opacity .3s}
+#resume:before{content:'';width:5px;height:5px;border-radius:50%;background:var(--red)}
+#resume:hover,#resume:focus-visible{opacity:1}
+#toast{position:fixed;left:50%;bottom:12%;max-width:88%;width:max-content;transform:translate(-50%,15px);color:#fff4df;background:#24332dee;padding:11px 22px;border-radius:3px;opacity:0;pointer-events:none;transition:.25s;z-index:150}
+#toast.show{transform:translate(-50%,0);opacity:1}
+@media(max-width:1020px){
+ :root{--bar:68px;--shelf:93px}
+.barcontrols{gap:17px}.brand{font-size:20px}.brand img{width:32px;height:32px}.tick{font-size:14px}.site .label{font-size:15px}
+ .icongroup{gap:16px}.far i{display:none}
+}
+@media(max-width:760px){
+ :root{--bar:60px;--side:4vw;--shelf:94px}.brand{font-size:18px;gap:6px;letter-spacing:.08em}.brand img{width:27px;height:27px}
+ .barcontrols button span,.barcontrols .vline,.barcontrols b{display:none}.barcontrols,.icongroup{gap:14px}.barcontrols button{gap:0}.barcontrols button svg{width:18px}
+}
+@media(max-height:540px){
+ :root{--bar:50px;--shelf:60px}.linebox{height:51px}.tick{gap:1px}.hint,#overview span,.far i,.far small,.site .location{display:none}
+ .site .label{font-size:13px}.site .stem{height:12px}.era-date{margin-top:.5em;font-size:12px}.era-title .sign{font-size:10vh}.barcontrols{font-size:14px}
+ .sketch,.zoompad{position:static}.sketch span,.zoompad button:nth-child(2){display:none}.brand{font-size:16px}.brand img{width:26px;height:26px}
+}
+@media(prefers-reduced-motion:reduce){*,*:after,*:before{animation-duration:.001s!important;transition:none!important}}

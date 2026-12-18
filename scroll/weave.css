@@ -1,0 +1,135 @@
+.weave .bodyarea{width:100%;max-width:none;min-height:0}
+.coverbar .chart-switch{display:flex;gap:36px;top:0;height:100%;left:50%;transform:translateX(-50%)}
+.chart-switch button{font-size:clamp(16px,1.32vw,24px);height:100%;font-weight:600;letter-spacing:.16em;white-space:nowrap;color:#705c42}
+.chart-switch .chosen{color:var(--red);border-bottom:2px solid var(--red)}
+.chart-switch .ledger{display:flex;align-items:center;white-space:nowrap;font-size:clamp(15px,1.15vw,21px);font-weight:500;letter-spacing:.08em;color:#705c42;text-decoration:none}
+.chart-switch .ledger span{font:smaller sans-serif;margin-left:.22em}
+.chart-switch .ledger:hover,.chart-switch .ledger:focus-visible{color:var(--red)}
+.weft{width:100%;overflow:auto;min-height:390px;flex:1;display:flex;position:relative;border-bottom:1px solid var(--hair)}
+.weft:before{content:'';position:absolute;inset:0;background:linear-gradient(#fcf5e600,#f9f1dc44),url(assets/scroll.jpg) center 66%/cover;opacity:.24;mask-image:linear-gradient(transparent 3%,#000 93%)}
+.cloth{flex:1;min-width:1220px;position:relative;margin:55px 1.6% 0}
+.filaments,.fibre{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.fibre{background:repeating-linear-gradient(90deg,transparent 0 calc(11.111% - 1px),#88532722 calc(11.111% - 1px) 11.111%);mask-image:linear-gradient(transparent,#000 20%,#000 90%,transparent)}
+.filaments path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.fine-line{stroke:#73543326;stroke-width:1}
+.next-line{stroke:#2d6555bc;stroke-width:1.6;stroke-dasharray:6 5}
+.main-line{stroke:#b13920;stroke-width:2.15;filter:drop-shadow(0 1px 1px #fff)}
+.thread-node,.thread-era{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
+.thread-era{top:-22px;font-weight:700;color:#77512b;letter-spacing:.19em;font-size:clamp(15px,1.2vw,20px)}
+.thread-node{font-size:clamp(14px,1.05vw,18px);min-height:35px;letter-spacing:.04em;gap:6px;padding:6px 8px;transition:color .24s,background .3s,box-shadow .35s}
+.thread-node[data-tone=source],.thread-node[data-tone=dest],.thread-node:hover{z-index:2;background:#a43725;color:#fff8e7;box-shadow:0 4px 12px #692d1545,inset 0 0 0 1px #f6dcbf;outline:1px solid #a43725;font-weight:bold}
+.thread-node[data-tone=dest]{color:#9f321f;background:#fff3d6;box-shadow:0 4px 12px #692d1545,inset 0 0 0 1px #fff1d8}
+.thread-node[data-tone=near]{background:#feefd8f5;outline:1px solid #597363;color:#21453d;font-weight:600}
+.thread-node[data-tone=remote]:not(:hover){background:#fcf4e1ab;color:#675746}
+.thread-node[data-tone=remote]:not(:hover) svg{color:#865a34}
+.thread-folio{flex:none;width:min(1260px,91%);margin:0 auto}
+.thread-ends{display:grid;align-items:center;grid-template-columns:minmax(28%,1fr) 39% minmax(28%,1fr);gap:2%;padding:3vh 0 2.5vh;border-bottom:1px solid var(--hair)}
+.thread-ends button{gap:20px;font-weight:600;text-align:left;justify-content:flex-start}
+.thread-ends .south{flex-direction:row-reverse;text-align:right}
+.thread-ends b,.thread-ends small{display:block}
+.thread-ends b{margin-top:.45em;font-size:clamp(17px,1.4vw,22px)}
+.thread-ends small{font-size:14px;font-weight:500;color:#855d33}
+.thread-ends i{width:clamp(80px,8vw,122px);aspect-ratio:1;flex:none;border-radius:50%;outline:1px solid #b68d58;outline-offset:4px;background-size:cover;transition:transform .3s}
+.thread-ends button:hover i{transform:scale(1.06)}
+.evidence{text-align:center}.evidence p{margin-top:6px;letter-spacing:.03em;font-size:clamp(16px,1.14vw,19px);line-height:1.75}
+.weave-tools,.rethread{display:flex;align-items:center;justify-content:center;gap:3vw;color:#784020}
+.weave-tools{padding:1.4vh 0 2.3vh;font-size:16px}
+.rethread{gap:10px;color:#4a4a34;font-size:14px}
+.weave-tools button{min-height:38px}.rethread button{width:28px}.weave-tools .reverse{color:#215446;font-weight:600}
+.chart-jump{margin-top:14px;padding:9px 0;color:var(--red);font-size:15px;letter-spacing:.08em}
+@media(max-width:900px){
+ .thread-ends{grid-template-columns:1fr 1fr;gap:16px 8px;padding:14px 0 9px}.thread-ends .south{grid-area:1/2}
+ .thread-ends i{width:54px}.thread-ends button{gap:13px}
+ .evidence{grid-column:1/3}.evidence small{display:none}.evidence p{margin:0;font-size:15px;line-height:1.6}
+ .weave-tools,.rethread{gap:10px;font-size:14px}.weave-tools{justify-content:space-between;padding:8px 0 12px}
+ .thread-ends small{font-size:12px}.thread-ends b{font-size:15px}.rethread{gap:1px}
+ .weft{min-height:348px}.cloth{min-width:1160px;margin-top:41px}.thread-era{top:-17px}
+ .thread-node{font-size:13px;min-height:31px}
+}
+@media(max-width:620px){
+ .coverbar .chart-switch{gap:17px}
+ .chart-switch button{letter-spacing:.04em;font-size:15px}
+ .coverbar .chart-switch:has(.ledger){gap:clamp(7px,3.5vw,17px)}
+ .coverbar .chart-switch:has(.ledger)>*{font-size:clamp(13px,4vw,15px);letter-spacing:0}
+ .coverbar:has(.chart-switch)>button span{display:none}
+ .thread-ends i{width:43px}.thread-ends small{font-size:11px}.thread-ends b{font-size:14px}
+ .weave-tools{font-size:13px;gap:6px}.weave-tools button{gap:3px}.weave-tools svg{width:15px}
+ .weave-tools .reverse{min-width:0;font-size:13px}
+ .rethread span{font-size:12px;white-space:nowrap}.rethread button{width:21px}
+ .weave-tools .both{white-space:nowrap}.thread-folio{width:94%}
+ .evidence p{font-size:14px}
+}
+
+/* Keep the original handscroll fixed as the writing travels over it. */
+#cover.weave{--silk-hi:#fcf6e9;--silk:#f7efde;--jade:#215446;--seal:#a43725;--rule:#997c4d36;--mark-done:#215d51;--mark-part:#215d51;--mark-none:#627570}
+#cover.weave.loom,#cover.weave .bodyarea.loom{background:radial-gradient(ellipse at 53% 40%,#fffdf5,#f7efde 69%,#efe3c9)}
+.loom .weft{min-height:0;display:block}
+.weft:before{display:none}
+.loom .cloth{flex:none;min-width:0;margin:0}
+.loom .cloth:before{content:'';position:sticky;left:0;display:block;width:100vw;height:100%;background:linear-gradient(#fcf5e600,#f9f1dc44),url(assets/scroll.jpg) center 66%/cover;opacity:.27;mask-image:linear-gradient(transparent 3%,#000 93%);pointer-events:none}
+.loom .fibre{background:repeating-linear-gradient(90deg,transparent 0 calc(var(--slot) - 1px),#88532722 calc(var(--slot) - 1px) var(--slot))}
+.thread-era{top:30px}
+.thread-node{min-height:38px;max-width:calc(var(--slot) - 10px)}
+.thread-node span{overflow:hidden;text-overflow:ellipsis}
+.thread-node[data-status=none] .work-emblem{opacity:.58;filter:grayscale(.6)}
+.thread-node[data-tone=source]{--mark-done:#fffaec;--mark-part:#fffaec}
+.ink-mark.done{background:var(--mark-done)}
+.ink-mark.part{background:linear-gradient(90deg,var(--mark-part) 50%,transparent 50%);box-shadow:inset 0 0 0 1.5px var(--mark-part)}
+.ink-mark.none{box-shadow:inset 0 0 0 1.5px var(--mark-none)}
+.loom .thread-ends i.ink-mark{width:10px;height:10px;outline:none}
+.loom .thread-ends .loom-related .ink-mark.part{box-shadow:inset 0 0 0 1.5px var(--mark-part)}
+.thread-ends button span{min-width:0}
+.thread-ends b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.loom .thread-ends .loom-related{display:inline-flex;justify-content:center}
+@media(max-width:740px){.thread-era{top:24px}.thread-ends button{min-width:0}.thread-node .work-emblem{width:20px}.thread-node{gap:4px;padding-inline:5px}}
+
+/* Type and status belong to each title. The lines continue behind the gaps in the ink. */
+.loom .thread-node{line-height:1.35;font-size:clamp(15px,1.14vw,20px);gap:5px;padding-inline:7px;text-shadow:0 0 5px #fffaf0}
+.loom .thread-node[data-tone=remote]:not(:hover){background:radial-gradient(ellipse,#fff9eb87,transparent 76%);color:#493927}
+.loom .thread-node[data-tone=source],.loom .thread-node:hover{color:#fff9ec;text-shadow:none}
+.loom .thread-node[data-tone=dest]:not(:hover){color:#8d2f1c;text-shadow:none;background:#fdf6e6}
+.loom .thread-node[data-tone=near]:not(:hover){color:#144e45;outline:none;background:linear-gradient(90deg,transparent,#fff9ecab 26% 74%,transparent);box-shadow:0 1px 0 #65867980}
+.loom .thread-node[data-status=none]:not(:hover){color:#756b5e}
+.loom .thread-node[data-status]:hover{--mark-done:#fff;--mark-none:#fff;--mark-part:#fff;color:#fff}
+.loom .thread-node[data-status=none]:hover{color:#433d35;background:#f8eed9;outline-color:#ae9b7d;--mark-none:#806c5d}
+.loom .thread-era{font-size:clamp(16px,1.35vw,23px);color:#5c3f22}
+.loom .thread-era:before{content:'';position:absolute;left:50%;bottom:-1px;width:24px;height:1px;background:linear-gradient(90deg,transparent,#996738ab,transparent);transform:translateX(-50%)}
+.loom .thread-era .era-more{font:500 12px/28px var(--serif);color:#75573b;letter-spacing:.035em}
+.loom .thread-ends button small{line-height:1.45;letter-spacing:.05em}
+.loom .thread-ends b{letter-spacing:.06em}
+.loom .thread-ends .north b{color:#782b1b}
+.loom .thread-ends .loom-related{max-width:100%;text-align:center}
+@media(max-width:740px){
+ .loom .thread-node{font-size:14px;letter-spacing:.02em;gap:4px;padding:3px 5px}
+ .loom .thread-era{font-size:15px}
+ .loom .thread-ends button small{letter-spacing:0}
+ .loom .thread-ends b{letter-spacing:.01em}
+}
+
+/* A quiet, consistent ink for the symbols. Only the selected relationship takes vermilion. */
+#cover.weave{--silk-hi:#f9f7f0;--jade:#1c4946;--seal:#a33323;--ink:#1d3031;--mark-done:#1b554e;--mark-part:#1b554e;--mark-none:#656e6c}
+#cover.weave.loom,#cover.weave .bodyarea.loom{background:radial-gradient(ellipse at 46% 24%,#fffcf6,#f6f4eb 68%,#ebece3)}
+.loom .cloth:before{filter:saturate(.82);opacity:.29}
+.loom .thread-node .work-emblem,.loom .thread-node[data-tone=remote]:not(:hover) .work-emblem{color:#275452;width:20px;height:20px;margin-right:2px}
+.loom .thread-node[data-tone=source] .work-emblem,.loom .thread-node[data-tone=dest] .work-emblem,.loom .thread-node:hover .work-emblem{color:inherit}
+.loom .thread-node[data-status=none] .work-emblem{opacity:.76;filter:grayscale(.9)}
+.loom .thread-node[data-tone=remote]:not(:hover){color:#2c4141}
+.loom .thread-node[data-status=none]:not(:hover){color:#686d69}
+.loom .thread-node[data-tone=source]{--mark-done:white;--mark-part:white}
+.loom .thread-node .ink-mark{margin-right:1px;width:10px;height:10px}
+.loom .thread-era{color:#274340}
+.loom .thread-era:before{background:linear-gradient(90deg,transparent,#476e6c96,transparent)}
+.loom .thread-era .era-more{color:#426660}
+.loom .thread-ends button small,.loom .evidence small{color:#526967}
+.loom .thread-ends .north b{color:var(--ink)}
+.loom .weave-tools,.loom .rethread{color:#3d514f}
+.loom .thread-ends i:not(.ink-mark){outline-color:#667c76;background-color:#eee8d8}
+.loom .thread-node[data-tone=near]:not(:hover){background:linear-gradient(90deg,transparent,#fcfaf4c7 26% 74%,transparent)}
+.loom .thread-node[data-tone=dest]:not(:hover){background:#fffaf0}
+.loom .thread-node[data-tone=source]:hover,.loom button.thread-node:hover{color:white;background:#943822}
+@media(max-width:600px){.loom .thread-node .work-emblem{width:18px;height:18px}}
+.loom .thread-node .visit-place{display:inline-flex;align-items:center;margin-left:2px;gap:1px;font-size:.8em;letter-spacing:0}
+.loom .thread-node .visit-place .work-emblem{width:1.1em;height:1.1em;margin:0;color:inherit}
+.loom .thread-node .work-emblem{flex:none}
+.entry .visit-place,.entry .entryicon{width:38px;flex:none;color:#214944;font-size:14px;text-align:center;border:0}
+.roundel svg.work-emblem{color:#1d4846;border-color:#6c8780;background:#fcfaf3}

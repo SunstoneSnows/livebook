@@ -51,3 +51,14 @@ tools/reading/lessons/*/wtts/
 
 # 首页“交流群”卡片上的个人微信二维码：只放在发布目录里，不进仓库（作者 2026-12-13）；打包时会带进网站和离线版
 public/brand/wechat-qr.png
+
+# 山河人间的本地录屏、离线包和预览不进仓库。覆盖校验需要创作清单。
+/scroll/previews/*
+!/scroll/previews/山河人间·创作清单.html
+/scroll/**/__pycache__/
+
+# 书桌只提交装帧代码和册次尺寸，长卷只登记公开听例。
+/src/home/folio/covers/*
+!/src/home/folio/covers/meta.json
+/scroll/sound/readings/
+/scroll/**/*.pdf

@@ -1,0 +1,141 @@
+/* Original pages keep the proportions and colours of the local PDF. */
+.folio-reader .sheet{padding:12px;display:flex;align-items:safe center;justify-content:safe center;overflow:auto;touch-action:none;overscroll-behavior:contain;overflow-anchor:none}
+.folio-reader .sheet:focus-visible{outline:1px solid var(--gold);outline-offset:-2px}
+/* Zoom and pan sample these boxes synchronously, including in reduced-motion mode. */
+.folio-reader .folio-print,.folio-reader .sheet,.folio-split,.folio-split>.pane,.folio-divider{transition-property:none!important;scroll-behavior:auto}
+.folio-reader .sheet.zoomed{cursor:grab}
+.folio-reader .sheet.zoomed:active{cursor:grabbing}
+.folio-print{position:relative;flex:none;isolation:isolate;box-shadow:0 5px 35px #3a281829;user-select:none}
+.folio-reader .folio-print img{width:100%;height:100%;box-shadow:none;object-fit:fill;-webkit-user-drag:none}
+.folio-reader .sheet.zoomed img{cursor:inherit}
+.folio-reader .folio{gap:clamp(3px,.75vw,14px);min-height:45px;border-top:1px solid #aa916347;background:#f6eddbcf;font-variant-numeric:tabular-nums}
+.folio-reader .folio button{min-width:36px;min-height:38px;padding:0 4px}
+.folio-reader .folio [aria-pressed=true]{color:var(--red)}
+.folio-fit{font:15px Georgia,serif;min-width:52px!important}
+.folio-count{text-align:center;min-width:94px}
+.folio-status{color:#6d5338;text-align:center;letter-spacing:.1em}
+.folio-reader .booknotes{display:flex;flex-direction:column;justify-content:safe center;padding:clamp(22px,4.5vh,70px) clamp(24px,3.7vw,70px);background:linear-gradient(100deg,#fcf7eb,#f8f0e1);overscroll-behavior:contain}
+.folio-reader .booknotes h1{font-size:clamp(23px,2vw,34px);margin:.44em 0 .24em;line-height:1.4}
+.folio-reader .booknotes small{line-height:1.8;font-size:14px;color:#7d6239}
+.folio-source{font-size:14px;letter-spacing:.035em;color:#706755}
+.folio-art{height:clamp(100px,18vh,250px);margin:clamp(15px,3vh,42px) 0 0;background:var(--image) var(--x) center / cover;box-shadow:0 1px 5px #4d392726}
+.folio-extra{margin:clamp(14px,3vh,36px) 0 8px;color:var(--red);font-weight:600;font-size:14px;letter-spacing:.06em}
+.folio-art.site-photo{background-size:238% auto;background-position:40.6% 51.7%}
+.folio-art+.folio-extra{margin-top:13px}
+.folio-reader .booknotes p{line-height:1.9;text-wrap:pretty}
+.folio-go{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 0}
+.folio-reader .folio-go .solid{margin:0;width:auto;padding:12px 19px}
+.folio-other{color:#87452e;font-size:14px}
+.folio-list{margin-top:clamp(19px,4vh,45px);padding-top:15px;border-top:1px solid var(--hair);display:flex;align-items:center;gap:14px;font-size:14px;color:#806343}
+.folio-list label{white-space:nowrap}
+.folio-list select{cursor:pointer;width:100%;min-width:0;border:none;outline-offset:3px;color:var(--teal);padding:6px 0;border-radius:0;text-overflow:ellipsis;background:transparent}
+.folio-area{position:absolute;z-index:1;display:block;pointer-events:none;overflow:visible;transition:background .18s,box-shadow .18s}
+.sheet:not(.zoomed) .folio-area{pointer-events:auto}
+.folio-area i{pointer-events:auto;display:grid;place-items:center;width:42px;height:42px;position:absolute;top:50%;left:-14px;transform:translate(-50%,-50%)}
+.folio-area.at-right i{left:auto;right:0;transform:translateY(-50%)}
+.folio-area i:before{content:'';width:9px;height:9px;background:#a93921;border-radius:100%;border:3px solid #fff4db;box-shadow:0 0 0 1px #af5437,0 0 0 5px #c05b3629;transition:transform .2s}
+.folio-area:is(:hover,:focus-visible,.lit){background:#bd582308;box-shadow:inset 0 0 0 1px #ba4526a8}
+.folio-area:is(:hover,:focus-visible,.lit) i:before{transform:scale(1.25)}
+.zen .folio-reader .folio,.zen .folio-reader .booknotes{display:none}
+@media(max-width:1000px){
+ .folio-reader .booknotes{width:330px;padding:22px 25px}
+ .folio-reader .folio{gap:2px}
+ .folio-reader .booknotes small,.folio-source{font-size:13px}
+ .folio-reader .booknotes p{font-size:15px}
+}
+@media(max-width:760px) and (orientation:portrait), (max-width:540px) {
+ .reading.folio-reader{flex-direction:column}
+ .folio-reader .booknotes{width:100%;padding:12px 5.5vw 16px;max-height:37%;display:block}
+ .folio-reader .booknotes h1{font-size:19px;margin:4px 0;letter-spacing:.02em}
+ .folio-reader .booknotes small{display:none}
+ .folio-reader .booknotes p{font-size:14px;line-height:1.55}
+ .folio-reader .folio-go{margin:10px 0 0;gap:8px 16px}
+ .folio-reader .folio-go .solid{padding:10px 12px}
+ .folio-reader .folio-art{display:none}
+ .folio-reader .folio-extra{font-size:13px;display:inline;line-height:1.6;margin:0 7px 0 0;letter-spacing:0}
+ .folio-extra+p{display:inline}
+ .folio-reader .folio-source{font-size:12px;margin:4px 0}
+ .folio-reader .folio-list{margin-top:12px;padding-top:6px}
+ .folio-reader .folio{height:44px;font-size:13px;gap:2px}
+ .folio-reader .folio button{min-width:35px;padding:0}
+ .folio-fit{font-size:13px;min-width:40px!important}
+ .folio-count{min-width:79px}
+ .folio-reader .folio .vline{display:none}
+ .folio-area i{left:0}
+ .folio-reader .paperfallback{padding:22px;width:90%;font-size:14px}
+}
+@media (max-height:550px) and (min-width:541px) and (orientation:landscape){
+ .reading.folio-reader{flex-direction:row}
+ .folio-reader .booknotes{width:37%;padding:12px 18px;display:block;max-height:none}
+ .folio-reader .booknotes small{display:none}
+ .folio-reader .booknotes h1{font-size:18px}
+ .folio-reader .booknotes p{font-size:13px;line-height:1.55}
+ .folio-reader .folio-art{display:none}
+ .folio-reader .folio-go .solid{margin:0;padding:8px 12px}
+ .folio-reader .folio button{min-width:30px;font-size:13px}
+ .folio-reader .folio-count{min-width:80px}
+}
+@media(max-width:350px){.folio-reader .folio button{min-width:30px}}
+
+/* Keep the pair action beside the same route as the main button. */
+.folio-pair{color:var(--teal);gap:6px;font-size:15px;min-height:38px;white-space:nowrap}
+.folio-pair+.folio-other{flex-basis:100%;justify-content:flex-start}
+.folio-go:has(.folio-pair){gap:9px 18px}
+.folio-pair svg{stroke-width:1.45}
+.folio-pair:hover svg{transform:translateX(-1px)}
+
+/* A textbook is a live reading pane even when the other side is another book. */
+.folio-split{position:relative}
+.folio-split>.pane{flex:1 1 0;min-height:0}
+.folio-split>.pane:first-child{flex:0 0 var(--folio-share,50%)}
+.folio-split .panetop{min-width:0;padding:7px clamp(12px,1.6vw,28px);gap:10px}
+.folio-split .panetop>div{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.folio-split .panetop>button{flex:none;width:34px;height:33px;margin-right:-5px}
+.folio-split .panetop>button svg{width:18px;height:18px}
+.folio-split .pane-page .panetop{background:linear-gradient(100deg,#f8eed8,#f4e8cd)}
+.pane-page .paneview{container-type:inline-size;min-width:0}
+.folio-reader.folio-compact{height:100%;width:100%}
+.folio-compact .sheet{padding:8px}
+.folio-compact .folio{gap:clamp(2px,1.4cqw,12px);height:50px;font-size:14px;min-height:40px}
+.folio-compact .folio button{min-height:36px;min-width:36px}
+.folio-compact .folio-count{white-space:nowrap;min-width:78px}
+.folio-compact .folio-area{display:none}
+.folio-compact .paperfallback{position:static;transform:none;width:auto;padding:15px;font-size:14px;line-height:1.65;letter-spacing:0}
+.folio-compact .paperfallback h2{font-size:18px}
+.folio-compact .folio-status:has(.paperfallback){max-width:360px;margin:auto}
+.folio-divider{position:absolute;z-index:3;left:var(--folio-share);top:50%;width:26px;height:86px;transform:translate(-50%,-50%);cursor:col-resize;touch-action:none;display:grid;place-items:center;outline-offset:2px}
+.folio-divider i{display:block;width:14px;height:60px;border:1px solid #b29a73;background:#faf1e2;border-radius:10px;box-shadow:0 1px 6px #60401630;position:relative}
+.folio-divider i:after{position:absolute;content:"";left:4px;right:4px;top:20px;bottom:20px;border-inline:1px solid #987744}
+.folio-divider.stacked{left:50%;top:var(--folio-share);width:86px;height:26px;cursor:row-resize}
+.folio-divider.stacked i{width:60px;height:14px}
+.folio-divider.stacked i:after{inset:4px 20px;border:0;border-block:1px solid #987744}
+.folio-divider:is(:focus-visible,:hover,:active) i{background:#fff7e7;border-color:var(--red)}
+.folio-divider:focus-visible{outline:1px solid var(--red)}
+.folio-divider:active{user-select:none}
+@container (max-width:450px){
+ .folio-compact .folio{height:43px;gap:2px;font-size:13px}
+ .folio-compact .folio .vline{display:none}
+ .folio-compact .folio button{min-width:34px;padding:0}
+ .folio-compact .folio-fit{min-width:42px!important;font-size:13px}
+}
+@container (max-width:314px){
+ .folio-compact .folio{gap:1px}
+ .folio-compact .folio button{min-width:clamp(25px,10.5cqw,32px)}
+ .folio-compact .folio-count{min-width:62px}
+ .folio-compact .folio-fit{min-width:38px!important}
+}
+@media(max-width:1000px){
+ .folio-go:has(.folio-pair){gap:6px 12px}
+ .folio-pair{font-size:14px}
+ .folio-go:has(.folio-pair) .solid{font-size:15px;padding:10px 13px;gap:4px;letter-spacing:.025em}
+}
+@media(max-width:760px),(max-height:520px){
+ .folio-split .panetop{padding:4px 14px;gap:6px;font-size:12px}
+ .folio-split .panetop>button{height:30px}
+ .folio-split .panetop b{font-size:14px}
+ .folio-split .panetop>button svg{width:16px;height:16px}
+ .folio-go:has(.folio-pair) .solid{padding:10px;font-size:14px}
+ .folio-pair{font-size:13px;gap:5px}
+ .folio-go:has(.folio-pair){gap:7px 13px}
+ .folio-split .folio-compact .folio{height:41px}
+}

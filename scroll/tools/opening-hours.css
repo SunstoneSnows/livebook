@@ -1,0 +1,26 @@
+/* Only the standalone proof offers controls and rain. */
+#shan-opening{--cloud:#e7eef0}
+#shan-opening[data-tone=warm]{--cloud:#f2efe4}
+#shan-opening[data-tone=night]{--cloud:#9ab0c4}
+#shan-opening:not(.raining) .drizzle{display:none}
+.raining .unveil-ridge,.raining .sun-air,.raining .sun-trace,.raining .unveil .unveil-sky{opacity:0}
+.raining .unveil-field{opacity:.77}
+.raining .unveil:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 48% 43% at 53% 41%,var(--cloud),transparent)}
+.drizzle{position:absolute;inset:10% 6% 14%;pointer-events:none;
+ -webkit-mask-image:radial-gradient(ellipse 49% 50% at 60% 55%,#000 25%,transparent);
+ mask-image:radial-gradient(ellipse 49% 50% at 60% 55%,#000 25%,transparent)}
+.drizzle:before{content:"";position:absolute;inset:-110px -10px -20px -30px;opacity:.55;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='133' height='94' viewBox='0 0 133 94'%3E%3Cg stroke='%23365469' stroke-width='.7' opacity='.5'%3E%3Cpath d='M11 21l-2 10m35 39-3 14m26-79-2 11m51 36-2 9m-25 9-1 6m-31-30-2 8m-28-10-1 6'/%3E%3C/g%3E%3Cpath stroke='%23fff' opacity='.8' d='M70 40l-2 11m54-44-3 14M35 7l-1 5m65 14-2 10M16 67l-2 11m52-9-3 14m23-34-2 9'/%3E%3C/svg%3E");
+ animation:rain-drift .91s linear infinite}
+@keyframes rain-drift{to{transform:translateY(94px)}}
+nav{position:fixed;z-index:510;bottom:max(4vh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:clamp(0px,1.5vw,28px);white-space:nowrap}
+nav button{position:relative;cursor:pointer;font:clamp(13px,3.7vw,16px)/1.5 "Songti SC","STSong",serif;letter-spacing:.15em;text-indent:.15em;color:#435764;border:0;background:none;min-width:44px;min-height:44px;padding:0 .54em}
+nav button[data-rain]{margin-left:.6em}
+nav button[data-rain]:before{position:absolute;left:calc(-.3em - .7vw);content:"";top:39%;width:1px;height:24%;background:currentColor;opacity:.32}
+nav button[aria-pressed=true]{color:#132f42}
+nav button[aria-pressed=true]:after{content:"";position:absolute;bottom:5px;left:18%;width:64%;height:2px;background:#994b37;clip-path:polygon(0 52%,31% 10%,65% 25%,100% 72%,35% 99%)}
+nav button:focus-visible{outline:1px dotted}
+[data-tone=night]~nav button{color:#172e46}
+@media(max-width:380px){nav{gap:0}nav button{padding:0 .22em}}
+@media(max-height:550px){nav{bottom:max(1px,env(safe-area-inset-bottom))}nav button{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.drizzle:before{animation:none}}

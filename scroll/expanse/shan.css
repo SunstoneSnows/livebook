@@ -1,0 +1,933 @@
+@font-face{font-family:ShanTitle;src:url(free.woff2) format('woff2');font-display:swap}
+@font-face{font-family:ShanMargin;src:url(margin.woff2) format('woff2');font-display:swap}
+@font-face{font-family:ShanSignature;src:url(signature.woff2) format('woff2');font-display:swap}
+body[data-view=shan] #room{padding:0;background:#8f886a}
+body[data-view=shan] #world,body[data-view=shan] #bar,body[data-view=shan]:after{display:none}
+.shan,.mountains,.shan-art,.shan-pane,.shan-alt{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.shan{isolation:isolate;color:#fff6de;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.shan.dragging{cursor:grabbing}
+.shan:has(.shan-pane.inlay) :is(.shan-top,.shan-steps,.shan-works,.shan-verse,.shan-position,.shan-pins,.shan-help){opacity:0!important;pointer-events:none}
+.shan .shan-pane.strolling :is(.shan-works,.shan-position,.shan-steps,.shan-pins,.shan-verse){opacity:0;pointer-events:none}
+.shan .shan-pane.strolling button{pointer-events:none}
+.shan .shan-help.street-hint{font-size:clamp(11px,1.2vw,14px);bottom:max(14%,78px);letter-spacing:.16em;animation:inkentry2 .65s both}
+.shan-bell-pair{position:absolute;z-index:4;left:50%;bottom:max(12%,80px);transform:translateX(-50%);display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(12px,3vw,42px);color:#fff5df;text-align:center;white-space:nowrap;font-size:clamp(13px,1.25vw,17px);text-shadow:0 1px 5px #172019,0 1px 15px #172019}
+.shan-bell-pair:before{content:"";position:absolute;inset:-26% -20%;background:radial-gradient(ellipse,#11251dd6,#10231e73 46%,transparent 71%);z-index:-1}
+.shan-bell-pair .bell-source{grid-column:1/-1;font-size:clamp(11px,1vw,14px);letter-spacing:.1em}
+.shan .shan-bell-pair button{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 3px;gap:.4em;font-size:inherit;letter-spacing:.04em;line-height:1.2}
+.shan-bell-pair button span{font-size:.89em;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.shan-bell-pair button svg{width:1.4em}
+.shan-bell-pair button[data-sounding=true]{color:#ffdc8e}
+@media(max-height:530px){.shan-bell-pair{bottom:48px}.shan .shan-bell-pair button{min-height:37px}}
+@media(max-width:350px){.shan-bell-pair{font-size:12px;column-gap:6px}}
+.shan button{font-family:var(--serif);color:inherit;letter-spacing:.14em;line-height:1.42;min-height:36px;text-shadow:0 1px 4px #132521,0 1px 15px #192627c9}
+.shan button:hover,.shan button:focus-visible{color:#ffdc8e}
+.shan-ink{pointer-events:none;text-shadow:0 1px 8px #162522d6;transition:opacity .55s}
+.shan-ink button{pointer-events:auto}
+body.zen .shan .shan-ink,body.zen .shan .shan-ink *{opacity:0!important;pointer-events:none!important}
+.shan:after,.shan:before{content:"";position:absolute;left:0;right:0;pointer-events:none;height:19%;background:linear-gradient(#0b1e227d,transparent);top:0}
+.shan:after{top:auto;bottom:0;transform:scaleY(-1);height:17%;background:linear-gradient(#10212294,transparent);z-index:1}
+.shan:before{z-index:1}
+.shan-top{position:absolute;z-index:6;display:flex;align-items:center;top:max(2.5vh,env(safe-area-inset-top));right:max(2.9%,env(safe-area-inset-right))}
+.shan button svg{filter:drop-shadow(0 1px 3px #10212099)}
+.shan-inscription{position:absolute;top:8%;left:5%;display:grid;grid-template-columns:auto auto;align-items:start;justify-items:center;z-index:3;filter:drop-shadow(1px 2px 5px #28332753)}
+.shan-inscription h1{font:400 clamp(60px,6.7vw,116px)/1 ShanTitle,var(--serif);color:#fff6d9;writing-mode:vertical-rl;grid-column:2;grid-row:1/3;letter-spacing:-.073em;text-shadow:0 1px 16px #24382766}
+.shan-inscription small{grid-column:1;grid-row:1;writing-mode:vertical-rl;letter-spacing:.25em;font-size:clamp(13px,1.06vw,18px);margin-top:15px}
+
+.shan-help,.shan-works,.shan-lip{position:absolute;z-index:4;bottom:max(4.4%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:14px;letter-spacing:.23em;white-space:nowrap;color:#fff9e5;text-shadow:0 1px 4px #192623,0 0 13px #15211d}
+.shan-tools{position:absolute;z-index:5;right:0;top:0;display:flex;flex-direction:column;padding:calc(4vh + 42px) 3.2vw 12vh 96px;background:radial-gradient(ellipse 97% 70% at 97% 40%,#102425db,#13252280 65%,transparent);gap:1.3vh}
+.shan .shan-url{position:absolute;z-index:42;bottom:6%;left:10%;width:80%;padding:12px;background:#f4eccc;color:#212a24;font-size:16px;user-select:text}
+.shan-tools{max-height:100%;overflow:auto;touch-action:pan-y}
+.shan-tools button{font-size:16px;letter-spacing:.25em}
+.shan-pane{z-index:2}
+.shan-position{position:absolute;left:4%;top:2.9%;display:flex;align-items:center;gap:14px;font-size:16px;letter-spacing:.16em}
+.shan-position:not([hidden]){animation:inkentry2 .38s ease both}
+.shan-position b{font-weight:400;color:#ffe0a1;flex:none}
+.shan-position>span{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding-block:.33em}
+.shan-position>button{flex:none;min-width:40px;min-height:42px;margin-inline:-8px -5px}
+.shan-position>button svg{transition:transform .24s ease}
+.shan-position>button:hover svg{transform:translateX(-3px)}
+.shan-position b+span:before{content:"·";display:inline-block;opacity:.72;margin-right:.8em}
+.shan .shan-tools .shan-tour{font-size:14px;letter-spacing:.12em;white-space:nowrap}
+.shan .shan-tools .shan-tour[aria-pressed=true]{color:#ffdfab}
+@media(max-height:740px) and (min-height:491px){
+ .shan .shan-tools{gap:.3vh;padding-bottom:5vh}
+ .shan .shan-tools button{min-height:37px;flex-shrink:0}
+}
+.shan-pin{display:block!important;position:absolute;top:0;left:0;width:0;height:0;min-height:0!important;text-align:center;z-index:1}
+.shan .carving .shan-works button[data-shan=windows],.shan .carving .shan-works button[data-shan=flip]{color:#f3d5a0}
+.shan-pin[hidden]{display:none!important}
+.shan-pin span{display:flex;position:absolute;left:-18px;width:36px;bottom:10px;writing-mode:vertical-rl;align-items:center;padding:10px 0 23px;font-size:16px;line-height:1;letter-spacing:.23em;white-space:nowrap;color:#fff5d8;filter:drop-shadow(1px 2px 4px #25200e);transition:transform .3s,color .3s}
+.shan-pin span:after{content:'';position:absolute;bottom:0;height:19px;width:1px;background:linear-gradient(transparent,#fffcd7)}
+.shan-pin i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;transform:rotate(45deg);border:1px solid #ffeabb;background:#a2381c;box-shadow:0 0 0 3px #72300d52,0 0 12px #fbe7aaab}
+.shan .shan-bearing{
+ position:absolute;transform:translate(-50%,-50%);color:#ffeac4;line-height:1.35;
+ letter-spacing:.19em;font-size:14px;text-shadow:0 0 5px #081617,0 1px 2px #171f18,0 0 15px #192727;
+ min-height:40px;min-width:40px;padding:10px;transition:color .23s
+}
+.shan-bearing[data-edge=west],.shan-bearing[data-edge=east]{writing-mode:vertical-rl;white-space:nowrap}
+.shan-bearing:before{content:'';position:absolute;width:6px;height:6px;border-top:1px solid currentColor;border-left:1px solid currentColor;transform:rotate(45deg);left:calc(50% - 4px);top:0;filter:drop-shadow(0 0 2px #191811)}
+.shan-bearing[data-edge=west]:before{left:6%;top:calc(50% - 5px);transform:rotate(-45deg)}
+.shan-bearing[data-edge=east]:before{left:77%;top:calc(50% - 5px);transform:rotate(135deg)}
+.shan-bearing[data-edge=south]:before{top:auto;bottom:0;transform:rotate(225deg)}
+.shan .shan-bearing:hover,.shan .shan-bearing:focus-visible{color:#fff9f4}
+.shan.idle .shan-bearing{opacity:.6}
+.shan-pin:hover span,.shan-pin:focus-visible span{transform:translateY(-5px);color:#fff;font-size:17px}
+.shan-verse{position:absolute;top:17%;left:5%;display:flex;flex-direction:row-reverse;align-items:flex-start;gap:.52em;line-height:1.23;font-size:clamp(24px,2.42vw,44px);letter-spacing:.162em;text-shadow:0 0 6px #2e2318bb,0 2px 18px #151c1c}
+.shan-verse span,.shan-verse small{writing-mode:vertical-rl}
+.shan-verse span{animation:inkentry 1.28s both}
+.shan-verse span+span{animation-delay:.44s}
+.shan-verse small{font-size:.47em;letter-spacing:.22em;color:#ffe7ae;animation:inkentry 1s .99s both}
+@keyframes inkentry{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+.shan-steps{position:absolute;bottom:4%;right:max(2.9%,env(safe-area-inset-right));display:flex;align-items:center;gap:1px;opacity:.86;transition:opacity .35s}
+.shan-steps button{min-width:44px;min-height:44px;display:grid;place-items:center}
+.shan-steps button svg{width:22px;height:22px;transition:transform .2s}
+.shan-steps button:active svg{transform:scale(.88)}
+.shan-works{display:flex;gap:22px;max-width:82%;font-size:15px;justify-content:center}
+.shan-works:not(:empty){animation:inkentry2 .65s both}
+@keyframes inkentry2{from{opacity:0}to{opacity:1}}
+.shan-works button:first-child{color:#ffdf98}
+.shan-dates{position:absolute;bottom:5%;width:100%;height:42px}
+.shan .shan-dates button{position:absolute;transform:translateX(-50%);font:400 17px/1.4 ShanMargin,var(--serif);font-synthesis:none;white-space:nowrap;padding:0 12px}
+/* 同一个秦，先秦取篆意，秦汉取隶意。按钮仍用原来的历史分期文字。 */
+.shan-dates [data-shan="era:1"]{font-feature-settings:"ss01"}
+.shan-dates button:before{position:absolute;content:"";height:14px;bottom:95%;left:50%;transform:translateX(-50%);width:2px;clip-path:polygon(49% 0,83% 45%,100% 84%,52% 100%,10% 92%,23% 35%);background:linear-gradient(transparent,#fff0c9b3)}
+.shan.idle .shan-steps{opacity:.31}
+.shan.idle .shan-top{opacity:.78}
+.shan-seam{position:absolute;z-index:3;left:50%;height:100%;width:2px;background:#ffe8b9;box-shadow:0 0 17px 5px #0e201c99;pointer-events:none}
+.shan.split .shan-position{top:11%;font-size:14px}
+.shan.split .shan-pane.focused .shan-position:after{content:'◦';color:#ffdc99}
+.shan.split .shan-steps{bottom:10%}
+.shan.split .shan-works{gap:16px;max-width:94%;font-size:13px}
+.shan.split .shan-verse{font-size:20px;top:21%}
+.shan-art{z-index:8;clip-path:inset(0 calc(100% - var(--expose,100%)) 0 0);opacity:0;transition:opacity .61s;background:#ddd0b5}
+.shan-art.open{opacity:1}
+.shan-image{position:absolute;inset:0;max-width:none!important}
+.shan-lip{display:flex;width:90%;gap:3vw;align-items:center;justify-content:center;font-size:16px}
+.shan-art:after{content:'';position:absolute;inset:74% 0 0;pointer-events:none;background:linear-gradient(transparent,#29190bbb)}
+.shan.reading .shan-top,.shan.reading .shan-pane{opacity:0;visibility:hidden}
+.shan-alt{display:grid;place-content:center;text-align:center;gap:14px;background:#f4e9cf;color:#3c3528;z-index:8;cursor:default}
+.shan-alt a{color:#245c56;text-decoration:underline}
+.shan-alt button,.shan-alt button:hover{color:#245c56;text-shadow:none}
+.shan-quality{position:relative;display:grid;place-items:center;min-height:38px;font-size:14px;letter-spacing:.12em;white-space:nowrap;pointer-events:auto}
+.shan-quality select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.shan-quality:hover,.shan-quality:focus-within{color:#ffdc8e}
+.shan-quality:focus-within{text-decoration:underline;text-underline-offset:.35em}
+@media(max-width:750px){
+ .shan-inscription{top:13%;left:6%}
+ .shan-inscription h1{font-size:56px}
+
+ .shan-help{font-size:12px;letter-spacing:.1em;bottom:5%}
+ .shan-position{top:calc(19px + env(safe-area-inset-top));font-size:13px;gap:7px;letter-spacing:.03em}
+ .shan-steps{bottom:11%;flex-direction:column}
+ .shan-pin span{font-size:14px}
+ .shan-verse{font-size:22px;left:5%;gap:.35em;top:17%}
+ .shan-works,.shan.split .shan-works{width:95%;max-width:95%;flex-wrap:wrap;column-gap:14px;row-gap:0;font-size:13px}
+ .shan-dates button{font-size:12px;writing-mode:vertical-rl;padding:0 1px}
+ .shan-lip{font-size:13px;width:97%}
+ .shan-lip span{max-width:45%;white-space:normal;letter-spacing:.06em}
+ .shan.split .shan-verse,.shan.split .shan-steps{display:none}
+}
+@media(max-height:480px){.shan-inscription h1{font-size:44px}.shan-verse{font-size:17px}.shan-position{top:5%}.shan-help{bottom:3%}}
+@media(prefers-reduced-motion:reduce){.shan *{animation:none!important;transition:none!important}}
+
+/* The binding disappears at human scale. In a complete view the era
+   inscriptions rest in the margin of the same sheet. */
+.shan-pin{width:38px;height:39px!important;min-height:39px!important;left:-19px;top:-19px}
+.shan-pin span{left:1px;bottom:29px}
+.shan-pin i{left:15px;top:15px}
+.shan.opened .shan-inscription{left:50%;top:7%;transform:translateX(-50%);display:flex;align-items:center;gap:7px}
+.shan.opened .shan-inscription h1{writing-mode:horizontal-tb;font-size:clamp(41px,5vw,72px);color:#253937;letter-spacing:.11em;text-shadow:none;white-space:nowrap}
+.shan.opened .shan-inscription small{display:none}
+
+.shan.opened .shan-steps{display:none}
+.shan.opened:after{opacity:.15}
+.shan.opened .shan-dates button{color:#253934;text-shadow:0 0 8px #fff7da}
+.shan.opened .shan-dates button:before{background:linear-gradient(transparent,#6a4727)}
+.shan.opened .shan-dates button:hover{color:#952c1a}
+.shan-verse{text-shadow:0 1px 3px #3e2818,0 0 8px #1d2421,0 0 18px #282420bd}
+@media(max-width:760px){.shan.opened .shan-inscription{top:14%}.shan.opened .shan-dates{bottom:12%}.shan-position{max-width:calc(91% - 159px);white-space:nowrap;overflow:hidden}.shan-verse{font-size:19px;left:3%}.shan-steps{bottom:14%}}
+.shan-lip{z-index:10;pointer-events:none;max-width:90%}
+.shan-lip button{pointer-events:auto}
+/* The whole passage is a
+   single touch target and the paper has no backdrop over the other bank. */
+.shan-pane{container-type:inline-size}
+.shan .shan-verse{align-items:flex-start;line-height:1.23;letter-spacing:.162em;transition:color .4s}
+.shan .shan-verse small{display:flex;align-items:center;gap:.92em;font-size:max(.47em,12px)}
+.shan-verse i{padding:.35em .28em .25em;background:#a73e2cd9;border-radius:3px 5px 3px 4px;outline:1px solid #fff2bdc4;outline-offset:-2px;font:500 .91em/1.13 var(--serif);letter-spacing:.17em;color:#ffefcb;transform:rotate(-3deg);transition:background .35s}
+.shan .shan-verse{color:#fff7df;text-shadow:0 1px 2px #17201df2,0 0 6px #182a28e6,0 0 13px #20261e85}
+.shan .shan-pane:not(.reading-verse) .shan-verse.ink-dark{
+ color:#203533;text-shadow:0 1px 3px #fff3d9cc,0 0 9px #fff4d9ed
+}
+.shan .shan-verse.ink-dark small{color:#6b321f}
+.shan .shan-verse i{text-shadow:none}
+.shan .shan-verse:hover i,.shan .shan-verse:focus-visible i{background:#d24c2e}
+.shan-pane.reading-verse :is(.shan-verse,.shan-pins,.shan-works,.shan-steps){display:none}
+.shan-scroll{
+ --inset:4.4cqw;--type:clamp(17px,1.56cqw,28px);
+ position:absolute;inset:0 auto 0 0;z-index:3;
+ width:calc(var(--inset) + 24em);max-width:100%;
+ padding:12vh 4.5em 7vh var(--inset);
+ display:flex;flex-direction:column;align-items:stretch;justify-content:center;
+ color:#fff7e6;font:var(--type)/2.22 var(--serif);letter-spacing:.076em;
+ background:linear-gradient(90deg,#071824ed,#0c202ed9 47%,#0b2029ad 71%,transparent 100%);
+ pointer-events:none;animation:letterOpen .55s cubic-bezier(.2,.74,.28,1) both
+}
+@keyframes letterOpen{from{opacity:0;transform:translateX(-.66em)}to{opacity:1;transform:none}}
+.shan-scroll>*{pointer-events:auto;max-width:100%;cursor:default}
+.shan-byline,.shan-proof{display:flex;align-items:center;margin-inline:1.05em .55em}
+.shan-byline{gap:.63em;flex-wrap:wrap;position:relative;padding-right:3.15em;line-height:1.3}
+.shan-byline b{text-wrap:balance;font:400 1.72em/1.2 VoyBrush,Jiang,Brush,var(--serif);letter-spacing:.065em}
+.shan-byline em{font:400 .42em/1.25 var(--serif);letter-spacing:.14em;margin-inline-start:.53em;color:#e8d6b6}
+.shan-context{flex:1 0 100%;font-size:max(.66em,12px);line-height:1.48;letter-spacing:.08em;color:#e5c998}
+.shan-fragments mark{color:#fff1c9;background:linear-gradient(transparent 79%,#bd713496 0 95%,transparent 95%)}
+.shan .white-river.reading-verse .shan-context{color:inherit}
+.shan-byline small{font:400 max(.68em,13px)/1.4 var(--serif);color:#e8d6b6;letter-spacing:.16em}
+.shan-byline button,.shan-proof button{color:#f7e6c8;letter-spacing:.12em;font-size:max(.68em,13px)}
+.shan-byline button{position:absolute;right:0;gap:4px}
+.shan-byline:after{content:"";position:absolute;bottom:-.48em;left:0;right:0;height:1px;background:linear-gradient(90deg,#edc58f72,#f0d9ab22 68%,transparent)}
+.shan-fragments{
+ position:relative;min-height:0;overscroll-behavior:contain;overflow-y:auto;overflow-x:hidden;
+ margin:.57em 0 .15em;padding:.85em .16em .85em 1.05em;
+ scroll-padding:1.15em 0;scrollbar-width:thin;scrollbar-color:#c59c6452 transparent;
+ user-select:text;-webkit-user-select:text;cursor:text;touch-action:pan-y;
+ text-shadow:0 1px 3px #06121d,0 0 7px #091623b0;
+ mask-image:linear-gradient(transparent,#000 1.25em,#000 calc(100% - 1.25em),transparent);
+ -webkit-mask-image:linear-gradient(transparent,#000 1.25em,#000 calc(100% - 1.25em),transparent)
+}
+.shan-fragments:focus{outline:none}
+.shan .lifted-line{color:#ffda8e!important;text-shadow:0 0 .65em #fff3ae,0 1px 4px #643319!important}
+.shan .offering,.shan .offering *{user-select:none!important;-webkit-user-select:none!important;cursor:grabbing!important}
+.shan-lent-name{
+  writing-mode:vertical-rl;position:absolute;z-index:15;pointer-events:none;color:#ffefd2;
+  font:500 17px/1.24 var(--serif,serif);letter-spacing:.21em;text-shadow:0 0 4px #12322f,0 1px 7px #081414;
+  transform:translate(15px,-57%);transition:opacity .16s;opacity:.63
+}
+.shan-lent-name.land{opacity:1}
+.shan-lent-name:after{display:inline-block;content:'';width:10px;height:10px;border:1px solid #fff6d2;box-shadow:0 0 4px #5a2210;transform:rotate(45deg);margin:7px 4px 0}
+.shan-lent-name.land:after{background:#b04628}
+.shan-lent-name[hidden]{display:none}
+.shan .offering .shan-scroll{opacity:.9}
+.shan .shan-evidence{font-size:.91em;line-height:1.9}
+.shan .shan-evidence p+p{margin-top:.92em}
+.shan .shan-record{margin:1em 0 1.3em;text-align:center}
+.shan .shan-record button{display:block;width:100%;cursor:zoom-in;padding:0}
+.shan .shan-record img{display:block;margin-inline:auto;max-width:100%;height:auto;width:auto;max-height:30vh}
+.shan .shan-record [aria-expanded=true]{cursor:zoom-out}
+.shan .shan-record [aria-expanded=true] img{width:100%;max-height:none}
+.shan .shan-record figcaption{font-size:max(.75em,12px);color:#f5dfb3;line-height:1.8;letter-spacing:.03em;margin-top:.58em}
+.shan .shan-record a{color:inherit;text-decoration:underline;text-decoration-color:#f5dfb36e;text-underline-offset:.22em}
+.shan .shan-record a:is(:hover,:focus-visible){color:#fff8ee}
+.shan .shan-evidence .shan-facsimile{display:block;width:100%;margin:.84em auto 1.2em;max-width:365px}
+.shan-facsimile span{display:block;position:relative;overflow:hidden}
+.shan-facsimile img{position:absolute;max-width:none;display:block;filter:saturate(.82) sepia(.15)}
+.shan-facsimile small{display:block;text-align:center;line-height:1.65;letter-spacing:.08em;padding:.39em 0 0;font-size:max(.74em,12px)}
+.shan .shan-framing{max-width:365px;margin:.55em auto 1.2em}
+.shan .shan-framing .shan-facsimile{margin:0;padding:.1em 0 .32em}
+.shan .shan-framing .shan-facsimile small{text-decoration:underline;text-underline-offset:.28em;text-decoration-color:#ebce8f78}
+.shan .shan-aperture{position:relative;display:block;width:100%;padding:0}
+.shan .shan-aperture[hidden]{display:none}
+.shan-aperture span{position:relative;display:block;overflow:hidden;clip-path:inset(0);transition:clip-path .48s ease}
+.shan-aperture img{position:absolute;max-width:none;display:block}
+.shan-aperture[aria-expanded=false] span{clip-path:inset(46% 0 0)}
+.shan .shan-aperture small{position:absolute;z-index:1;display:block;top:100%;right:0;color:#ffe9bd;padding:.55em .24em;font-size:max(.82em,13px);letter-spacing:.08em}
+.shan .shan-framing .shan-aperture[aria-expanded=true]+.shan-facsimile{width:calc(100% - 5em)}
+.shan .shan-framing .shan-aperture[aria-expanded=true]+.shan-facsimile small{text-align:left;letter-spacing:.025em}
+.shan .shan-aperture[aria-expanded=false] small{top:auto;bottom:54%;width:100%;background:transparent;border-bottom:1px solid #efd097bd;padding-bottom:.64em}
+.shan .shan-aperture[aria-expanded=false] small:before{content:"⌃";margin-right:.42em}
+.shan .shan-source-color img{filter:none}
+@media(prefers-reduced-motion:reduce){.shan-aperture span{transition:none}}
+.shan-verse:focus-visible{outline-offset:8px;outline:1px solid #efc88599}
+.shan-fragments::-webkit-scrollbar{width:3px}
+.shan-fragments::-webkit-scrollbar-thumb{background:#e0bf8159}
+.shan-fragments::selection,.shan-fragments ::selection{background:#eac4864a}
+.shan-fragments p{position:relative;line-break:strict;text-wrap:pretty}
+.shan-fragments p+p{margin-top:.17em}
+.shan-scroll[data-work=pipa] p:first-child{font-size:.92em;line-height:2.13;margin-bottom:1.45em;color:#eadfc8}
+.shan-fragments span[data-cue]{cursor:pointer;pointer-events:auto}
+.shan-fragments span[data-cue]:focus-visible{outline:1px solid #ffdb87;outline-offset:.12em}
+.shan .shan-fragments [data-cue]{
+ display:inline;font:inherit;line-height:inherit;letter-spacing:inherit;min-height:0;
+ text-align:left;color:#f5d69b;text-shadow:inherit;transition:color .28s,text-shadow .28s;touch-action:pan-y
+}
+.shan .shan-fragments [data-cue][aria-current]{color:#ffe09a;text-shadow:0 0 10px #f9b54c85,0 1px 3px #261d13}
+.shan-fragments [data-cue][aria-current]:before{
+ content:"";display:inline-block;vertical-align:.18em;margin-inline:-.83em .48em;width:.35em;height:.35em;
+ background:#c45133;box-shadow:0 0 0 1px #ffdda4,0 0 10px #ec9c5859;transform:rotate(45deg)
+}
+.shan .shan-fragments [data-cue]:hover,.shan .shan-fragments [data-cue]:focus-visible{color:#ffebbd;text-shadow:0 0 8px #eba344b8,0 1px 4px #0c1921;text-decoration:underline;text-decoration-color:#e2bf8375;text-underline-offset:.4em;text-decoration-thickness:1px}
+.shan-proof{justify-content:space-between;color:#dec897}
+.shan-proof span{font-size:max(.66em,12px);letter-spacing:.16em}
+.shan-proof .draw-aside{font:inherit}
+.shan.split .draw-aside,.shan-art .draw-aside{display:none}
+.shan-proof button{color:#e3d7be}
+.shan .shan-proof .shan-thread{color:#ffdf99;gap:.45em;white-space:normal;text-align:left;line-height:1.4}
+.shan-proof .shan-thread:before{content:'';width:.42em;height:.42em;transform:rotate(45deg);background:#d87342;flex:none}
+.shan .shan-leaf .shan-byline b{font-size:1.38em}
+.shan-leaf .shan-proof{gap:.55em}
+.shan-leaf .shan-proof span{letter-spacing:.04em}
+.shan .shan-leaf .shan-proof button{white-space:nowrap}
+@container (max-width:355px){.shan .shan-proof .shan-thread{max-width:9em;letter-spacing:.04em}}
+.shan-pane.reading-verse .shan-position{z-index:4}
+@container (max-width:900px){
+ .shan-scroll{--type:clamp(16px,2.13cqw,18px)}
+ .shan-byline b{font-size:1.56em}
+}
+@media(min-height:531px){
+@container (max-width:660px){
+ .shan-scroll{
+   --type:clamp(15px,4.55cqw,19px);
+   top:43%;bottom:0;width:100%;padding:9vh 4cqw max(1.8vh,env(safe-area-inset-bottom)) 3cqw;
+   background:linear-gradient(transparent,#0a1c29de 15%,#081c2afa 55%,#081924e6);
+   line-height:2.04;letter-spacing:.055em
+ }
+ .shan-fragments{margin:.42em 0 .05em;padding-block:.63em;mask-image:linear-gradient(transparent,#000 .85em,#000 calc(100% - .85em),transparent);-webkit-mask-image:linear-gradient(transparent,#000 .85em,#000 calc(100% - .85em),transparent)}
+ .shan-byline{gap:.12em .55em}
+ .shan-byline b{font-size:1.49em}
+ .shan-byline:after{bottom:-.33em}
+ .shan-proof button,.shan-byline button{min-height:34px}
+}
+}
+@media(max-height:530px){
+ .shan-scroll{--type:16px;top:0;padding-block:14vh 2vh;line-height:1.85}
+ .shan-pane.reading-verse .shan-position{top:1vh}
+ .shan-byline b{font-size:1.32em}
+ .shan-fragments{padding-block:.45em}
+ .shan-proof button,.shan-byline button{min-height:28px}
+ .shan-verse{max-height:60%}
+}
+
+.shan-lip{white-space:normal}
+@media(max-height:490px){.shan-tools{flex-direction:row;flex-wrap:wrap;gap:7px 15px;padding:62px 5vw 18px 14vw;justify-content:end}.shan-tools button{font-size:14px}}
+
+.shan-scroll[data-work=tower] .shan-byline b{font-size:1.31em;letter-spacing:.035em}
+.shan-scroll .shan-fragments .song-titles{letter-spacing:0}
+.shan-fragments [data-cue].inline-key[aria-current]:before{display:none}
+.shan .shan-fragments .inline-key[aria-current]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.32em;text-decoration-color:#fcd696a1}
+@container (max-width:360px){
+ .shan-scroll[data-work=tower] .shan-byline b{font-size:1.2em}
+ .shan-byline{gap:.3em;letter-spacing:.03em}
+}
+.shan-fragments :is(.open-title,.close-title){display:inline-block;width:.48em;text-indent:0}
+.shan-fragments .open-title{text-indent:-.52em}
+
+/* A longer list withdraws until the viewer asks for other readings. */
+.shan-works:has(.shan-unroll):not(.expanded) button:nth-child(n+4):not(.shan-unroll){display:none}
+.shan .shan-works .shan-unroll{color:#fff3c6;font-size:.94em}
+.shan .shan-unroll:after{content:'︿';display:inline-block;font-size:.75em;margin-inline-start:.38em}
+.shan .shan-unroll[aria-expanded=true]:after{transform:rotate(180deg)}
+.shan .shan-works.expanded{width:76%;flex-wrap:wrap;row-gap:3px;justify-content:center;text-shadow:0 1px 6px #181f1f;animation:inkentry2 .33s both}
+.shan .shan-works.expanded:before{content:'';position:absolute;inset:-44% -22% -95%;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 50% 66%,#06191eb5 16%,transparent 71%)}
+.shan-folio i{transform:rotate(-4deg);outline:1px solid #ffdf9b;outline-offset:-3px;background:#aa3422d9;width:15px;height:15px;left:11.5px;top:12px;border-radius:2px}
+.shan-folio span{color:#fff2bd}
+@container(max-width:670px){
+ .shan-works:has(.shan-unroll):not(.expanded) button:nth-child(n+3):not(.shan-unroll){display:none}
+ .shan .shan-works.expanded{width:87%;max-width:87%;column-gap:16px;row-gap:0}
+ .shan-works.expanded~.shan-steps{visibility:hidden}
+}
+@container(min-width:365px) and (max-width:670px){
+ .shan-works.short-words:has(.shan-unroll):not(.expanded) button:nth-child(3){display:flex}
+}
+@container(max-width:308px){
+ .shan-works:has(.shan-unroll):not(.expanded) button:nth-child(n+2):not(.shan-unroll){display:none}
+}
+
+.shan.white-river:before,.shan.white-river:after{opacity:.17}
+.shan-pane.white-river:not(.reading-verse),.shan.white-river .shan-top{color:#233638}
+.shan .white-river:not(.reading-verse) :is(.shan-verse,.shan-position,.shan-works,.shan-steps,.shan-pin,.shan-position b,.shan-verse small,.shan-works button,.shan-pin span),
+.shan.white-river .shan-top button,.shan .white-river .shan-position button{color:#253435;text-shadow:0 1px 6px #f1f0df}
+.shan .white-river:not(.reading-verse) :is(.shan-position b,.shan-works button:first-child,.shan-verse small){color:#7d3825}
+.shan .white-river .shan-position i{background:#535c5a7f}
+.shan .white-river .shan-works.expanded:before{display:none}
+.shan .white-river .shan-pin span,.shan .white-river button svg{filter:none}
+.shan .white-river .shan-pin span:after{background:linear-gradient(transparent,#6d594c)}
+.shan .white-river.reading-verse .shan-position button{color:inherit}
+.shan .white-river.deep:not(.reading-verse) .shan-works button{color:#fff1c9;text-shadow:0 0 7px #203334,0 1px 3px #132725}
+.shan.white-river .shan-top button:hover{color:#7a261a}
+@media(max-width:660px) and (min-height:531px){
+ .shan .white-river.reading-verse .shan-position,.shan .white-river.reading-verse .shan-position b{color:#2f3934;text-shadow:none}
+}
+.shan.opened:before,.shan.opened:after{opacity:0}
+.shan.opened.tall-scroll .shan-inscription{top:8%;left:53%;transform:translateX(-50%);gap:5px}
+.shan.opened.tall-scroll .shan-inscription h1{font-size:clamp(32px,5.25vh,54px);text-shadow:0 0 12px #fffae9b0}
+.shan.opened.tall-scroll .shan-dates{bottom:14%}
+.shan.opened.tall-scroll .shan-dates button{padding-inline:7px;font-size:14px}
+.shan.opened .shan-dates button[aria-current]{color:#ad482e}
+.shan.opened .shan-dates button[aria-current]:before{height:15px;width:4px;background:linear-gradient(#b150271c,#ad381f 78%)}
+.shan.opened>.shan-top button{color:#213630;text-shadow:0 1px 5px #fffcd9}
+.shan.opened>.shan-top button svg{filter:none}
+.shan.opened.tall-scroll>.shan-top:before{content:"";position:absolute;inset:-66px -85px -45px -84px;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at center,#fff6dbbd 6%,#fff4d88f 29%,transparent 68%)}
+.shan.opened.tall-scroll>.shan-top button{text-shadow:0 1px 3px #fffaed,0 0 6px #fff4df}
+.shan .shan-top button{transition:color .33s}
+/* Keep the place legible as its sky lightens. Limit the ink to the
+   inscription, rather than darkening the whole sky for a small phone. */
+.shan:not(.opened,.white-river) .shan-top button,
+.shan-pane:not(.reading-verse,.white-river) .shan-position{text-shadow:0 1px 3px #121e20e6,0 0 7px #142522ef,0 0 16px #1a2926cc}
+@media(max-width:362px){
+ .shan:not(.split) .shan-position,.shan.stacked>.shan-pane:has(+.shan-pane) .shan-position{gap:5px;letter-spacing:.02em;max-width:calc(92% - 157px);font-size:12px}
+}
+/* Keep the date and place together beside the back arrow. Its existing
+   hit area fits both lines and leaves the first verse below untouched. */
+@media(max-width:510px){
+ .shan:is(:not(.split),.stacked) .shan-position:not([hidden]):has(>span){
+   display:grid;grid-template-columns:auto minmax(0,1fr);row-gap:0;line-height:1.34;overflow:visible
+ }
+ .shan:is(:not(.split),.stacked) .shan-position>button{grid-row:1/3}
+ .shan:is(:not(.split),.stacked) .shan-position:has(>span)>b{align-self:end;font-size:max(11px,.89em);letter-spacing:.04em}
+ .shan:is(:not(.split),.stacked) .shan-position>span{align-self:start;padding-block:0;font-size:1.07em;letter-spacing:.08em}
+ .shan:is(:not(.split),.stacked) .shan-position b+span:before{content:none}
+ .shan.stacked .shan-pane.focused .shan-position:after{position:absolute;right:-.85em}
+}
+@media(max-width:510px) and (max-height:390px){
+ .shan:not(.split) .shan-position{top:clamp(0px,17% - 50px,15px)}
+}
+.shan.opened .shan-inscription{top:9%}
+.shan.opened .shan-inscription h1{color:#192c2e;letter-spacing:.05em}
+.shan.opened .shan-inscription{transition:opacity .54s}
+.shan.opened.second-gaze .shan-inscription{opacity:0;pointer-events:none}
+.shan .shan-brush-note{position:absolute;z-index:3;writing-mode:vertical-rl;align-items:flex-start;gap:clamp(8px,1.4vh,16px);top:21.5%;transform:translate(-50%,-50%);text-shadow:0 1px 8px #fff8dd;animation:inkentry2 .72s both;white-space:nowrap}
+.shan-brush-note b{font:400 clamp(24px,4.12vh,49px)/1 VoyBrush,Jiang,Brush,var(--serif);letter-spacing:.094em;color:#102b2b}
+.shan-brush-note small{font:500 clamp(12px,1.52vh,18px)/1 var(--serif);letter-spacing:.15em;color:#473120}
+.shan-brush-note i{position:absolute;right:0;top:calc(100% + .39em);width:9px;height:9px;transform:translateX(-64%) rotate(-3deg);background:#aa3222;border-radius:1px;outline:1px solid #b8351f;outline-offset:1px}
+.shan .shan-brush-note:hover b{color:#8e3221}
+@media(max-height:539px){.shan-brush-note b{font-size:5vh}.shan-brush-note small{font-size:10px}.shan-brush-note i{display:none}}
+.shan.opened .shan-dates{bottom:8%}
+@media(max-width:700px){.shan.opened .shan-inscription{top:18%}.shan.opened .shan-dates{bottom:16%}}
+/* A fold keeps its location even if only half a phone is available. */
+@container(max-width:310px){
+ .shan.split .shan-position{max-width:94%;font-size:12px;gap:.45em;letter-spacing:.05em;top:9%;left:4%}
+ .shan.split .shan-position button{margin-inline:0}
+ .shan.split .shan-position b{font-size:.94em}
+ .shan.split .shan-position i{height:.8em}
+ .shan.split .shan-pane.focused .shan-position:after{content:none}
+ .shan.split .shan-pin span{font-size:13px;letter-spacing:.16em}
+ .shan.split .shan-steps{bottom:12%}
+}
+@media(max-height:510px){
+ .shan.opened .shan-inscription{top:6%}
+ .shan.opened .shan-dates{bottom:4%}
+ .shan.opened .shan-dates button{font-size:14px;letter-spacing:.1em}
+ .shan.opened .shan-inscription h1{font-size:34px}
+
+}
+
+/* A folded scroll follows the long edge of the screen. Portrait leaves
+   each have the width of the paper and their own view and reading area. */
+.shan.stacked .shan-seam{inset:50% 0 auto;height:2px;width:100%;box-shadow:0 0 10px 2px #221c1799}
+.shan.stacked .shan-pane .shan-position{top:4%;left:3.6%;font-size:13px;max-width:calc(100% - 198px);letter-spacing:.06em}
+.shan.stacked .shan-pane .shan-position button{min-height:35px}
+.shan.stacked .shan-pane:not(.reading-verse) .shan-verse:not([hidden]){display:flex;top:20%;font-size:clamp(15px,2.23vh,21px);letter-spacing:.1em;left:5%;gap:.38em}
+.shan.stacked .shan-works{bottom:4%;font-size:13px;column-gap:14px;row-gap:0}
+.shan.stacked .shan-scroll{top:32%;line-height:1.85;padding:4.4vh 3.6cqw 1.2vh;--type:clamp(14px,3.91cqw,18px)}
+.shan.stacked .shan-byline b{font-size:1.32em}
+.shan.stacked .shan-byline button,.shan.stacked .shan-proof button{min-height:28px}
+.shan.stacked .shan-byline small{letter-spacing:.08em}
+.shan.stacked .shan-fragments{margin:.46em 0 0;padding-block:.49em}
+.shan.stacked .shan-scroll[data-work=tower] .shan-byline b{font-size:1.24em}
+.shan.stacked .shan-scroll .shan-proof button{font-size:max(.76em,12px)}
+.shan.stacked .shan-pane+.shan-pane .shan-position{max-width:96%}
+@media(max-width:385px){
+ .shan.stacked .shan-pane:has(+.shan-pane) .shan-position{gap:4px;font-size:12px;letter-spacing:.01em;max-width:calc(96% - 170px)}
+ .shan.stacked .shan-pane:has(+.shan-pane) .shan-position button{margin:0}
+ .shan.stacked .shan-pane:has(+.shan-pane).focused .shan-position:after{content:none}
+}
+.shan.stacked .shan-pane+.shan-pane .shan-works{bottom:max(4%,env(safe-area-inset-bottom))}
+.shan.stacked .shan-pane+.shan-pane .shan-scroll{padding-bottom:max(1.2vh,env(safe-area-inset-bottom))}
+@media(max-height:695px){.shan.stacked .shan-scroll{top:24%;line-height:1.76;--type:14px}}
+
+.shan .shan-crest{position:absolute;left:50%;transform:translate(-50%,-50%);top:51.55%;white-space:nowrap;font:500 clamp(13px,1.88vh,22px)/1.3 var(--serif);letter-spacing:.13em;color:#352b20;text-shadow:0 0 4px #fff5d7,0 0 10px #fff9e9;z-index:3;animation:inkentry2 .42s ease both;pointer-events:auto}
+.shan .shan-crest:hover{color:#942e17}
+.shan .shan-crest:before{content:"";width:.48em;height:.55em;background:#ab422c;margin-inline-end:.9em;transform:rotate(41deg);flex:none}
+@media(max-height:598px){.shan .shan-crest{display:none}}
+.shan:not(.opened) .shan-inscription{grid-template-rows:max-content 1fr}
+
+:is(.imprinting,.measuring,.fluting) :is(.shan-steps,.shan-verse,.shan-pins){display:none}
+.shan-typecase{position:absolute;left:50%;top:12%;transform:translateX(-50%);white-space:nowrap;z-index:3;letter-spacing:.11em;text-align:center;font-size:clamp(14px,1.82vh,19px);color:#fff7db;text-shadow:0 1px 7px #221106,0 1px 3px #230e01,0 0 10px #240d03}
+.shan-typecase small{display:block;font-size:11px;margin-top:7px;letter-spacing:.17em}
+.shan :is(.imprinting,.measuring,.fluting) .shan-works button[disabled]{opacity:.43}
+@container (max-width:640px){
+ .shan :is(.imprinting,.measuring,.fluting) .shan-works{width:100%;max-width:100%;gap:2.9cqw;justify-content:center;flex-wrap:wrap;bottom:max(6%,env(safe-area-inset-bottom))}
+ .shan :is(.imprinting,.measuring,.fluting) .shan-works button{display:flex;font-size:clamp(12px,3.55cqw,15px);padding:0;letter-spacing:.06em}
+ .shan-typecase{top:18%}
+}
+@container (max-height:504px){.shan-typecase{top:13%;font-size:12px}.shan-typecase small{display:none}}
+/* A trace stays in the lower margin of the paper. Its centres are
+   projected from the same camera as the nine names above them. */
+.shan-resonance{position:absolute;left:0;width:100%;height:0;bottom:max(48px,8.6%)}
+.shan .shan-resonance button{
+ position:absolute;transform:translateX(-50%);font:500 clamp(13px,1.2vw,18px)/1.14 var(--serif);
+ padding-inline:9px;color:#8b3924;text-shadow:0 0 6px #fff7dd;letter-spacing:.14em;white-space:nowrap;
+ animation:inkentry2 .65s ease both
+}
+.shan .shan-resonance button.current{color:#882915}
+.shan .shan-resonance button.current:after,.shan .shan-resonance button:hover:after,.shan .shan-resonance button:focus-visible:after{
+  content:"";position:absolute;top:calc(50% + .91em);left:12%;right:12%;height:1.8px;
+  transform:rotate(-1deg);background:linear-gradient(95deg,transparent,#a74324 19%,#b63f22 85%,transparent)
+}
+.shan.opened:not(.tall-scroll) .shan-pane:has(.shan-resonance:not([hidden])) .shan-dates{bottom:max(47px,9%)}
+@media (max-width:699px),(max-aspect-ratio:935/1000){
+ .shan .shan-resonance{bottom:calc(14% - 4px)}
+ .shan.opened:not(.tall-scroll) .shan-pane:has(.shan-resonance:not([hidden])) .shan-dates{bottom:14%}
+ .shan .shan-resonance button{writing-mode:vertical-rl;font-size:14px;letter-spacing:.12em;padding:4px 0;width:min(34px,7.3vw);min-height:68px;justify-content:flex-start}
+ .shan .shan-resonance button:is(.current,:hover,:focus-visible):after{top:7%;height:76%;width:1px;left:81%;background:linear-gradient(transparent,#a63b24 14%,#b63f22 75%,transparent)}
+}
+@media(max-height:555px){
+ .shan .shan-resonance{bottom:37px}
+ .shan .shan-resonance button{font-size:12px;writing-mode:horizontal-tb;min-height:29px}
+ .shan .shan-resonance button:is(.current,:hover,:focus-visible):after{top:95%;width:70%;height:1px;left:15%;background:#973d22}
+ .shan.opened .shan-pane:has(.shan-resonance:not([hidden])) .shan-dates{bottom:43px}
+ .shan .shan-resonance button{font-size:min(12px,2.7vw);letter-spacing:.03em}
+}
+/* Two dates can be brought together before entering either landscape. */
+.shan-ribbon,.shan-fold-note{position:absolute;inset:0;z-index:4;pointer-events:none}
+.shan-ribbon svg{width:100%;height:100%;fill:#ac3f2a}
+.shan-ribbon path{stroke:#a93d24;stroke-width:1.4px;fill:none;opacity:.83}
+.shan-ribbon span{position:absolute;top:43%;left:25%;transform:translate(-50%,-50%);font:400 clamp(17px,1.9vw,27px)/1.15 VoyBrush,Jiang,var(--serif);letter-spacing:.09em;white-space:nowrap;color:#182e30;text-shadow:0 0 4px #fffbde,0 0 11px #fff9e4}
+.shan-ribbon span+span{left:75%}
+.shan-ribbon.vertical span{left:50%;font-size:clamp(16px,4.2vw,22px);top:24%}
+.shan-ribbon.vertical span+span{top:51%}
+.shan.dipping :is(.shan-inscription,.shan-top,.shan-brush-note,.shan-crest,.shan-resonance,.shan-fold-note){visibility:hidden}
+.shan.opened .shan-dates button.gathering{color:#8e3420}
+.shan.opened .shan-dates button.gathering:before{display:none}
+.shan.opened .shan-dates button{cursor:grab}
+.shan.opened.dipping,.shan.opened.dipping .shan-dates button{cursor:grabbing}
+.shan.joining :is(.shan-ribbon,.shan-dates){opacity:0;transition:opacity .3s}
+.shan .shan-fold-note{inset:auto 0 max(2.45%,env(safe-area-inset-bottom));text-align:center;letter-spacing:.14em;color:#685942;text-shadow:none;font:400 clamp(12px,1.56vh,16px)/1.5 var(--serif);animation:fold-intro 9.4s ease both}
+.shan.tall-scroll .shan-fold-note{bottom:max(5.4%,env(safe-area-inset-bottom))}
+@keyframes fold-intro{0%,13%{opacity:0}28%,80%{opacity:.82}100%{opacity:0}}
+@media(max-height:559px){.shan-fold-note{display:none}}
+@media(prefers-reduced-motion:reduce){.shan .shan-fold-note{animation:none;opacity:.78}}
+
+/* Leave the highest ridge clear, so the title sits in the unpainted sky. */
+.shan.opened:not(.second-gaze) .shan-inscription{
+  top:7.2%;left:4.15%;transform:none;filter:none;gap:clamp(5px,.45vw,11px);
+  flex-direction:row-reverse;align-items:start;pointer-events:none
+}
+.shan.opened:not(.second-gaze) .shan-inscription h1{
+  writing-mode:vertical-rl;letter-spacing:-.064em;color:#182f31;
+  font-size:clamp(32px,min(5vw,8.45vh),109px);text-shadow:0 2px 12px #fff1dba1
+}
+
+/* 浅色卷首沿用纸色，近景保留原有深色菜单。 */
+.shan:is(.opened,.distant,.white-river) .shan-tools{
+ color:#223a39;text-shadow:0 0 6px #fff9e8;
+ background:linear-gradient(90deg,transparent,#faf5e9e8 96px,#faf6eaf5);
+ -webkit-mask-image:linear-gradient(#000 0 calc(100% - 10vh),transparent);
+ mask-image:linear-gradient(#000 0 calc(100% - 10vh),transparent)
+}
+.shan:is(.opened,.distant,.white-river) .shan-tools button{text-shadow:inherit}
+.shan:is(.opened,.distant,.white-river) .shan-tools :is(button,.shan-quality):is(:hover,:focus-visible,:focus-within,[aria-pressed=true]){color:#8b3924}
+@media(max-height:740px){
+ .shan:is(.opened,.distant,.white-river) .shan-tools{-webkit-mask-image:none;mask-image:none}
+}
+/* 卷尾只留作者头像和姓名，热区包括通往小笺的空隙。 */
+.shan .shan-profile{
+ position:absolute;z-index:6;right:max(3vw,env(safe-area-inset-right));bottom:max(3.8vh - 22px,env(safe-area-inset-bottom),3px);
+ pointer-events:auto;color:#293d36;cursor:default;text-shadow:none
+}
+.shan .shan-avatar{
+ display:flex;align-items:center;gap:7px;min-height:44px;white-space:nowrap;
+ font:400 clamp(14px,1.08vw,17px)/1.3 ShanSignature,"Kaiti SC",KaiTi,var(--serif);letter-spacing:.06em;
+ color:#46544b;text-shadow:0 0 6px #fffaed,0 0 10px #fffaed
+}
+.shan-avatar img{
+ width:clamp(28px,2.25vw,35px);height:auto;aspect-ratio:1;border-radius:50%;
+ box-shadow:0 0 0 1px #fcf8eb,0 0 0 2px #65503a33;filter:saturate(.86)
+}
+.shan .shan-avatar:is([aria-expanded=true],:focus-visible){color:#8a432f}
+.shan .shan-avatar[aria-expanded=false]:hover{color:#364a42}
+#shan-profile-links{
+ position:absolute;bottom:100%;right:-.7vw;width:clamp(164px,12vw,182px);padding-bottom:6px;
+ filter:drop-shadow(0 5px 13px #1d302527)
+}
+.shan-profile-paper{
+ position:relative;isolation:isolate;padding:26px 14px 8px;
+ background:linear-gradient(#fcf8edf2,#faf5e7ea),url(dawn-paper.webp) center/205px;
+ border-radius:3px 2px 4px 2px;overflow:auto;
+ max-height:calc(100vh - 108px);max-height:calc(100dvh - 108px - env(safe-area-inset-bottom))
+}
+.shan-profile-paper:before{
+ content:"";position:absolute;inset:0 0 auto;height:42px;pointer-events:none;z-index:-1;
+ background:url(dawn-day.webp) center 53%/cover no-repeat;mix-blend-mode:multiply;opacity:.7;
+ -webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)
+}
+.shan .shan-profile-paper :is(a,button){
+ display:flex;align-items:center;justify-content:space-between;min-height:43px;width:100%;padding:0 4px;
+ font:400 16px/1.35 var(--serif);letter-spacing:.1em;color:inherit;text-shadow:none;text-decoration:none;
+ background:linear-gradient(90deg,transparent,#80684c42 22%,#80684c42 78%,transparent) center bottom/100% 1px no-repeat
+}
+.shan .shan-profile-paper a:last-child{background:none;font:17px Georgia,serif;letter-spacing:.035em}
+.shan .shan-profile-paper :is(a,button):is(:hover,:focus-visible,[aria-expanded=true]){color:#8a432f}
+.shan .shan-profile-paper svg{filter:none;opacity:.77;width:15px;height:15px}
+#shan-profile-code{padding:10px 0;text-align:center}
+#shan-profile-code img{display:block;margin:auto;width:130px;height:130px}
+#shan-profile-code small{display:block;margin-top:6px;font:12px/1.45 var(--serif);letter-spacing:.02em}
+@media(prefers-reduced-motion:no-preference){
+ .shan-profile-paper{animation:shan-unfold .17s ease-out}
+ @keyframes shan-unfold{from{opacity:0;transform:translateY(5px)}}
+}
+@media(max-aspect-ratio:11/10){
+ .shan .shan-profile{bottom:max(1.2vh,env(safe-area-inset-bottom));right:max(4%,env(safe-area-inset-right))}
+ .shan .shan-avatar{font-size:13px;gap:6px}
+ .shan-avatar img{width:26px}
+}
+@media(max-height:620px) and (min-aspect-ratio:11/10){
+ .shan .shan-profile{right:max(1.25vw,env(safe-area-inset-right))}
+ .shan .shan-avatar{font-size:13px;gap:6px}
+ .shan-avatar img{width:25px}
+}
+@media(max-height:620px) and (min-aspect-ratio:11/10) and (max-width:800px){
+ .shan .shan-profile{bottom:max(14vh,62px)}
+}
+@media(max-height:460px){
+ .shan-profile-paper{padding-block:12px 3px}
+ .shan-profile-paper:before{height:16px}
+ .shan .shan-profile-paper :is(a,button){min-height:37px}
+ #shan-profile-code{padding:4px 0}
+ #shan-profile-code img{width:104px;height:104px}
+}
+body.zen .shan-profile,.shan:is(.dipping,.reading) .shan-profile,
+.shan:has(>.shan-tools:not([hidden])) .shan-profile{visibility:hidden}
+
+/* 题记和诗文的署名分开排。沿用开卷的纸、远山和船，只在打开题记时绘制。 */
+.bodyarea.shan-page{
+ width:100%;background:linear-gradient(#f9f4e9f5,#fffdf4f0 28%,#fdf8eaf2),url(dawn-paper.webp) repeat center/205px
+}
+.aboutbody.shan-notes{
+ flex:none;margin:0 auto;width:100%;max-width:none;padding:0 0 max(5em,env(safe-area-inset-bottom));
+ color:#233d3c;--line:linear-gradient(90deg,transparent,#907f643f 9%,#907f6440 90%,transparent)
+}
+.shan-notes .shan-colophon{
+ position:relative;isolation:isolate;display:grid;place-content:center;
+ height:clamp(194px,32vh,340px);padding-bottom:1.5em
+}
+.shan-colophon:before{
+ content:"";position:absolute;inset:0;z-index:-1;
+ background:url(dawn-day.webp) center 56%/100% 114% no-repeat;
+ mix-blend-mode:multiply;opacity:.86;
+ -webkit-mask-image:linear-gradient(transparent,#000 22%,#000 67%,transparent 100%);
+ mask-image:linear-gradient(transparent,#000 22%,#000 67%,transparent 100%)
+}
+.shan-colophon:after{
+ content:"";position:absolute;top:73%;left:61%;width:clamp(54px,5.4vw,96px);height:18%;
+ background:url(dawn-skiff.webp) center/contain no-repeat;opacity:.82;mix-blend-mode:multiply
+}
+.shan-notes .shan-colophon h1{
+ font:400 clamp(51px,min(6.7vw,9.6vh),90px)/1.15 ShanTitle,Brush,var(--serif);
+ letter-spacing:.01em;color:#163535
+}
+.shan-colophon small{
+ display:flex;align-items:center;justify-content:center;gap:.8em;margin-top:.9em;
+ font:500 clamp(14px,1.25vw,17px)/1.4 var(--serif);letter-spacing:.26em;color:#5f4738
+}
+.shan-colophon small:before,.shan-colophon small:after{
+ content:"";width:2.5em;height:1px;background:linear-gradient(90deg,transparent,currentColor);opacity:.6
+}
+.shan-colophon small:after{transform:rotate(180deg)}
+.shan-notes>:is(.shan-guide,nav){width:min(88%,580px);margin-inline:auto}
+.shan-credits{margin-block:clamp(12px,2.2vh,30px) 2.7em;font-size:clamp(16px,1.35vw,18px)}
+.shan-credits :is(a,summary){
+ display:grid;align-items:center;grid-template-columns:23% 1fr 2em;text-align:left;
+ color:#284646;letter-spacing:.035em;text-decoration:none;cursor:pointer;
+ line-height:1.55;min-height:3.6em;padding:.6em 3%;list-style:none
+}
+.shan-credits summary::-webkit-details-marker{display:none}
+.shan-credits>:not(:first-child){background:var(--line) center top/100% 1px no-repeat}
+.shan-credits :is(a,summary)>span:first-child{
+ color:#746352;font-size:.9em;letter-spacing:.11em;white-space:nowrap
+}
+.shan-credits :is(a,summary)>span[lang=en]{
+ font:italic 1em/1.4 'Baskerville','Georgia',serif;letter-spacing:.018em
+}
+.shan-credits svg{justify-self:center;opacity:.88}
+.shan-credits .shan-home{padding-block:.85em 1.15em}
+.shan-credits .shan-home>span:nth-child(2){font-size:1.25em;letter-spacing:.085em;font-weight:600}
+.shan-credits .shan-home svg{color:#8f402b}
+.shan-credits small{display:block;font:400 14px/1.6 var(--serif);color:#766859;letter-spacing:.035em}
+.shan-credits .shan-home small{margin-top:.25em}
+.shan-credits :is(a,summary):is(:hover,:focus-visible),.shan-credits details[open] summary{color:#8c3c23}
+.shan-credits summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.shan-credits details[open] summary svg{display:none}
+.shan-credits details[open] summary:after{
+ content:"";justify-self:center;display:block;width:.66em;height:.66em;
+ border-top:1.5px solid;border-left:1.5px solid;transform:translateY(.16em) rotate(45deg)
+}
+.shan-credits details img{display:block;width:144px;height:144px;margin:0 auto .5em}
+.shan-credits details small{padding-bottom:1.4em}
+.shan-guide summary{
+ display:flex;align-items:center;justify-content:center;gap:.6em;min-height:44px;
+ font:400 15px/1.6 var(--serif);letter-spacing:.15em;color:#715740;cursor:pointer;list-style:none
+}
+.shan-guide summary::-webkit-details-marker{display:none}
+.shan-guide summary:after{
+ content:"";width:.5em;height:.5em;border-right:1px solid;border-bottom:1px solid;
+ transform:translateY(-.14em) rotate(45deg)
+}
+.shan-guide[open] summary:after{transform:translateY(.14em) rotate(225deg)}
+.shan-guide summary:is(:hover,:focus-visible){color:#8c3c23}
+.shan-notes p,.shan-notes p:first-of-type{
+ text-align:justify;color:#4d5048;line-height:2;font-size:clamp(15px,1.3vw,17px)
+}
+@media(max-width:650px){
+ .shan-notes .shan-colophon{height:clamp(168px,27vh,222px)}
+ .shan-colophon:before{background-size:cover}
+ .shan-colophon:after{left:65%}
+ .shan-credits :is(a,summary){grid-template-columns:24% 1fr 1.65em;min-height:3.55em;padding-inline:0}
+ .shan-credits{margin-block:4px 2em;font-size:clamp(14px,4.1vw,16px)}
+ .shan-credits .shan-home small{font-size:clamp(11px,3.2vw,13px);letter-spacing:.01em}
+ .shan-credits .shan-home svg{width:25px}
+}
+.shan.distant:before,.shan.distant:after{opacity:0}
+.shan.distant .shan-steps,.shan.distant .shan-top [data-shan=fold]{display:none}
+.shan.distant .shan-top button{color:#22383a;text-shadow:0 0 9px #fff9e8}
+.shan.distant .shan-top button svg{filter:none}
+.shan.opened:not(.tall-scroll):not(.second-gaze) .shan-dates,.shan.distant .shan-dates{bottom:7.25%}
+.shan.distant .shan-dates button{color:#233637;text-shadow:0 0 6px #fffbe6,0 0 12px #fffbe6}
+.shan.distant .shan-dates button:before{background:linear-gradient(transparent,#896336)}
+.shan:is(.opened,.distant) .shan-dates button{letter-spacing:.13em;text-indent:.13em;font-size:clamp(15px,1.46vw,27px);padding-inline:.58em}
+.shan.opened .shan-help{font-size:clamp(12px,.88vw,16px);color:#645137;text-shadow:0 0 5px #fff7df;bottom:3.2%;letter-spacing:.16em}
+@media(max-aspect-ratio:11/10){
+  .shan.opened:not(.second-gaze) .shan-inscription{
+    flex-direction:row;left:50%;transform:translateX(-50%);top:11%;gap:9px
+ }
+ .shan.opened:not(.second-gaze) .shan-inscription h1{
+    writing-mode:horizontal-tb;font-size:clamp(41px,10vw,66px);letter-spacing:.02em
+ }
+
+ .shan.opened:not(.tall-scroll):not(.second-gaze) .shan-dates,.shan.distant .shan-dates{bottom:13%}
+ .shan:is(.opened,.distant) .shan-dates button{padding-inline:.28em}
+ .shan.opened .shan-help{bottom:max(6%,env(safe-area-inset-bottom))}
+}
+@media(max-width:540px) and (max-aspect-ratio:11/10){
+ .shan.opened:has(>.shan-profile:not([hidden])) .shan-help{
+  left:4%;bottom:calc(max(1.2vh,env(safe-area-inset-bottom)) + 22px);
+  width:calc(92% - 120px);transform:translateY(50%);text-align:left;
+  font-size:clamp(10px,3.15vw,13px);letter-spacing:.08em;white-space:normal
+ }
+}
+@media(max-height:520px) and (orientation:landscape){
+ .shan.opened .shan-help{display:none}
+ .shan.opened:not(.tall-scroll):not(.second-gaze) .shan-dates,.shan.distant .shan-dates{bottom:2%}
+}
+/* Keep time along the lower margin while the two banks open up.
+   The same names move with the painting, including when panning. */
+.shan:not(.opened) .shan-dates.valleys{bottom:5%}
+.shan:not(.opened) .shan-dates.valleys button{
+ color:#fff0cc;text-shadow:0 1px 4px #141f22,0 0 8px #0d2320,0 0 14px #172823;
+ font-size:clamp(15px,1.46vw,25px);letter-spacing:.13em;text-indent:.13em
+}
+.shan:not(.opened) .shan-dates.valleys button:before{background:linear-gradient(transparent,#fff2bd)}
+.shan .shan-dates button[data-shan="era:3"]{letter-spacing:.065em;text-indent:.065em}
+@media(min-width:761px) and (max-width:1090px){
+ .shan:is(.opened,.distant) .shan-dates button,.shan:not(.opened) .shan-dates.valleys button{padding-inline:clamp(2px,4vw - 31px,9px);font-size:clamp(14px,1.73vw,16px)}
+}
+@media(max-width:760px){
+ .shan:is(.opened,.distant) .shan-dates button,
+ .shan:not(.opened) .shan-dates.valleys button{writing-mode:vertical-rl;top:0;text-align:start;justify-content:start;min-height:36px;padding-block:0;min-width:clamp(22px,7.3vw,44px);letter-spacing:.11em;text-indent:0}
+ .shan:is(.opened,.distant) .shan-dates button[data-shan="era:3"],
+ .shan:not(.opened) .shan-dates.valleys button[data-shan="era:3"]{font-size:13px;letter-spacing:.01em}
+ .shan:not(.opened) .shan-dates.valleys{bottom:10%}
+}
+@media(min-width:562px) and (max-width:760px) and (max-height:520px){
+ .shan:is(.opened,.distant) .shan-dates button,.shan:not(.opened) .shan-dates.valleys button{writing-mode:horizontal-tb;justify-content:center;letter-spacing:.03em;padding-inline:.22em}
+ .shan:is(.opened,.distant) .shan-dates button[data-shan="era:3"]{font-size:11px;letter-spacing:0}
+}
+@media(min-width:562px) and (max-width:650px) and (max-height:520px){
+ .shan:is(.opened,.distant) .shan-dates button,.shan:not(.opened) .shan-dates.valleys button{padding-inline:0;min-width:5vw;font-size:14px}
+ .shan:not(.opened) .shan-dates.valleys button[data-shan="era:3"]{font-size:11px}
+}
+@media(max-width:561px) and (max-height:520px){
+ .shan:is(.opened,.distant) .shan-dates,.shan.opened:not(.tall-scroll):not(.second-gaze) .shan-dates,.shan:not(.opened) .shan-dates.valleys{bottom:43px}
+}
+.shan.stacked .shan-pane.reading-verse .shan-scroll{
+ top:39%;padding-top:2.75vh;line-height:1.74;
+ background:linear-gradient(transparent,#0a1c29da 12%,#081c29e8 54%,#081924ed);
+}
+.shan.stacked .shan-pane.reading-verse .shan-context{line-height:1.32;letter-spacing:0}
+.shan.stacked .shan-pane.reading-verse .shan-fragments{margin-top:.4em;padding-block:.45em}
+.shan-winds{display:flex;align-items:center;justify-content:flex-start;gap:1.6em;flex:none;margin-inline:1.35em .5em;color:#f7e7c5;font-size:max(.76em,13px);letter-spacing:.14em}
+.shan-winds span{opacity:.84}
+.shan-winds button{min-height:40px}
+.shan-winds button:before{content:"";width:17px;height:15px;background:currentColor;clip-path:polygon(0 42%,8% 42%,8% 81%,0 81%,0 42%,30% 42%,30% 11%,39% 11%,39% 100%,30% 100%,30% 42%,61% 42%,61% 24%,70% 24%,70% 84%,61% 84%,61% 42%,92% 42%,92% 32%,100% 32%,100% 70%,92% 70%,92% 42%)}
+.shan-winds button[aria-pressed=true]{color:#ffdb8c}
+.shan-winds button[aria-pressed=true]:before{clip-path:polygon(24% 8%,38% 8%,38% 92%,24% 92%,24% 8%,62% 8%,76% 8%,76% 92%,62% 92%,62% 8%)}
+.shan-winds button[aria-busy=true]:before{animation:inkentry2 .64s ease-in-out infinite alternate}
+@container(max-width:420px){.shan-winds{gap:1em;letter-spacing:.04em}}
+@container(max-width:265px){.shan-winds span{display:none}}
+@media(max-height:500px){.shan-winds button{min-height:32px}}
+
+/* The voice stays in the margin of the text, never over the landscape. */
+.shan-proof:has(.shan-recital){gap:.45em}
+.shan-proof:has(.shan-recital) .draw-aside{display:none}
+.shan-proof:has(.shan-recital)>button:last-child{white-space:nowrap}
+.shan-recital{display:flex;flex:none;align-items:center;gap:.58em}
+.shan-recital small{font-size:max(.57em,11px);letter-spacing:.07em;color:#e7d5b5}
+.shan .shan-recital button{gap:.4em;white-space:nowrap;min-height:38px;letter-spacing:.08em;color:#ffe4ae}
+.shan .shan-recital button span{font:inherit;letter-spacing:inherit}
+.shan-recital i{display:inline-block;width:.95em;height:1em;background:currentColor;clip-path:polygon(0 38%,10% 38%,10% 70%,0 70%,0 38%,30% 38%,30% 12%,40% 12%,40% 86%,30% 86%,30% 38%,61% 38%,61% 0,71% 0,71% 100%,61% 100%,61% 38%,90% 38%,90% 23%,100% 23%,100% 77%,90% 77%,90% 38%)}
+.shan-recital button+button i{display:none}
+.shan-recital [data-voice=playing] i{clip-path:polygon(22% 10%,37% 10%,37% 90%,22% 90%,22% 10%,64% 10%,79% 10%,79% 90%,64% 90%,64% 10%)}
+.shan-recital [data-voice=waiting] i{animation:ink-wait .65s ease-in-out alternate infinite}
+@keyframes ink-wait{to{transform:scaleY(.42);opacity:.55}}
+@media(prefers-reduced-motion:reduce){.shan-recital [data-voice=waiting] i{animation:none}}
+::highlight(shan-voice){color:#ffda8e;text-decoration:underline;text-decoration-color:#f1c1808c}
+.shan-fragments .reading-aloud{color:#ffda8e}
+@container(max-width:400px){
+ .shan-recital{gap:.35em}
+ .shan-scroll[data-work=pipa] .shan-proof:has(.shan-thread) .shan-recital small{display:none}
+ .shan-proof:has(.shan-recital){margin-inline:.85em .45em}
+}
+@container(max-width:340px){
+ .shan-proof:has(.shan-recital)>span:first-child,.shan-recital small{display:none}
+ .shan-proof:has(.shan-recital){flex-wrap:wrap;justify-content:space-between}
+}
+.measuring .grain-note{isolation:isolate;pointer-events:none;color:#fffbee}
+.measuring .grain-note:before{content:"";position:absolute;inset:-1.18em -2.7em;z-index:-1;pointer-events:none;background:radial-gradient(ellipse closest-side,#1b110ac7 12%,#20140894 59%,transparent 100%)}
+@media (min-height:505px){
+ @container (max-width:640px){
+  .measuring .grain-note{top:max(10%,calc(64px + env(safe-area-inset-top,0px)))}
+  .measuring .grain-note small{font-size:clamp(11px,3.05cqw,13px);letter-spacing:.116em}
+ }
+}
+
+.fluting .bone-note{top:20%;pointer-events:none;font-size:clamp(15px,2.5vh,22px)}
+.fluting .bone-note small{margin-top:1em;font-size:clamp(11px,1.7vh,15px);opacity:.86}
+ .fluting .bone-note.upright{top:max(10%,calc(64px + env(safe-area-inset-top,0px)));font-size:clamp(13px,4.2cqw,18px)}
+ .fluting .bone-note.upright small{margin-top:.55em;letter-spacing:.086em}
+ .fluting .bone-note.upright.near{left:auto;right:5%;transform:none;width:42%;white-space:normal;text-align:left;line-height:1.8;text-wrap:balance}
+ .fluting .bone-note.upright.near small{font-size:12px}
+ .shan .fluting .shan-works{isolation:isolate}
+ .shan .fluting .shan-works:before{content:"";position:absolute;inset:-2em -2em -6em;z-index:-1;pointer-events:none;background:linear-gradient(transparent,#130d0875 28%,#130d0877 50%,transparent);mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent)}
+@container (max-width:460px){
+ .shan .fluting .shan-works{gap:0 3cqw}
+ .shan .fluting .shan-works button{font-size:clamp(12px,3.55cqw,15px)}
+}
+@media (max-height:504px){
+ .fluting .bone-note{top:17%;font-size:13px}
+ .fluting .bone-note small{display:block;font-size:10px;margin-top:.36em}
+}
+.shan .fluting.port-view .shan-works{display:flex;inset:auto 6% 8% auto;flex-flow:column;gap:.34em;transform:none;width:auto;align-items:stretch}
+.shan .fluting.port-view .shan-works button{justify-content:center;min-height:38px;font-size:clamp(14px,4cqw,17px);letter-spacing:.14em}
+.shan .fluting.port-view .shan-works:before{display:none}
+.shan-evidence .bay-music{margin:1.8em 0;padding:1.1em 0;border-block:1px solid #f6dfba42}
+.shan-evidence .bay-music p:first-child{color:#e7cf9d;letter-spacing:.12em}
+.shan-evidence .bay-music small{display:block;opacity:.81;font-size:.75em}
+.shan-evidence .bay-music input[hidden]{display:none}
+
+/* A compass drawn in the air. With no finger on the scene it dissolves. */
+.shan .step-pad{
+ position:absolute;z-index:5;width:112px;height:112px;left:clamp(66px,21vw,112px);
+ top:calc(100% - max(113px,min(21vh,166px)));transform:translate(-50%,-50%);
+ pointer-events:none;opacity:0;transition:opacity .28s;color:#fff6dd;
+ background:radial-gradient(closest-side,#10262926 36%,#10262937 71%,transparent 100%)
+}
+.step-pad svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 2px #0a2023ce)}
+.step-pad .step-orbit{opacity:.94;stroke:currentColor;stroke-width:.56;stroke-linejoin:round}
+.step-pad span{position:absolute;top:82%;left:50%;transform:translateX(-50%);white-space:nowrap;
+ font:400 14px/1.55 var(--serif);letter-spacing:.16em;text-shadow:0 1px 3px #0a1b1f,0 0 7px #0a1b1f}
+.step-pad:not(.step-active) :is(.step-bearing,.step-tip),.step-pad:not(.step-guide) span{display:none}
+.shan .step-pad.step-guide{animation:step-guide 4.8s ease-out both;background:none}
+.step-pad.step-guide svg{transform:scale(.61);filter:drop-shadow(0 1px 1px #092428) drop-shadow(0 0 5px #092428)}
+.step-pad.step-guide .step-orbit{stroke-width:1.1}
+.shan .step-pad.step-active{opacity:1;transition-duration:.09s}
+@keyframes step-guide{0%,8%,100%{opacity:0}21%,76%{opacity:.97}}
+@media(prefers-reduced-motion:reduce){.shan .step-pad{transition:none}}
+
+/* 同一列。书案和看画的图标共用尺寸与中线，文字和点击范围可以宽一些。 */
+.shan>.shan-top{
+  --size:19px;--slot:44px;--rubric:#ffead0;
+  --rail:clamp(61px,9.4vh,104px)
+}
+.shan:is(.opened,.distant,.white-river)>.shan-top{--rubric:#883e2c}
+.shan>.shan-top>button{position:relative;min-width:var(--slot);min-height:44px}
+.shan>.shan-top>button svg{display:block;margin:auto;stroke-width:1.55}
+.shan>.shan-top button svg{width:var(--size);height:var(--size)}
+.shan>.shan-top [data-shan=sound]{margin-left:15px}
+.shan>.shan-top [data-do=find]{
+  font:400 clamp(18px,1.39vw,20px)/1 VoyBrush,Jiang,var(--serif);
+  min-width:3.3em;letter-spacing:.09em;text-indent:.09em
+}
+.shan>.shan-top [data-do=find] small{
+  font:400 13px/1.5 var(--serif);letter-spacing:.1em;white-space:nowrap;text-indent:0;
+  pointer-events:none;position:absolute;top:calc(100% + 3px);left:50%;
+  transform:translate(-50%,3px);opacity:0;transition:opacity .14s,transform .2s ease-out
+}
+/* 寻访。初见只行一笔，停留再显。 */
+.shan>.shan-top [data-do=find]::after,
+.shan>.shan-top [data-do=find] span::after{
+  --ridge:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2074%2014%22%20fill=%22black%22%3E%3Cpath%20d=%22M.7%2010.6Q6%208.8%2015%209.1L23%208.8Q26%209.2%2030.5%206.45L37%202.1Q38%201.2%2039.3%202.6L44.1%207.2L48.5%204.45Q49.4%203.7%2051%204.8L57.6%208.4Q62%209.6%2073.6%209.2Q71.1%2010.5%2058%2010.4L55.6%209.8L49.3%206.3L43%209.3L37.5%204.35L34.7%207.4L35.2%206.2L30%209.2Q26.8%2011%2019.9%2010.65L5%2011.1Z%22/%3E%3Cpath%20opacity=%22.62%22%20d=%22M12%2012.6L41%2011.7L58%2012.1Q39%2013.6%2012%2012.6M48%209.8L52.7%209L54%2010Z%22/%3E%3C/svg%3E");
+  content:"";position:absolute;bottom:3px;width:2.36em;height:.46em;left:50%;
+  transform:translateX(-50%);background:currentColor;
+  -webkit-mask:var(--ridge) center/contain no-repeat;mask:var(--ridge) center/contain no-repeat;
+  pointer-events:none;opacity:0;clip-path:inset(0 100% 0 0)
+}
+@keyframes seekHills{
+  0%{clip-path:inset(0 100% 0 0);opacity:0}
+  10%{opacity:.77}
+  41%,68%{clip-path:inset(0);opacity:.87}
+  100%{clip-path:inset(0);opacity:0}
+}
+@keyframes showHills{
+  from{clip-path:inset(0 100% 0 0);opacity:.42}
+  to{clip-path:inset(0);opacity:.94}
+}
+@media(prefers-reduced-motion:no-preference){
+  body:where(:not(:has(>#shan-opening))) .shan>.shan-top [data-do=find] span::after{
+    animation:seekHills 2.45s .46s cubic-bezier(.24,.56,.39,1)
+  }
+}
+.shan>.shan-top [data-do=find]:focus-visible span::after{visibility:hidden}
+.shan>.shan-top [data-do=find]:focus-visible::after{
+  clip-path:inset(0);opacity:.94
+}
+@media(hover:hover) and (pointer:fine){
+  .shan>.shan-top [data-do=find]:hover span::after{visibility:hidden}
+  .shan>.shan-top [data-do=find]:hover::after{
+    animation:showHills .54s cubic-bezier(.24,.56,.39,1) both;
+    clip-path:inset(0);opacity:.94
+  }
+}
+.shan-views{
+  display:flex;flex-direction:column;align-items:center;position:absolute;
+  top:var(--rail);right:0;width:var(--slot);gap:clamp(0px,7.25vh - 56px,12px)
+}
+.shan-top [data-shan=tools][aria-expanded=true]+.shan-views{display:none}
+.shan .shan-views button{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;min-width:48px;height:56px;white-space:nowrap;
+  font:400 12.5px/1 var(--serif);letter-spacing:.1em;text-indent:.1em
+}
+.shan>.shan-top button:is(:focus-visible,:active){color:var(--rubric)}
+.shan>.shan-top [data-do=find]:focus-visible small{opacity:1;transform:translate(-50%,0)}
+@media(hover:hover) and (pointer:fine){
+  .shan>.shan-top button:not(:disabled):hover{color:var(--rubric)}
+  .shan>.shan-top [data-do=find]:hover small{opacity:1;transform:translate(-50%,0);transition-delay:.36s}
+  .shan .shan-steps button:hover svg{transform:scale(1.1)}
+}
+@media(max-width:760px){
+  .shan>.shan-top{
+    --size:18px;--slot:clamp(36px,10.6vw,44px);--rail:clamp(54px,7.6vh,76px);
+    right:max(2.1vw,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top))
+  }
+  .shan>.shan-top [data-do=find]{font-size:clamp(15px,4.22vw,17px);min-width:clamp(41px,12.7vw,54px)}
+  .shan>.shan-top [data-do=find] small{left:calc(50% - 30px)}
+  .shan>.shan-top [data-shan=sound]{margin-left:clamp(2px,6vw - 18px,10px)}
+  .shan .shan-views{gap:0}
+  .shan .shan-views button{font-size:12px}
+  .shan .shan-steps{right:calc(max(2.1vw,env(safe-area-inset-right)) + clamp(36px,10.6vw,44px)/2 - 22px)}
+}
+@media(max-width:510px){
+  .shan .shan-position button svg{width:24px}
+  .shan .shan-position b{overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-height:450px){
+  .shan>.shan-top{--rail:43px}
+  .shan .shan-views button{height:47px;font-size:12px}
+}
+/* 退远途中，等夜景过渡到纸色再换成深色。 */
+.shan.opened:not(.white-river)>.shan-top.from-near button:not(:focus-visible){
+  color:#fff6de;text-shadow:0 1px 4px #132521,0 1px 15px #192627c9
+}
+.shan.opened>.shan-top.from-near::before{opacity:0}
+@media(prefers-reduced-motion:reduce){
+  .shan>.shan-top [data-do=find] small,.shan .shan-steps button svg{transition:none}
+}
