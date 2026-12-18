@@ -8,7 +8,7 @@ const ink={save:noop,restore:noop,translate:noop,rotate:noop,beginPath:noop,rect
 const atlas={getContext:()=>ink}
 const scope=vm.createContext({document:{createElement:()=>atlas}})
 scope.window=scope
-for(const file of ['src/vendor/lake-three.js','expanse/land.js','expanse/places.js','expanse/decor.js','expanse/habitat.js']){
+for(const file of ['src/vendor/lake-three.js','src/expanse/land.js','src/expanse/places.js','src/expanse/decor.js','src/expanse/habitat.js']){
  vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),scope,{filename:file})
 }
 const {THREE:T,ShanLand,ShanDecor,ShanPlaces,ShanHabitat}=scope

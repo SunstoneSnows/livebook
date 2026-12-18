@@ -6,11 +6,11 @@ const fs=require('node:fs'), path=require('node:path'), vm=require('node:vm')
 const {execFileSync}=require('node:child_process')
 const base=path.resolve(__dirname,'..')
 const temp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'actor-study-'))
-const output=path.join(base,'previews','人物行走研究.blend')
+const output=path.join(__dirname,'previews','人物行走研究.blend')
 const blender=process.env.BLENDER||(process.platform==='darwin'?'/Applications/Blender.app/Contents/MacOS/Blender':'blender')
 function read(){
  const ctx=vm.createContext({window:{}})
- for(const file of ['src/vendor/lake-three.js','city/lives.js'])vm.runInContext(fs.readFileSync(path.join(base,file),'utf8'),ctx,{filename:file})
+ for(const file of ['src/vendor/lake-three.js','src/city/lives.js'])vm.runInContext(fs.readFileSync(path.join(base,file),'utf8'),ctx,{filename:file})
  const options={role:'scholar',detail:2,pace:5,phase:0,seed:222}
  const T=ctx.THREE,actor=ctx.window.cityActor({T},options),m=actor.mesh,g=m.geometry
  const {bones,boneInverses}=m.skeleton

@@ -1,7 +1,7 @@
 // The offline editions carry PDF.js, never the reader's files.
 const fs=require('node:fs'),path=require('node:path')
 module.exports=function assets(root){
- const dir='textbooks/pdfjs/'
+ const dir='src/vendor/pdfjs/'
  function collect(sub){
    return fs.readdirSync(path.join(root,sub),{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name)).map(e=>{
      const key=sub+e.name

@@ -20,7 +20,7 @@ for(const mobile of (process.env.WEBKIT_PATH?[false,true]:[false])){
  assert(info.length===4&&info.every((f,i)=>Math.abs(f-[587.330,493.883,587.330,493.883][i])<.01))
  // Switching to an embedded performance must leave this local picker usable.
  await p.locator('.mr-hear [data-shan="play:sun"]').click()
- await box.locator('input').setInputFiles(path.resolve(__dirname,'../sound/yangguan.mp3'))
+ await box.locator('input').setInputFiles(path.resolve(__dirname,'../assets/sound/yangguan.mp3'))
  await box.locator('audio').evaluate(a=>a.play())
  await p.waitForFunction(()=>document.querySelector('[data-hear] audio')?.currentTime>.08)
  await p.locator('.mr-hear [data-shan="play:sun"]').click()

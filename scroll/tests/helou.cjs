@@ -3,7 +3,7 @@ const {chromium,webkit}=require('playwright')
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),path=require('node:path')
 const offline=process.env.PORTABLE==='1'
-const entry=offline?require('node:url').pathToFileURL(process.argv[2]?path.resolve(process.argv[2]):path.resolve(__dirname,'../previews/山河人间·随身卷.html')).href
+const entry=offline?require('node:url').pathToFileURL(process.argv[2]?path.resolve(process.argv[2]):path.resolve(__dirname,'../tools/previews/山河人间·随身卷.html')).href
  :process.env.ASTRA_URL||'http://127.0.0.1:8763/'
 async function check(engine,width,height){
  const b=await engine.launch(engine===webkit?{executablePath:process.env.WEBKIT_PATH}:{args:['--enable-gpu','--ignore-gpu-blocklist','--use-angle=metal']})

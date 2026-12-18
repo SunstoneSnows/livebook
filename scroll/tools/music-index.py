@@ -13,7 +13,7 @@ import fitz
 
 ROOT = Path(__file__).resolve().parents[1]
 LIBRARY = ROOT.parent.parent / "教材库" / "课本"
-OUTPUT = ROOT / "textbooks" / "music.json"
+OUTPUT = ROOT / "data/textbooks" / "music.json"
 
 # One link per existing book area, grouped by the actual curriculum activity.
 # Reference passages and related works do not by themselves complete a topic.
@@ -188,7 +188,7 @@ def catalogue():
     books = {}
     for path in sorted(LIBRARY.glob("*/艺术·音乐/*/*.pdf")):
         books[path.relative_to(LIBRARY).as_posix()] = read_volume(path)
-    sources = json.loads((ROOT / "src/content/pages.js").read_text().split("window.BOOKS", 1)[1]
+    sources = json.loads((ROOT / "data/content/pages.js").read_text().split("window.BOOKS", 1)[1]
                          .split("=", 1)[1].strip().rstrip(";"))
     entries = {f"{name}:{i}": row for name, group in sources.items()
                for i, row in enumerate(group) if "/艺术·音乐/" in row["file"]}

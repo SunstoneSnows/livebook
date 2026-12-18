@@ -3,17 +3,18 @@
 'use strict'
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm')
 const assert=require('node:assert/strict')
-const root=path.join(__dirname,'..'),read=name=>fs.readFileSync(path.join(root,name),'utf8')
+const {sourceFile}=require('./paths.cjs')
+const root=path.join(__dirname,'..'),read=name=>fs.readFileSync(sourceFile(name),'utf8')
 const mime={'.webp':'image/webp','.woff2':'font/woff2','.svg':'image/svg+xml','.jpg':'image/jpeg','.mp3':'audio/mpeg','.txt':'text/plain;charset=utf-8','.md':'text/plain;charset=utf-8'}
 function data(name){
  const type=mime[path.extname(name)]
  assert(type&&!name.includes('..'),name)
- return [type,fs.readFileSync(path.join(root,name)).toString('base64')]
+ return [type,fs.readFileSync(sourceFile(name)).toString('base64')]
 }
 function uri(name){const [type,bytes]=data(name);return 'data:'+type+';base64,'+bytes}
 const store={}
 for(const dir of ['assets','art','assets/pass']){
- for(const base of fs.readdirSync(path.join(root,dir)).sort()){
+ for(const base of fs.readdirSync(sourceFile(dir)).sort()){
    if(!/\.jpg$/.test(base))continue
    const name=dir+'/'+base
    store[name]=data(name)
@@ -29,7 +30,7 @@ for(const key of Object.keys(tracks)){
 }
 for(const key of audio){
  const file='sound/'+key+'.mp3'
- assert.equal(fs.realpathSync(path.join(root,file)),path.join(root,file))
+ assert.equal(fs.realpathSync(sourceFile(file)),sourceFile(file))
  store[file]=data(file)
 }
 for(const file of ['books.md','art/贾湖骨笛.md','art/维港.md','art/音乐考古.md','art/纸影.md','art/史前农耕.md','art/方升.md','art/观星.md','art/流觞.md','art/神龙本.md','art/百坭.md','art/近现代选材.md','sound/诗词朗读核对.md','sound/SOURCES.md','art/SOURCES.md','art/关沟.md','expanse/浔阳·两把琵琶.md','assets/OFL.txt','expanse/OFL-ZhiMangXing.txt','assets/THREE-LICENSE.txt'])store[file]=data(file)
@@ -97,6 +98,6 @@ const index=read('index.html')
   .replace('<!-- reader assets -->',()=>bundle)
   .replace('<title>让课本活起来 · 人文世界</title>','<title>山河人间 · 随身卷</title>')
 assert(index.includes('const ShanFile=')&&!index.includes('<script src='))
-const dest=path.resolve(process.argv[2]||path.join(root,'previews','山河人间·随身卷.html'))
+const dest=path.resolve(process.argv[2]||path.join(__dirname,'previews','山河人间·随身卷.html'))
 fs.writeFileSync(dest,index)
 console.log(Object.keys(store).length,'local files plus code, fonts and styles.',(fs.statSync(dest).size/1048576).toFixed(1),'MiB',dest)

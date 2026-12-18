@@ -4,8 +4,8 @@ const {pathToFileURL}=require('node:url')
 const path=require('node:path')
 const {chromium,webkit}=require('playwright')
 const base='http://127.0.0.1:8763/'
-const portable=pathToFileURL(path.join(__dirname,'../previews/山河人间·创作清单.html')).href
-const guide=pathToFileURL(process.env.ASTRA_GUIDE||path.join(__dirname,'../previews/山河人间·教材清单.html')).href
+const portable=pathToFileURL(path.join(__dirname,'../tools/previews/山河人间·创作清单.html')).href
+const guide=pathToFileURL(process.env.ASTRA_GUIDE||path.join(__dirname,'../tools/previews/山河人间·教材清单.html')).href
 
 // Several works can belong to one lesson, and the two musical notations
 // belong to different editions. Check the actual volume totals in each.

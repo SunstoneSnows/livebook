@@ -1,6 +1,6 @@
 // Build a self-contained, read-only snapshot without textbook files or WebGL.
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict')
-const file=name=>path.join(__dirname,'..',name)
+const {sourceFile:file}=require('./paths.cjs')
 const read=name=>fs.readFileSync(file(name),'utf8')
 let html=read('workshop.html')
 const ctx=vm.createContext({URLSearchParams})

@@ -8,7 +8,7 @@ import fitz
 APP = Path(__file__).resolve().parents[1]
 LIB = APP.parents[1] / '教材库' / '课本'
 SUBJECTS = {'历史', '艺术·美术', '美术', '艺术'}
-PAGES = json.loads((APP / 'src/content/pages.js').read_text().partition('window.BOOKS')[2].partition('=')[2].strip().rstrip(';'))
+PAGES = json.loads((APP / 'data/content/pages.js').read_text().partition('window.BOOKS')[2].partition('=')[2].strip().rstrip(';'))
 NUMBER = r'(?<!\d)(\d{1,3})(?![\d世、年月])'
 INTRO = {
     '小学/艺术·美术/人教版/一年级下册.pdf': (15, '单元导入 · 云南沧源岩画'),
@@ -249,7 +249,7 @@ def build():
     rows = [r for b in books.values() for r in b]
     refs = [ref for row in rows for ref in row.get('links', [])]
     assert len(refs) == len(set(refs))
-    out = APP / 'textbooks' / 'arts.json'
+    out = APP / 'data/textbooks' / 'arts.json'
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(books, ensure_ascii=False, indent=2) + '\n')
     print(len(books), '册', len(rows), '项', sum('links' in r for r in rows), '项有关联', len(refs), '处材料')

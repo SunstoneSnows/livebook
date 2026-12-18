@@ -33,7 +33,7 @@ test('书桌为每册入卷教材提供书衣信息和尺寸，共用艺术按�
   const { readFile } = await import('node:fs/promises');
   const meta = JSON.parse(await readFile(new URL('../src/home/folio/covers/meta.json', import.meta.url), 'utf8'));
   const labels = new Set();
-  const source = await readFile(new URL('../scroll/textbooks/list.js', import.meta.url), 'utf8');
+  const source = await readFile(new URL('../scroll/data/textbooks/list.js', import.meta.url), 'utf8');
   const { books } = JSON.parse(source.replace(/^window\.Textbooks=/, ''));
   const byKey = new Map(humanitiesSubjects.flatMap(humanitiesBooks).map(b => [b.key, b]));
   for (const b of books) {

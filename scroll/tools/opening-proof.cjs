@@ -1,7 +1,7 @@
 // Local, self-contained opening studies. The reader itself loads only one wash.
 'use strict'
 const fs=require('node:fs'),path=require('node:path')
-const root=path.join(__dirname,'..'),out=path.join(root,'previews')
+const root=path.join(__dirname,'..'),out=path.join(__dirname,'previews')
 const name='山河人间·'
 const bytes=file=>fs.readFileSync(file).toString('base64')
 const entry=fs.readFileSync(path.join(root,'index.html'),'utf8')
@@ -17,7 +17,7 @@ let page=entry.slice(0,entry.indexOf('<title>'))+
  .replace('aria-live="polite"','data-palette="moon"')
 for(const file of ['expanse/free.woff2','expanse/dawn-water.webp','expanse/dawn-paper.webp']){
  const type=file.endsWith('.webp')?'image/webp':'font/woff2'
- page=page.replace(file,'data:'+type+';base64,'+bytes(path.join(root,file)))
+ page=page.replace(file,'data:'+type+';base64,'+bytes(path.join(root,'assets',file)))
 }
 fs.writeFileSync(path.join(out,name+'轻舟动效.html'),page+'</body></html>')
 const ivory=process.argv[2]||path.join(out,name+'暖宣底色.webp')

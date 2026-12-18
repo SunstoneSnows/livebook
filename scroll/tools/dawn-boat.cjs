@@ -105,7 +105,7 @@ for(let i=0;i<pic.data.length;i+=4){
  pic.data[i+3]*=min(1,(135-y+.7*sin(x*.6))*.32)*(.88+.16*random())
 }
 g.putImageData(pic,0,0)
-const dest=process.argv[2]||path.join(__dirname,'../expanse/dawn-ferry.webp')
+const dest=process.argv[2]||path.join(__dirname,'../assets/expanse/dawn-ferry.webp')
 const encoded=leaf.toBuffer('image/webp',89)
 fs.writeFileSync(dest,encoded)
 console.log(path.basename(dest),encoded.length)

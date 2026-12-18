@@ -39,7 +39,7 @@
 | [1871 年的清楼照片](https://commons.wikimedia.org/wiki/File:HuangHe_Tower2.jpg)与[湖北日报网的说明](https://news.cnhubei.com/content/2023-04/20/content_15724262.html) | 城墙后可见清代楼体。照片记录拍摄当时的楼貌，年代晚于李白与崔颢。 |
 | [2010 年的今楼照片](https://commons.wikimedia.org/wiki/File:Yellow_Crane_Tower,_Wuhan_%2810160289433%29.jpg)与[武汉市政府的重建档案说明](https://www.wuhan.gov.cn/zjwh/whrw/202608/t20260826_2838750.shtml) | 今楼以清同治楼为蓝本，1985 年落成，外观可见五重飞檐。旧址与今楼的区别还可核对[统编语文八年级上册第 70 页《黄鹤楼》注释](http://127.0.0.1:8763/#book/crane/0)。 |
 
-卷中[主楼三维造型](../expanse/palaces.js)参考陈列模型的体量关系、两层、双重台基、回廊、歇山顶与较宽的明间。照片由单一角度拍摄，模型与唐代原楼之间还隔着后人的判断。系统中的距离只供行走和取景，模型的高度、柱距、背面、室内陈设、街巷、用色和人物均属艺术演绎。两首诗共用此处拟景，并不意味着两位诗人看到的楼和江岸处处相同。
+卷中[主楼三维造型](../../src/expanse/palaces.js)参考陈列模型的体量关系、两层、双重台基、回廊、歇山顶与较宽的明间。照片由单一角度拍摄，模型与唐代原楼之间还隔着后人的判断。系统中的距离只供行走和取景，模型的高度、柱距、背面、室内陈设、街巷、用色和人物均属艺术演绎。两首诗共用此处拟景，并不意味着两位诗人看到的楼和江岸处处相同。
 
 ### 三张照片的授权与文件
 
@@ -110,7 +110,7 @@
 
 `assets/` 中的 `tang.jpg`、`song.jpg`、`qin.jpg`、`night.jpg`、`jin.jpg`、`han.jpg`、`yuan.jpg`、`ming.jpg`、`scroll.jpg` 和 `assets/pass/` 中的 22 幅情境插画由 image_gen 生成。建筑、服饰、人物和动作均为艺术想象。观看存世画作时使用上文所列的数字图像。
 
-`assets/pass/` 的[相对深度数据](../assets/pass/survey.js)由 [Depth Anything V2 Small 的 ONNX 版本](https://huggingface.co/onnx-community/depth-anything-v2-small)估算，供浏览器取景使用，无法据此测量实景距离。
+`assets/pass/` 的[相对深度数据](../pass/survey.js)由 [Depth Anything V2 Small 的 ONNX 版本](https://huggingface.co/onnx-community/depth-anything-v2-small)估算，供浏览器取景使用，无法据此测量实景距离。
 
 下列 18 张 JPEG 来自本项目运行画面，均保存在 `assets/` 目录。截图经过裁切、缩放或压缩，关联缩略图用于课本目录。
 
@@ -119,4 +119,4 @@
 - 湖上各处和回望舟子：`lake-view`、`shore0`、`shore2`、`shore3`、`shore4`、`oarsman`。
 
 作者头像 `gzh-avatar.jpg` 和公众号二维码 `gzh-qr.jpg` 取自 LiveBook 书桌的 `public/brand/` 同名公开文件，供卷尾署名与题记使用。
-卷尾署名 `expanse/signature.woff2` 仅收“德里克未来”五字，取自 [Ma Shan Zheng](https://fonts.google.com/specimen/Ma+Shan+Zheng)，随附许可见 [OFL.txt](../assets/OFL.txt)。
+卷尾署名 `expanse/signature.woff2` 仅收“德里克未来”五字，取自 [Ma Shan Zheng](https://fonts.google.com/specimen/Ma+Shan+Zheng)，随附许可见 [OFL.txt](../OFL.txt)。

@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 
-const read = name => readFile(new URL(`../scroll/textbooks/${name}`, import.meta.url), 'utf8');
+const read = name => readFile(new URL(`../scroll/${name}`, import.meta.url), 'utf8');
 const target = new URL('../src/home/humanitiesIndex.json', import.meta.url);
-const source = await read('list.js');
+const source = await read('data/textbooks/list.js');
 const Textbooks = JSON.parse(source.replace(/^window\.Textbooks=/, ''));
 const context = { window: {}, Textbooks, PrivateBooks: {}, document: { getElementById: () => null } };
-runInNewContext(await read('guide.js'), context, { filename: 'scroll/textbooks/guide.js' });
+runInNewContext(await read('src/textbooks/guide.js'), context, { filename: 'scroll/src/textbooks/guide.js' });
 const { subjects, stages, available } = context.window.BookGuide;
 
 // 高中综合艺术归音乐、美术两架，在索引里只存一次。

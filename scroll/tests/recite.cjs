@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const base=process.env.ASTRA_URL||'http://127.0.0.1:8763/'
 function edition(){
  const scope=vm.createContext({});scope.window=scope
- for(const f of ['src/content/poems.js','src/content/collection.js','expanse/recitations.js','expanse/recite.js'])
+ for(const f of ['data/content/poems.js','data/content/collection.js','src/expanse/recitations.js','src/expanse/recite.js'])
    vm.runInContext(fs.readFileSync(path.resolve(__dirname,'..',f),'utf8'),scope)
  const texts={...scope.POEMS,boya:vm.runInContext('DB.boya.text',scope)}
  const {ShanRecitations:tables}=scope,han=s=>[...s.matchAll(/\p{Script=Han}/gu)]
@@ -31,7 +31,7 @@ function edition(){
      count++
    }
    // CBR 80 kbps. Account for the ID3 header, encoder delay and final frame.
-   const bytes=fs.statSync(path.resolve(__dirname,'../sound/readings',key+'.mp3')).size
+   const bytes=fs.statSync(path.resolve(__dirname,'../assets/sound/readings',key+'.mp3')).size
    assert(Math.abs(bytes-t.at(-2)*10)<1800,key)
  }
  console.log(Object.keys(texts).length,'works,',Object.keys(tables).length,'listed tracks,',count,'aligned passages')

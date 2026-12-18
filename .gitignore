@@ -54,13 +54,15 @@ public/brand/wechat-qr.png
 
 # 山河人间的本地录屏、离线包和预览不进仓库。覆盖校验需要创作清单。
 /scroll/previews/*
-!/scroll/previews/山河人间·创作清单.html
+/scroll/tools/previews/*
+!/scroll/tools/previews/山河人间·创作清单.html
 /scroll/**/__pycache__/
 
 # 书桌只提交装帧代码和册次尺寸，长卷只登记公开听例。
 /src/home/folio/covers/*
 !/src/home/folio/covers/meta.json
 /scroll/sound/readings/
+/scroll/assets/sound/readings/
 /scroll/**/*.pdf
 
 # 仅供本机制作的研究、原型和单次审稿。保留 docs/design、审稿模板和生成器读取的 docs/plans。
@@ -92,6 +94,7 @@ public/brand/wechat-qr.png
 /scroll/assets/PROMPTS.md
 /scroll/assets/pass/*.md
 /scroll/sound/安塞腰鼓·实演取证.md
+/scroll/assets/sound/安塞腰鼓·实演取证.md
 
 # 本机配置及 Python 缓存
 .env

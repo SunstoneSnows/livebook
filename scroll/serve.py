@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 from urllib.request import build_opener, ProxyHandler
 
+from tools.paths import source_path
 from tools.web_release import INSTRUMENTS, WebReader, digest, export_site, reading_files, stamp
 
 HERE = Path(__file__).resolve().parent
@@ -31,7 +32,9 @@ SCRIPTS = {
     ".", "src/core", "src/content", "src/reader", "src/lake", "src/pass", "src/vendor",
     "expanse", "tide", "city", "progress", "assets/pass", "textbooks",
 }
-MEDIA = {"assets", "art", "expanse", "progress", "previews"}
+# Exact URL folders only. The private recording directory now also lives under assets.
+MEDIA = {"assets", "assets/pass", "art", "art/preview", "expanse",
+         "progress", "progress/thumbs", "previews"}
 MEDIA_TYPES = {".woff", ".woff2", ".ttf", ".otf", ".svg", ".png", ".jpg", ".jpeg",
                ".webp", ".avif", ".ico", ".mp3", ".m4a", ".aac", ".ogg", ".wav",
                ".flac", ".webm", ".mp4", ".glb"}
@@ -58,7 +61,7 @@ def public_type(relative):
         return "text/javascript; charset=utf-8" if ext == ".js" else "text/css; charset=utf-8"
     if name in INSTRUMENTS or (relative.parent == Path("sound/readings") and name in reading_files(resolve)):
         return "audio/mpeg"
-    if ext in MEDIA_TYPES and relative.parts[0] in MEDIA:
+    if ext in MEDIA_TYPES and relative.parent.as_posix() in MEDIA:
         return mimetypes.guess_type(name)[0] or "application/octet-stream"
     return None
 
@@ -67,7 +70,7 @@ def resolve(relative):
     """Share the same allowlist for direct requests, compilation and export."""
     if relative.is_absolute() or not relative.parts or any(p.startswith(".") for p in relative.parts):
         raise ValueError(relative)
-    path = HERE / relative
+    path = HERE / source_path(relative)
     if not public_type(relative) or path.resolve() != path or not path.is_file():
         raise ValueError(relative)
     return path
@@ -81,7 +84,17 @@ def reader_with_recordings(folder):
     """Build only. Keep scripts, artwork and catalogue in this checkout."""
     folder = folder.resolve()
     timing = Path("expanse/recitations.js")
-    cues = folder / timing
+    # Existing release machines keep the media root separate, in the original layout.
+    # A checkout following the new source layout can also supply the recordings.
+    legacy = (folder / timing).is_file()
+
+    def recording(relative):
+        asset = folder / (relative if legacy else source_path(relative))
+        if asset.resolve() != asset or not asset.is_file() or not asset.stat().st_size:
+            raise ValueError(f"Missing recording or invalid path: {relative}")
+        return asset
+
+    cues = recording(timing)
     prefix = cues.read_text(encoding="utf-8").partition("window.ShanRecitations=")[0]
     if not all(not line.strip() or line.lstrip().startswith("//") for line in prefix.splitlines()):
         raise ValueError("Invalid reading cues")
@@ -92,10 +105,7 @@ def reader_with_recordings(folder):
     def overlay(relative):
         if relative != timing and relative.as_posix() not in tracks:
             return resolve(relative)
-        asset = folder / relative
-        if asset.resolve() != asset or not asset.is_file() or not asset.stat().st_size:
-            raise ValueError(f"Missing recording or invalid path: {relative}")
-        return asset
+        return recording(relative)
 
     return WebReader(overlay)
 

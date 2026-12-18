@@ -5,7 +5,7 @@ const path=require('node:path')
 const {pathToFileURL}=require('node:url')
 const {chromium,webkit}=require('playwright')
 const base='http://127.0.0.1:8763/'
-const portable=pathToFileURL(process.env.ASTRA_GUIDE||path.resolve(__dirname,'../previews/山河人间·教材清单.html')).href
+const portable=pathToFileURL(process.env.ASTRA_GUIDE||path.resolve(__dirname,'../tools/previews/山河人间·教材清单.html')).href
 const library=path.resolve(__dirname,'../../../教材库/课本')
 
 // Follow the actual standalone catalogue links. A row marked ready must

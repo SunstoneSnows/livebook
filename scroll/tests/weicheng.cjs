@@ -7,7 +7,7 @@ const pen={save:noop,restore:noop,translate:noop,rotate:noop,beginPath:noop,move
   lineTo:noop,stroke:noop,fill:noop,quadraticCurveTo:noop,fillRect:noop}
 const scope=vm.createContext({atob,document:{createElement:()=>({getContext:()=>pen})}})
 scope.window=scope
-for(const file of ['src/vendor/lake-three.js','city/head-data.js','city/portrait.js','city/lives.js','expanse/brush.js','expanse/land.js','expanse/places.js','expanse/foot.js','expanse/weicheng.js']){
+for(const file of ['src/vendor/lake-three.js','src/city/head-data.js','src/city/portrait.js','src/city/lives.js','src/expanse/brush.js','src/expanse/land.js','src/expanse/places.js','src/expanse/foot.js','src/expanse/weicheng.js']){
  vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),scope,{filename:file})
 }
 const {THREE:T,ShanLand,ShanPlaces,ShanWeicheng,ShanFoot}=scope

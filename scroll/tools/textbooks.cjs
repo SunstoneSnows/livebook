@@ -2,7 +2,8 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm')
 const assert=require('node:assert/strict')
 const root=path.join(__dirname,'..')
-const read=s=>fs.readFileSync(path.join(root,s),'utf8')
+const {sourceFile}=require('./paths.cjs')
+const read=s=>fs.readFileSync(sourceFile(s),'utf8')
 const json=s=>JSON.parse(read(s))
 const write=process.argv.includes('--write')
 const ctx=vm.createContext({URLSearchParams})
@@ -14,17 +15,17 @@ for(const [id,links] of Object.entries(ctx.BOOKS))links.forEach((b,i)=>{entries[
 const subjects=['语文','历史','艺术·音乐','艺术·美术','美术','艺术']
 const registry='textbooks/editions.json'
 if(process.argv.includes('--editions')){
- const manifest=json('../..'+'/教材库/清单.json')
+ const manifest=JSON.parse(fs.readFileSync(path.resolve(root,'../../教材库/清单.json'),'utf8'))
  const books=manifest.books.filter(b=>subjects.includes(b.subject)).map(b=>({
   file:b.path.replace(/^课本\//,''),hash:b.sha256
  }))
- fs.writeFileSync(path.join(root,registry),JSON.stringify(books,null,1)+'\n')
+ fs.writeFileSync(sourceFile(registry),JSON.stringify(books,null,1)+'\n')
 }
 const books=json(registry),used=new Set()
 const source={}
 for(const name of ['chinese','music','arts']){
  const f='textbooks/'+name+'.json'
- if(fs.existsSync(path.resolve(root,f)))Object.assign(source,json(f))
+ if(fs.existsSync(sourceFile(f)))Object.assign(source,json(f))
 }
 const required=process.argv.includes('--partial')?[]:books
 for(const b of required)assert(source[b.file]?.length,'缺少目录 '+b.file)
@@ -68,7 +69,7 @@ for(const book of books){
      for(const key of ['material','task','observe','source']){
        assert(typeof evidence?.[key]==='string'&&evidence[key].trim(),label+' 缺少验收依据 '+key)
      }
-     const doc=path.resolve(root,evidence.source)
+     const doc=sourceFile(evidence.source)
      assert(!path.isAbsolute(evidence.source)&&doc.startsWith(root+path.sep)&&doc.endsWith('.md')&&fs.statSync(doc,{throwIfNoEntry:false})?.isFile()
        &&read(evidence.source).trim(),label+' 需提供项目内的核验说明 '+evidence.source)
    }
@@ -82,7 +83,7 @@ if(required.length)assert.equal(used.size,Object.keys(entries).length,'未归课
 const data={books:published,names}
 const out='window.Textbooks='+JSON.stringify(data).replaceAll('<','\\u003c')+'\n'
 const dest='textbooks/list.js'
-if(write)fs.writeFileSync(path.join(root,dest),out)
+if(write)fs.writeFileSync(sourceFile(dest),out)
 else assert.equal(read(dest)===out,true,'教材清单有变化，执行 node tools/textbooks.cjs --write')
 const rows=published.flatMap(b=>b.rows)
 console.log(published.length,'册',rows.length,'项目',rows.filter(r=>r.status==='done').length,'已做',rows.filter(r=>r.status==='part').length,'部分',used.size,'处材料')

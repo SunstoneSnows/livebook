@@ -4,7 +4,7 @@
 'use strict'
 const assert=require('node:assert/strict')
 const vm=require('node:vm'),path=require('node:path'),fs=require('node:fs')
-const source=fs.readFileSync(path.join(__dirname,'../expanse/printshop.js'),'utf8')
+const source=fs.readFileSync(path.join(__dirname,'../src/expanse/printshop.js'),'utf8')
 const env=vm.createContext({window:{}})
 vm.runInContext(source,env,{filename:'expanse/printshop.js'})
 const {ShanPrint}=env.window

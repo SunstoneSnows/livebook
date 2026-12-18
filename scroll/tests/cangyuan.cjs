@@ -1,4 +1,4 @@
-// node tests/cangyuan.cjs [previews/山河人间·随身卷.html]
+// node tests/cangyuan.cjs [tools/previews/山河人间·随身卷.html]
 // A fresh profile starts without a book. Only the reader's picker may attach a PDF.
 'use strict'
 const assert=require('node:assert/strict')

@@ -7,8 +7,8 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path')
 function catalogue(){
  const ctx=vm.createContext({URLSearchParams})
  ctx.window=ctx
- for(const id of ['src/content/pages','src/content/poems','src/content/collection','expanse/curriculum','expanse/places',
-   'expanse/hold','expanse/witness','expanse/read','expanse/silk','expanse/threads','expanse/resonance','expanse/waymark']){
+ for(const id of ['data/content/pages','data/content/poems','data/content/collection','src/expanse/curriculum','src/expanse/places',
+   'src/expanse/hold','src/expanse/witness','src/expanse/read','src/expanse/silk','src/expanse/threads','src/expanse/resonance','src/expanse/waymark']){
    const file=path.join(__dirname,'..',id+'.js')
    vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file})
  }

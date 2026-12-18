@@ -6,7 +6,7 @@ const path=require('node:path')
 const assert=require('node:assert/strict')
 const scope=vm.createContext({})
 scope.window=scope
-for(const file of ['src/vendor/lake-three.js','expanse/land.js','expanse/brush.js','expanse/estuary.js']){
+for(const file of ['src/vendor/lake-three.js','src/expanse/land.js','src/expanse/brush.js','src/expanse/estuary.js']){
  vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),scope,{filename:file})
 }
 const {THREE:T,ShanLand,ShanEstuary}=scope

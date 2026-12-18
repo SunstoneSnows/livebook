@@ -218,7 +218,7 @@ if(!moving)for(let i=0;i<210;i++){
  stroke(x*W-l*.5,y*H,x*W+l*.5,y*H-.2,.7+random()*1.5)
 }
 const dest=output||path.join(__dirname,
- ivory?'../previews/山河人间·暖宣底色.webp':'../expanse/dawn-water.webp')
+ ivory?'previews/山河人间·暖宣底色.webp':'../assets/expanse/dawn-water.webp')
 const encoded=canvas.toBuffer('image/webp',79)
 fs.writeFileSync(dest,encoded)
 console.log(dest,encoded.length)

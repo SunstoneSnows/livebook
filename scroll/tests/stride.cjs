@@ -5,7 +5,7 @@ const assert=require('node:assert/strict')
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path')
 const env=vm.createContext({})
 env.window=env.self=env
-for(const f of ['src/vendor/lake-three.js','city/lives.js'])
+for(const f of ['src/vendor/lake-three.js','src/city/lives.js'])
   vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8'),env,{filename:f})
 const T=env.THREE
 for(const [role,pace,scale] of [['scholar',5,1],['lady',4.5,.94],['porter',5.61,1.05]]){

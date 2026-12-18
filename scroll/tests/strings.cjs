@@ -2,7 +2,7 @@
 'use strict'
 const assert=require('node:assert/strict')
 global.window={}
-require('../expanse/strings.js')
+require('../src/expanse/strings.js')
 const {note,wave,tunings,hui}=window.ShanStrings
 let voices=0,highest=0
 const measure=(a,hz,sr)=>{

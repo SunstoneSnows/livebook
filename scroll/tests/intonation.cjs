@@ -9,7 +9,7 @@ const assert=require('node:assert/strict')
     const p=await b.newPage()
     const errors=[]
     p.on('pageerror',e=>errors.push(e.message))
-    await p.addScriptTag({path:path.join(__dirname,'../expanse/strings.js')})
+    await p.addScriptTag({path:path.join(__dirname,'../src/expanse/strings.js')})
     const observations=await p.evaluate(async()=>{
       // Frequencies from the open-string tables and uncomplicated intervals.
       // Keep this independent of the instrument's own caption values.

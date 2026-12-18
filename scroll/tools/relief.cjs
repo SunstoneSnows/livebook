@@ -163,11 +163,11 @@ async function bake(){
    },['data:text/javascript;base64,'+fs.readFileSync(moduleFile).toString('base64'),only])
    if(only){
      if(!data[only])throw Error('未找到远景 '+only)
-     const file=path.join(base,'expanse/reliefs.js')
+     const file=path.join(base,'src/expanse/reliefs.js')
      const previous=JSON.parse(fs.readFileSync(file,'utf8').split('window.ShanReliefs=')[1])
      Object.assign(data,{...previous,...data})
    }
-   require('./relief-codec.cjs').write(path.join(base,'expanse/reliefs.js'),data)
+   require('./relief-codec.cjs').write(path.join(base,'src/expanse/reliefs.js'),data)
  }finally{await browser.close()}
 }
 bake().catch(e=>{console.error(e);process.exitCode=1})

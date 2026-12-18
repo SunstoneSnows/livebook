@@ -5,7 +5,7 @@ const assert=require('node:assert/strict')
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm')
 const {chromium,webkit}=require('playwright')
 const url=process.env.ASTRA_URL||'http://127.0.0.1:8763/'
-const make=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../expanse/quality.js'),'utf8'),{window:{}})
+const make=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../src/expanse/quality.js'),'utf8'),{window:{}})
 const quality=make()
 let time=1
 function feed(count,gap,active=true){

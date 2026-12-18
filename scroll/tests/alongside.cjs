@@ -4,8 +4,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm')
 const ctx=vm.createContext({atob})
 ctx.window=ctx
-for(const f of ['src/vendor/lake-three','city/head-data','city/portrait','city/lives','expanse/places','expanse/land',
-  'expanse/brush','expanse/habitat','expanse/countryside','expanse/ferry','expanse/shadow']){
+for(const f of ['src/vendor/lake-three','src/city/head-data','src/city/portrait','src/city/lives','src/expanse/places','src/expanse/land',
+  'src/expanse/brush','src/expanse/habitat','src/expanse/countryside','src/expanse/ferry','src/expanse/shadow']){
   vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f+'.js'),'utf8'),ctx,{filename:f})
 }
 const {THREE:T,ShanLand,ShanHabitat,ShanCountryside,ShanFerry,ShanShadow}=ctx

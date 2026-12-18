@@ -4,7 +4,7 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path')
 const env=vm.createContext({})
 env.window=env
 for(const f of ['places','spacetime','unroll','switchback','course'])
-  vm.runInContext(fs.readFileSync(path.join(__dirname,'../expanse',f+'.js'),'utf8'),env,{filename:f})
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/expanse',f+'.js'),'utf8'),env,{filename:f})
 const sheet=env.ShanUnroll,sites=Object.values(env.ShanPlaces.lookup)
 const {lookup,eras,scroll}=env.ShanPlaces
 // No unrelated village should pass across the lens on the last leg of
@@ -112,7 +112,7 @@ for(let x=boat;x<pass;x++){
 // Replay identical drags on successive editions using the real pan code.
 function without(ids){
   const entries=sites.filter(s=>!ids.includes(s.id)).map(s=>[s.id,s])
-  return vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../expanse/unroll.js'),'utf8'),{
+  return vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../src/expanse/unroll.js'),'utf8'),{
     window:{},ShanTime:env.ShanTime,
     ShanPlaces:{eras,scroll,lookup:Object.fromEntries(entries)}
   })

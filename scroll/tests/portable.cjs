@@ -7,7 +7,7 @@ const assert=require('node:assert/strict')
 const path=require('node:path')
 const fs=require('node:fs')
 const {pathToFileURL}=require('node:url')
-const src=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../previews/山河人间·随身卷.html'))).href
+const src=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../tools/previews/山河人间·随身卷.html'))).href
 const library=process.env.ASTRA_BOOKS||path.join(__dirname,'../../../教材库/课本')
 async function check(engine,mobile){
  const b=await engine.launch(mobile?{executablePath:process.env.WEBKIT_PATH}:{args:['--enable-gpu','--use-angle=metal','--ignore-gpu-blocklist']})

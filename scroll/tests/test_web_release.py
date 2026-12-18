@@ -27,15 +27,15 @@ class ReaderTest(unittest.TestCase):
             replacement = patch.object(serve, name, value)
             replacement.start()
             self.addCleanup(replacement.stop)
-        (root / "sound").mkdir()
-        (root / "sound/pipa.mp3").write_bytes(b"0123456789")
+        (root / "assets/sound").mkdir(parents=True)
+        (root / "assets/sound/pipa.mp3").write_bytes(b"0123456789")
         (root / "index.html").write_text(
             '<link rel="stylesheet" href="expanse/main.css">\n'
             '<style>body{margin:0}</style><script>window.start=1</script>'
             '<script src="a.js"></script>\n<script src="b.js"></script>'
             '<script defer src="extra.js"></script><script src="end.js"></script>')
-        (root / "expanse").mkdir()
-        (root / "expanse/main.css").write_text(
+        (root / "src/expanse").mkdir(parents=True)
+        (root / "src/expanse/main.css").write_text(
             'a{src:url(f.woff2)}b{src:url("../assets/b.jpg")}c{src:url(data:image/svg+xml,c)}')
         (root / "a.js").write_text("const a=1 //" + "x" * 800)
         (root / "b.js").write_text("(() => console.log(a))()")
@@ -86,13 +86,16 @@ class ReaderTest(unittest.TestCase):
         self.request(audio, {"Range": "bytes=3-", "If-Range": '"old"'})
 
     def test_reading_allowlist(self):
-        timing = serve.HERE / "expanse/recitations.js"
+        timing = serve.HERE / "src/expanse/recitations.js"
         timing.write_text("window.ShanRecitations={}")
-        (serve.HERE / "sound/readings").mkdir()
-        (serve.HERE / "sound/readings/pipa.mp3").write_bytes(b"test")
-        (serve.HERE / "sound/local.mp3").write_bytes(b"private")
+        (serve.HERE / "assets/sound/readings").mkdir()
+        (serve.HERE / "assets/sound/readings/pipa.mp3").write_bytes(b"test")
+        (serve.HERE / "assets/sound/local.mp3").write_bytes(b"private")
         self.request("/sound/readings/pipa.mp3", status=404)
         self.request("/sound/local.mp3", status=404)
+        self.request("/assets/sound/local.mp3", status=404)
+        self.request("/assets/sound/readings/pipa.mp3", status=404)
+        self.request("/src/expanse/recitations.js", status=404)
         timing.write_text('window.ShanRecitations={"pipa":[0,0,100,1]}')
         self.assertEqual(self.request("/sound/readings/pipa.mp3")[0], b"test")
 
@@ -118,6 +121,16 @@ class ReaderTest(unittest.TestCase):
         cues.write_text('window.ShanRecitations={}')
         with self.assertRaises(ValueError):
             serve.reader_with_recordings(folder)
+
+    def test_checkout_recordings(self):
+        (serve.HERE / "src/expanse/recitations.js").write_text('window.ShanRecitations={"pipa":[0,0,100,1]}')
+        audio = serve.HERE / "assets/sound/readings"
+        audio.mkdir()
+        (audio / "pipa.mp3").write_bytes(b"sample")
+        reader = serve.reader_with_recordings(serve.HERE)
+        self.assertEqual(reader.resolve(Path("sound/readings/pipa.mp3")), audio / "pipa.mp3")
+        with self.assertRaises(ValueError):
+            reader.resolve(Path("assets/sound/readings/pipa.mp3"))
 
     def test_access(self):
         self.request("/", {"Host": "external.test"}, status=403)
@@ -161,6 +174,8 @@ class StaticExportTest(unittest.TestCase):
             self.assertNotIn('<script src="reader-', html)
             for license in serve.NOTICES | {"textbooks/pdfjs/LICENSE"}:
                 self.assertTrue((site / license).is_file(), license)
+            for pattern in ("cmaps/*.bcmap", "standard_fonts/*.pfb", "wasm/openjpeg.wasm"):
+                self.assertTrue(any((site / "textbooks/pdfjs").glob(pattern)), pattern)
             audio = {p.relative_to(site).as_posix() for p in site.rglob("*.mp3")}
             self.assertEqual(audio, serve.INSTRUMENTS | serve.reading_files(serve.resolve))
             self.assertFalse((site / "previews").exists())

@@ -3,8 +3,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path')
 const env=vm.createContext({})
 env.window=env
-for(const file of ['src/vendor/lake-three.js','city/lives.js','expanse/brush.js','expanse/land.js',
- 'expanse/places.js','expanse/foot.js','expanse/blueridge.js']){
+for(const file of ['src/vendor/lake-three.js','src/city/lives.js','src/expanse/brush.js','src/expanse/land.js',
+ 'src/expanse/places.js','src/expanse/foot.js','src/expanse/blueridge.js']){
  vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),env,{filename:file})
 }
 const {THREE:T,ShanLand,ShanFoot,ShanPlaces,ShanBlueridge}=env

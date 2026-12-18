@@ -169,7 +169,7 @@ def build():
     f.font["head"].created=f.font["head"].modified=3880137600
     f.font.recalcTimestamp=False
     f.font.flavor="woff2"
-    f.save(ROOT / "expanse/margin.woff2")
+    f.save(ROOT / "assets/expanse/margin.woff2")
 
 if __name__=="__main__":
     build()

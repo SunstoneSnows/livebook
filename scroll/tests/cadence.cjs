@@ -20,7 +20,7 @@ async function test(engine,options){
  try{
    const p=await browser.newPage(),errors=[]
    p.on('pageerror',e=>errors.push(e.message))
-   await p.addScriptTag({path:path.resolve(__dirname,'../expanse/cadence.js')})
+   await p.addScriptTag({path:path.resolve(__dirname,'../src/expanse/cadence.js')})
    for(const rate of [44100,48000]){
      const data=await p.evaluate(async({notes,rate})=>{
        async function render(duration,run){

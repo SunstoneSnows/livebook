@@ -8,7 +8,7 @@ const {createCanvas,Path2D}=require('@napi-rs/canvas')
 const root=path.join(__dirname,'..'),read=name=>fs.readFileSync(path.join(root,name),'utf8')
 const url=(buf,type='image/webp')=>'data:'+type+';base64,'+buf.toString('base64')
 const dir=process.argv[2]||fs.mkdtempSync(path.join(os.tmpdir(),'shan-hours-'))
-const save=(name,buf)=>fs.writeFileSync(path.join(root,'expanse/dawn-'+name+'.webp'),buf)
+const save=(name,buf)=>fs.writeFileSync(path.join(root,'assets/expanse/dawn-'+name+'.webp'),buf)
 for(const [name,flag] of [['day',[]],['warm',['--ivory']],['night',['--night']]]){
  const file=path.join(dir,name+'.webp')
  if(!process.argv[2])execFileSync(process.execPath,[path.join(__dirname,'dawn.cjs'),file,'--moving',...flag])
@@ -53,8 +53,8 @@ entry=entry.replace(/\/\*skyline\*\/[^}\n]+/,'/*skyline*/polygon(40% 0,'+edge.jo
 fs.writeFileSync(path.join(root,'index.html'),entry)
 const light=entry.slice(entry.indexOf(' function placeLight('),entry.indexOf(' function localLight('))
 let html=entry.slice(0,entry.indexOf('<title>'))+'<title>山河人间 · 朝暮试色</title><link rel="icon" href="data:,">\n'+entry.slice(entry.indexOf('<style>'),entry.indexOf('<script>'))
-html=html.replace('<style>','<style>@font-face{font-family:ShanTitle;src:url('+url(fs.readFileSync(path.join(root,'expanse/free.woff2')),'font/woff2')+') format("woff2");font-display:swap}\n')
- .replace(/expanse\/dawn-[a-z]+\.webp/g,file=>url(fs.readFileSync(path.join(root,file))))
+html=html.replace('<style>','<style>@font-face{font-family:ShanTitle;src:url('+url(fs.readFileSync(path.join(root,'assets/expanse/free.woff2')),'font/woff2')+') format("woff2");font-display:swap}\n')
+ .replace(/expanse\/dawn-[a-z]+\.webp/g,file=>url(fs.readFileSync(path.join(root,'assets',file))))
  .replace('class="unveil-paper"','class="unveil-paper ready"')
  .replace('class="ink-skiff"','class="ink-skiff ready"')
  .replace('<div class="unveil-stream"', '<div class="drizzle" aria-hidden="true"></div><div class="unveil-stream"')
@@ -89,4 +89,4 @@ function show(placeLight){
  set('auto')
 }
 html+='<script>('+show.toString()+')('+light+')</script></body></html>'
-fs.writeFileSync(path.join(root,'previews','山河人间·朝暮.html'),html)
+fs.writeFileSync(path.join(__dirname,'previews','山河人间·朝暮.html'),html)

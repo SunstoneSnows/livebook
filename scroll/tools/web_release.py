@@ -11,6 +11,8 @@ from pathlib import Path
 from threading import Lock
 from urllib.parse import unquote, urlsplit
 
+from tools.paths import source_path
+
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()[:24]
@@ -187,7 +189,7 @@ def reading_files(resolve):
     return {"sound/readings/" + key + ".mp3" for key in tracks}
 
 
-def published_notice(name, text, manifest):
+def published_notice(name, text, manifest, public_urls):
     """Keep source credits and deep links usable at any static hosting prefix."""
     parent = posixpath.dirname(name)
 
@@ -205,8 +207,15 @@ def published_notice(name, text, manifest):
             return match.group()
         # A reference to a production script/test or a private preview remains
         # plain text. Never add files to the public set by following a notice.
-        target = posixpath.normpath(posixpath.join(parent, unquote(urlsplit(href).path)))
-        return match.group() if target in manifest else label
+        parsed = urlsplit(href)
+        origin = source_path(Path(name)).parent.as_posix()
+        target = posixpath.normpath(posixpath.join(origin, unquote(parsed.path)))
+        if target not in public_urls:
+            return label
+        ref = posixpath.relpath(public_urls[target], parent or ".")
+        if parsed.path.startswith("./") and not ref.startswith("."):
+            ref = "./" + ref
+        return f"[{label}]({parsed._replace(path=ref).geturl()})"
 
     if name == "books.md":
         text = re.sub(r"(?m)^- 按\[项目说明\].*8763.*$", "- 教材 PDF 由浏览器在本机按页读取，网页包不含教材。", text)
@@ -233,20 +242,21 @@ def export_site(reader, destination, notices):
     for entry in ("index.html", "progress.html"):
         paths.update(PageTags(compiled[entry].decode()).links - compiled.keys())
     root = resolve(Path("index.html")).parent
-    for thumb in (root / "progress/thumbs/files.txt").read_text().splitlines():
+    for thumb in (root / source_path(Path("progress/thumbs/files.txt"))).read_text().splitlines():
         match = re.fullmatch(r"progress/thumbs/(assets|art)-([\w-]+)-[0-9]{1,4}\.jpg", thumb)
         if not match or "/".join(match.groups()) + ".jpg" not in IMAGES:
             raise ValueError(f"Invalid relation preview {thumb}")
         paths.add(thumb)
-    pdfjs = root / "textbooks/pdfjs"
+    pdfjs = root / source_path(Path("textbooks/pdfjs"))
     paths.update("textbooks/pdfjs/" + name for name in ("pdf.min.mjs", "pdf.worker.min.mjs", "LICENSE"))
     for pattern in ("cmaps/*.bcmap", "standard_fonts/*.pfb", "standard_fonts/*.ttf",
                     "wasm/*.wasm", "cmaps/LICENSE", "standard_fonts/LICENSE_*", "wasm/LICENSE_*"):
         for p in pdfjs.glob(pattern):
             if p.is_file() and not p.name.startswith("."):
-                paths.add(p.relative_to(root).as_posix())
+                paths.add("textbooks/pdfjs/" + p.relative_to(pdfjs).as_posix())
     files = {name: resolve(Path(name)) for name in paths | pages}
     manifest = files.keys() | compiled.keys()
+    public_urls = {source_path(Path(url)).as_posix(): url for url in manifest}
     destination.mkdir(parents=True, exist_ok=False)
     for name, data in compiled.items():
         (destination / name).write_bytes(data)
@@ -254,7 +264,7 @@ def export_site(reader, destination, notices):
         target = destination / name
         target.parent.mkdir(parents=True, exist_ok=True)
         if name in notices and name.endswith(".md"):
-            text = published_notice(name, source.read_text(encoding="utf-8"), manifest)
+            text = published_notice(name, source.read_text(encoding="utf-8"), manifest, public_urls)
             target.write_text(text, encoding="utf-8")
         else:
             shutil.copyfile(source, target)

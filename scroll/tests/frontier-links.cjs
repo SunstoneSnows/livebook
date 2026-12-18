@@ -5,8 +5,8 @@ const assert=require('node:assert/strict')
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path')
 const env=vm.createContext({URLSearchParams})
 env.window=env
-for(const file of ['src/content/pages','src/content/poems','src/content/collection','expanse/curriculum','expanse/places','expanse/hold',
-  'expanse/read','expanse/motion','expanse/threads','expanse/silk','expanse/waymark']){
+for(const file of ['data/content/pages','data/content/poems','data/content/collection','src/expanse/curriculum','src/expanse/places','src/expanse/hold',
+  'src/expanse/read','src/expanse/motion','src/expanse/threads','src/expanse/silk','src/expanse/waymark']){
   vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file+'.js'),'utf8'),env,{filename:file})
 }
 const {encode,decode}=env.ShanWaymark

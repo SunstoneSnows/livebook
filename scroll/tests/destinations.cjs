@@ -8,7 +8,7 @@ const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
 const {importBook}=require('./book-fixture.cjs')
 const portable=process.env.PORTABLE==='1'
-const file=require('node:url').pathToFileURL(require('node:path').join(__dirname,'../previews/山河人间·随身卷.html')).href
+const file=require('node:url').pathToFileURL(require('node:path').join(__dirname,'../tools/previews/山河人间·随身卷.html')).href
 const base=(portable?file:process.env.ASTRA_URL||'http://127.0.0.1:8763/')+'#shan/all'
 
 async function run(page){

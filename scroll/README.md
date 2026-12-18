@@ -20,6 +20,6 @@ python3 scroll/serve.py
 
 ### 教材与素材
 
-[教材依据](books.md) · [字音与版本](sound/诗词朗读核对.md) · [图像来源](art/SOURCES.md) · [声音来源](sound/SOURCES.md)
+[教材依据](docs/books.md) · [字音与版本](assets/sound/诗词朗读核对.md) · [图像来源](assets/art/SOURCES.md) · [声音来源](assets/sound/SOURCES.md)
 
 沿用 [LiveBook 项目许可](../LICENSE)，第三方素材适用各自的授权条款。

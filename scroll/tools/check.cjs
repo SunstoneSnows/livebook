@@ -3,9 +3,10 @@ const fs = require('node:fs')
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const vm = require('node:vm')
+const { sourceFile } = require('./paths.cjs')
 const root = path.resolve(__dirname, '..')
-const read = file => fs.readFileSync(path.join(root, file), 'utf8')
-const local = file => assert(fs.statSync(path.join(root, file)).size > 0, file)
+const read = file => fs.readFileSync(sourceFile(file), 'utf8')
+const local = file => assert(fs.statSync(sourceFile(file)).size > 0, file)
 const writeCoverage=process.argv.includes('--write-coverage')
 const showCoverage=process.argv.includes('--coverage')
 let coverage
@@ -22,8 +23,10 @@ const focus = f => {
   assert(f[0]>=0&&f[0]<=1&&f[1]>=0&&f[1]<=1&&f[2]>0,'Invalid focus '+f)
 }
 for(const [file] of read('index.html').matchAll(/(?:href|src)="(?!#)[^"]+"/g))local(file.split('"')[1])
-for(const name of fs.readdirSync(path.join(root,'src'),{recursive:true})){
-  if(name.endsWith('.js'))new vm.Script(read('src/'+name),{filename:name})
+for(const dir of ['src','data']){
+  for(const name of fs.readdirSync(path.join(root,dir),{recursive:true})){
+    if(name.endsWith('.js'))new vm.Script(fs.readFileSync(path.join(root,dir,name),'utf8'),{filename:name})
+  }
 }
 for(const [id,o] of Object.entries(DB)){
   assert(AGES[o.era],id)
@@ -92,9 +95,6 @@ console.log('Verified',Object.keys(DB).length,'works,',Object.values(BOOKS).flat
 
 
 // All world addresses are independent of the order of the teaching materials.
-for(const name of fs.readdirSync(path.join(root,'expanse')).filter(n=>n.endsWith('.js'))){
-  new vm.Script(read('expanse/'+name),{filename:name})
-}
 const atlas=vm.runInNewContext(read('expanse/curriculum.js')+';'+read('expanse/places.js')+';window.ShanPlaces',{window:{},DB})
 const time=vm.runInNewContext(read('expanse/spacetime.js')+';window.ShanTime',{window:{},ShanPlaces:atlas})
 for(const site of Object.values(atlas.lookup)){

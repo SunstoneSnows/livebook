@@ -5,7 +5,7 @@ const fs=require('node:fs')
 const vm=require('node:vm')
 const path=require('node:path')
 const context=vm.createContext({window:{}})
-for(const file of ['src/vendor/lake-three.js','expanse/pine.js']){
+for(const file of ['src/vendor/lake-three.js','src/expanse/pine.js']){
  const src=fs.readFileSync(path.join(__dirname,'..',file),'utf8')
  vm.runInContext(src,context,{filename:file})
 }

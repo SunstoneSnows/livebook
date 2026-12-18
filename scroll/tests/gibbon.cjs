@@ -122,7 +122,7 @@ async function check(engine){
    p.setDefaultTimeout(9000)
    const errors=[]
    p.on('pageerror',e=>errors.push(e.stack||e.message))
-   for(const id of ['channel','gibbon'])await p.addScriptTag({path:path.resolve(__dirname,'../expanse/'+id+'.js')})
+   for(const id of ['channel','gibbon'])await p.addScriptTag({path:path.resolve(__dirname,'../src/expanse/'+id+'.js')})
    const r=await p.evaluate(render)
    const {close,tail,turns}=r
    assert.ok(close.rms>.009&&close.peak<.26&&r.peak<.26,JSON.stringify(close))

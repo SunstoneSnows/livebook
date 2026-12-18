@@ -24,7 +24,7 @@ async function preview(){
    page.on('pageerror',e=>console.error(e))
    page.on('console',e=>{if(e.type()==='error')console.error(e.text())})
    await page.setContent('<body style="margin:0"><canvas></canvas></body>')
-   for(const file of ['src/vendor/lake-three.js','expanse/vision.js','expanse/nightmusic.js'])await page.addScriptTag({content:src(file)})
+   for(const file of ['src/vendor/lake-three.js','src/expanse/vision.js','src/expanse/nightmusic.js'])await page.addScriptTag({content:src(file)})
    const data=await page.evaluate(({width,height,t,state})=>{
      const canvas=document.querySelector('canvas'),v=ShanVision(THREE,canvas)
      const {scene,camera}=v
@@ -48,7 +48,7 @@ async function preview(){
 }
 function test(){
  const context=vm.createContext({window:{}})
- for(const file of ['src/vendor/lake-three.js','expanse/nightmusic.js'])vm.runInContext(src(file),context,{filename:file})
+ for(const file of ['src/vendor/lake-three.js','src/expanse/nightmusic.js'])vm.runInContext(src(file),context,{filename:file})
  const {THREE:T,window:{ShanNightMusic}}=context
  const {period,notes}=ShanNightMusic.phrase
  assert(period>0&&notes.length>4)

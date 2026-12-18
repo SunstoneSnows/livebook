@@ -3,7 +3,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict')
 const env=vm.createContext({})
 env.window=env
-for(const file of ['src/vendor/lake-three','expanse/places','expanse/land','expanse/rail','expanse/harbour']){
+for(const file of ['src/vendor/lake-three','src/expanse/places','src/expanse/land','src/expanse/rail','src/expanse/harbour']){
   vm.runInContext(fs.readFileSync(path.resolve(__dirname,'../'+file+'.js'),'utf8'),env,{filename:file})
 }
 const {THREE:T,ShanLand,ShanHarbour:H}=env,{bay,bridge}=env.ShanPlaces.scroll

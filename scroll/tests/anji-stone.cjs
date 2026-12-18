@@ -3,7 +3,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict')
 const env=vm.createContext({});env.window=env
 const base=require('node:path').resolve(__dirname,'..')
-for(const file of ['src/vendor/lake-three.js','expanse/places.js','expanse/brush.js','expanse/land.js','expanse/anji.js'])
+for(const file of ['src/vendor/lake-three.js','src/expanse/places.js','src/expanse/brush.js','src/expanse/land.js','src/expanse/anji.js'])
   vm.runInContext(fs.readFileSync(base+'/'+file,'utf8'),env,{filename:file})
 const {THREE:T,ShanLand,ShanAnji}=env,root=new T.Group(),scene=new T.Scene()
 root.position.set(-109.375,0,243.75)
