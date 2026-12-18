@@ -1,7 +1,7 @@
 # 生成预览图：封面 + 按册的活页一览（每张：截图、标题、在课本第几页、这张活页问的问题）→ HTML，再用无头浏览器截成长图
 import json, re, html
 from pathlib import Path
-G = Path('/Users/scout911/dev/mp/livebook/.claude/worktrees/geo')
+G = Path(__file__).resolve().parents[3]
 T = Path('/tmp/pv_thumbs'); OUT = Path('/tmp/pv_poster')
 books = json.load(open(G / 'src/content/books.json'))
 SHORT = {'dili-7s': '七年级上册', 'dili-8s': '八年级上册', 'dili-8x': '八年级下册', 'dili-bx1': '必修第一册', 'dili-bx2': '必修第二册', 'dili-xb1': '选择性必修1', 'dili-xb2': '选择性必修2'}

@@ -97,6 +97,12 @@ class PlaceholderSource {
     g.fillStyle = '#fbf8f0'; g.fillRect(0, 0, W, H);
     let seed = (i + 1) * 9301 + 49297; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
     for (let n = 0; n < W * H / 900; n++) { g.fillStyle = `rgba(120,100,70,${rnd() * 0.035})`; g.fillRect(rnd() * W, rnd() * H, 1.5 * k, 1.5 * k); }
+    if (i === 0) {
+      g.fillStyle = '#273e43'; g.textAlign = 'center';
+      g.font = `600 ${W * 0.075}px "Songti SC", "STSong", serif`;
+      g.fillText(this.m.title, W / 2, H * 0.37, W * 0.84);
+      return c;
+    }
     const odd = i % 2 === 1, printed = i - this.m.pageOffset;
     const [chap, sec] = this._titleOf(i);
     const mx = 48 * k, top = 54 * k, bottom = PH * k - 50 * k;
@@ -131,8 +137,17 @@ class PlaceholderSource {
     if (printed > 0) { g.fillStyle = '#7d8696'; g.font = `${10 * k}px "Times New Roman", serif`; g.textAlign = odd ? 'right' : 'left'; g.fillText(String(printed), odd ? W - mx : mx, PH * k - 24 * k); }
     return c;
   }
-  async image(kind, i) { if (i === 0) return this.cover.image(kind, 0); return flip(this._draw(kind, i)); }
-  async url(kind, i) { return i === 0 ? this.cover.url(kind, 0) : null; }
+  _hasCover(kind) {
+    return typeof __DESK_FILES__ === 'undefined' || __DESK_FILES__.covers.includes(this.m.id + '/' + kind);
+  }
+  async image(kind, i) {
+    // 公开源码不附教材封面。缺图时也要让首页预载完成，才能翻到指定的活页。
+    if (i === 0 && this._hasCover(kind)) {
+      try { return await this.cover.image(kind, 0); } catch { /* 开发目录也可能没有原图 */ }
+    }
+    return flip(this._draw(kind, i));
+  }
+  async url(kind, i) { return i === 0 && this._hasCover(kind) ? this.cover.url(kind, 0) : null; }
 }
 
 // 离线包里带的课本：books/<id>.js 里是 PDF 的 base64（双击打开的网页只能用 <script> 读同一个文件夹里的东西）

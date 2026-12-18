@@ -1,0 +1,45 @@
+.folio-reader {
+  position:fixed; inset:0; margin:0; padding:0; border:0; width:100%; height:100%;
+  max-width:none; max-height:none; background:transparent; color:#493625;
+  font:600 16px/1.5 var(--song); touch-action:none; user-select:none;
+}
+.folio-reader::backdrop { background:#29170463; backdrop-filter:blur(4px) }
+.folio-reader.reading::backdrop { background:transparent; backdrop-filter:none }
+.folio-reader :is(header,footer,section) {
+  position:absolute; display:flex; align-items:center; justify-content:center;
+  background:#fff9ec; border-radius:3px; box-shadow:0 3px 13px #48261230;
+}
+.folio-reader :is(button,a) {
+  border:0; background:none; font:inherit; cursor:pointer; padding:8px 14px;
+  color:#663d27; text-decoration:none; white-space:nowrap;
+}
+.folio-reader :is(button,a):hover { background:#ebdec7 }
+.folio-reader button:disabled { opacity:.45; cursor:default }
+.folio-reader header { top:max(12px,env(safe-area-inset-top)); left:4%; width:92%; justify-content:space-between }
+.folio-reader header b { white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+.folio-reader header a { color:#973820 }
+.folio-reader section {
+  top:50%; left:50%; transform:translate(-50%,-50%); flex-direction:column;
+  text-align:center; padding:30px 20px; width:min(390px,90%); gap:14px;
+}
+.folio-reader section button { background:#6b3c28; color:#fff9ec; padding:10px 20px; border-radius:2px }
+.folio-reader section button:hover { background:#884b30 }
+.folio-reader section strong { font-size:19px }
+.folio-reader section p { margin:0; font-size:15px }
+.folio-reader section small { color:#796958; font-weight:400 }
+.folio-reader footer {
+  left:50%; transform:translateX(-50%); bottom:max(12px,env(safe-area-inset-bottom));
+  gap:5px; white-space:nowrap; font-size:15px; font-variant-numeric:tabular-nums;
+}
+.folio-reader footer input {
+  width:72px; text-align:center; font:inherit; color:inherit; background:#f3ead6;
+  border:0; padding:5px 0; user-select:text;
+}
+.folio-reader footer button[aria-label] { font:24px/1 var(--sans); padding:8px 17px }
+.folio-reader footer button:last-child { border-left:1px solid #d9caaa }
+@media(max-width:660px),(max-height:460px) {
+  .folio-reader header { font-size:14px; left:2%; width:96%; top:max(5px,env(safe-area-inset-top)) }
+  .folio-reader :is(button,a) { padding:7px 9px }
+  .folio-reader footer { bottom:max(5px,env(safe-area-inset-bottom)); font-size:14px }
+  .folio-reader footer button[aria-label] { padding:6px 13px }
+}

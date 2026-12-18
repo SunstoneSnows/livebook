@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f5eb">
+<title>山河人间 · 创作清单</title>
+<link rel="stylesheet" href="progress/ledger.css">
+</head>
+<body>
+<header>
+  <div class="range" aria-hidden="true"></div>
+  <div class="page">
+    <nav aria-label="长卷"><span class="brand"><i></i>让课本活起来<span>人文世界</span></span>
+      <div><a data-go="#map/pipa">全卷关系 <span>↗</span></a><a data-go="#shan/all">进入长卷 <span>→</span></a></div>
+    </nav>
+    <div class="hero">
+      <h1>山河人间<span>创作清单</span></h1>
+      <p>一幅可以走进去的历史长卷。<br>走进一首诗，生活在一幅画里，听见一个时代的声音。</p>
+      <div class="counts" id="counts"></div>
+    </div>
+  </div>
+</header>
+<main class="page">
+  <div class="top" id="index">
+    <nav id="tabs" aria-label="清单栏目"></nav>
+    <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" placeholder="搜索计划、作品、地点、教材" aria-label="搜索全部清单"></label>
+  </div>
+  <div class="layout">
+    <section aria-label="条目">
+      <div id="filters"></div>
+      <p id="scope" aria-live="polite"></p>
+      <div id="list"></div>
+    </section>
+    <aside>
+      <div class="stamp"><span>更新于 <time></time></span><a class="download" href="previews/山河人间·创作清单.html" download>保存离线清单 ↓</a><button id="stats" aria-expanded="false" aria-controls="distribution">分布统计</button></div>
+      <p class="paper">独立离线版。打开作品时，需将「山河人间·随身卷.html」放在同一文件夹。教材只列索引。</p>
+      <div id="distribution">
+      <section><h2>各时代的生活场景</h2>
+        <div id="chart"></div>
+        <p>按同一片连续环境计数。点时代看场景。卷段有时间交叠，长短不代表年数。</p>
+      </section>
+      <section><h2>教材选区分布</h2>
+        <table id="matrix" aria-label="按学段和学科筛选教材选区"></table>
+        <p id="method"></p>
+      </section>
+      </div>
+    </aside>
+  </div>
+</main>
+<footer class="page">山河人间　·　让课本活起来<span>历史　语文　音乐　美术</span></footer>
+<!-- model -->
+<script src="src/content/pages.js"></script>
+<script src="src/content/poems.js"></script>
+<script src="src/content/collection.js"></script>
+<script src="expanse/curriculum.js"></script>
+<script src="expanse/places.js"></script>
+<script src="expanse/spacetime.js"></script>
+<script src="expanse/hold.js"></script>
+<script src="expanse/read.js"></script>
+<script src="expanse/silk.js"></script>
+<script src="expanse/witness.js"></script>
+<script src="expanse/address.js"></script>
+<script src="expanse/waymark.js"></script>
+<script src="progress/plan.js"></script>
+<script src="progress/model.js"></script>
+<!-- /model -->
+<script src="progress/ledger.js"></script>
+</body>
+</html>

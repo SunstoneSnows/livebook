@@ -5,7 +5,7 @@ const { chromium } = createRequire(process.env.HOME + '/.cache/livebook-tools/pa
 const exe = process.env.HOME + '/Library/Caches/ms-playwright/chromium-1248/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing';
 const VT = new URL('./vt.js', import.meta.url).pathname;
 const id = process.argv[2];
-const books = JSON.parse((await import('fs')).readFileSync('/Users/scout911/dev/mp/livebook/src/content/books.json', 'utf8'));
+const books = JSON.parse((await import('fs')).readFileSync(new URL('../src/content/books.json', import.meta.url), 'utf8'));
 const book = Object.entries(books).find(([, b]) => b.lessons[id])?.[0];
 const b = await chromium.launch({ executablePath: exe, args: ['--use-angle=metal', '--enable-gpu'] });
 const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });

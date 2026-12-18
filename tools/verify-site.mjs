@@ -83,8 +83,14 @@ try {
     await offline.click();
   } else assert.equal(await offline.count(), 0);
 
+  // 活页总览先选科目再选册：逐科点开，把每科列出的册拼起来，应正好是上线的这几册
   await page.locator('.home-overview').click();
-  assert.deepEqual(await page.locator('.ov-tabs button').evaluateAll(es => es.map(e => e.dataset.id).sort()), ids);
+  const listed = [];
+  for (const subject of await page.locator('.ov-subjects button').all()) {
+    await subject.click();
+    listed.push(...await page.locator('.ov-volumes button').evaluateAll(es => es.map(e => e.dataset.id)));
+  }
+  assert.deepEqual(listed.sort(), ids);
   await page.locator('.ov-close').click();
   for (const book of hidden) {
     await page.locator('input[type=search]').fill(book.title);

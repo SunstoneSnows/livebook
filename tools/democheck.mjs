@@ -5,7 +5,7 @@ const { chromium } = createRequire(process.env.HOME + '/.cache/livebook-tools/pa
 const exe = process.env.HOME + '/Library/Caches/ms-playwright/chromium-1248/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing';
 const VT = new URL('./vt.js', import.meta.url).pathname;
 const ids = process.argv.slice(2);
-const books = JSON.parse((await import('fs')).readFileSync('/Users/scout911/dev/mp/livebook/src/content/books.json', 'utf8'));
+const books = JSON.parse((await import('fs')).readFileSync(new URL('../src/content/books.json', import.meta.url), 'utf8'));
 const bookOf = (id) => Object.entries(books).find(([, b]) => b.lessons[id])?.[0];
 const REFUSE = /先做完|还没|先把|先停止|不能|要先|等它|再试|先点|先用|先装|先塞|先打开|已经炸裂|全部重来/;
 const b = await chromium.launch({ executablePath: exe, args: ['--use-angle=metal', '--enable-gpu'] });

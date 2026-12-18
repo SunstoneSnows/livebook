@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from 'fs';
 const { chromium } = createRequire(`${process.env.HOME}/.cache/livebook-tools/package.json`)('playwright-core');
 const exe = process.env.HOME + '/Library/Caches/ms-playwright/chromium-1248/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing';
 const BASE = 'https://geo-preview.livebook-1ej.pages.dev';
-const books = JSON.parse(readFileSync('/Users/scout911/dev/mp/livebook/.claude/worktrees/geo/src/content/books.json', 'utf8'));
+const books = JSON.parse(readFileSync(new URL('../../../src/content/books.json', import.meta.url), 'utf8'));
 const bookOf = (id) => Object.entries(books).find(([, b]) => b.lessons[id])?.[0];
 const ONLY = (process.env.IDS || '').split(',').filter(Boolean);
 const IDS = ONLY.length ? ONLY : 'latlon revolution contour sandwater tempcurve raincol mapread jieti shushui jieqi shuitu karst water tide heat thermal urban industry earthsun rockcycle plates fold fault river front belts monsoon current enso zonation cyclone basin'.split(' ');

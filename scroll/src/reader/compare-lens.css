@@ -1,0 +1,170 @@
+/* The comparison table borrows only the two decoded web images. */
+.optic-pair{position:relative;isolation:isolate}
+.optic-pair .panetop{height:52px;gap:6px}
+.optic-pair .panetop>div{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.optic-pair .pane:first-child .panetop{padding-right:69px}
+.optic-pair .pane:nth-child(2) .panetop{padding-left:69px}
+.optic-open{position:absolute;top:8px;left:50%;transform:translateX(-50%);height:36px;padding:0 15px;background:#264b43;color:#fff4de;letter-spacing:.13em;box-shadow:inset 0 0 0 1px #6b7e62,0 2px 5px #6b532e1a;z-index:2;font-size:15px}
+.optic-open:not(:disabled):hover{color:#fff7de;background:#965136}
+.optic{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;isolation:isolate;user-select:none;-webkit-user-select:none;background:#21332e;color:#f8eed8;font:15px/1.4 var(--serif);--brass:#e0bd80;--rim:#b99658;--fine:#dcc49547;--desk:#203530}
+.optic button{font-size:15px;letter-spacing:.08em;gap:7px;white-space:nowrap;min-width:36px;min-height:36px;padding:0 11px}
+.optic button:not(:disabled):hover,.optic a:hover{color:var(--brass)}
+.optic [aria-pressed=true],.optic [aria-expanded=true]{color:var(--brass)}
+.optic :is(button,a,.optic-map):focus-visible{outline:1px solid var(--brass);outline-offset:1px}
+.optic-top,.optic-tabs,.optic-relate,.optic-prompt,.optic-papers,.optic-item,.optic-sample,.optic-step{display:flex;align-items:center}
+.optic-top{flex:none;justify-content:center;gap:clamp(12px,3vw,60px);min-height:58px;position:relative;z-index:1;border-bottom:1px solid var(--fine);background:linear-gradient(170deg,#203731,#20312c)}
+.optic-top>[data-optic=close]{margin-right:auto}
+.optic-top>.optic-relate:last-child{margin-left:auto}
+.optic-top{padding:0 clamp(12px,2.2vw,42px)}
+.optic-tabs{gap:1px;border:1px solid var(--fine);border-radius:3px;overflow:hidden}
+.optic-tabs button{padding:0 clamp(11px,1.3vw,25px);min-height:33px}
+.optic-tabs button[aria-pressed=true]{background:#e8d1a6;color:#24382e}
+.optic-tabs button[aria-pressed=true]:hover{color:#744125}
+.optic-relate button{padding:0 10px}
+.optic [data-optic=sync][aria-pressed=true]{box-shadow:inset 0 -1px var(--brass)}
+.optic-field{position:relative;flex:1;min-height:0;background:radial-gradient(ellipse at 48% 52%,#e1d0aa,#aa9370);overflow:hidden;touch-action:none;cursor:grab;outline:none;--ox:50%;--oy:50%;--or:120px}
+.optic-field.dragging{cursor:grabbing}
+.optic-field canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;background:#e4d3b4}
+.optic-field .optic-clip{z-index:1;clip-path:circle(var(--or) at var(--ox) var(--oy))}
+.optic[data-mode=wipe] .optic-clip{clip-path:inset(0 0 0 var(--ox))}
+.optic[data-tone=gray] canvas{filter:grayscale(1)}
+.optic-load{position:absolute;inset:0;background:var(--desk);z-index:4;display:grid;place-items:center;letter-spacing:.14em}
+.optic-ring{position:absolute;left:var(--ox);top:var(--oy);transform:translate(-50%,-50%);border-radius:50%;width:calc(var(--or)*2);aspect-ratio:1;z-index:2;border:1px solid #ffedbb;outline:1px solid #745634;box-shadow:0 0 0 3px #e8c87d95,0 9px 26px #28180347,inset 0 0 0 1px #805d31,inset 0 0 13px #5a341636;cursor:move}
+.optic-ring:before{position:absolute;content:"";inset:-5px;border-radius:50%;border:1px solid #ffe5a8b0}
+.optic-ring:after{position:absolute;content:"";inset:-8px;border-radius:50%;background:repeating-conic-gradient(#ffe6ae 0deg .45deg,transparent .45deg 15deg);mask:radial-gradient(farthest-side,transparent calc(100% - 6px),black calc(100% - 6px));pointer-events:none}
+.optic-ring b,.optic-ring i,.optic-ring strong{position:absolute;display:grid;place-items:center;width:31px;height:31px;border-radius:50%;background:#28443c;border:1px solid #f3d89e;box-shadow:0 0 0 1px #765b37,0 3px 9px #331e0940;color:#fff1ca;transform:translate(-50%,-50%);z-index:1}
+.optic-ring b{left:85.355%;top:85.355%;cursor:nwse-resize}
+.optic-ring b:before,.optic-ring i:before,.optic-ring strong:before{content:"";position:absolute;inset:-7px}
+.optic-ring strong{left:14.645%;top:85.355%;cursor:grab}
+.optic-ring.north strong{top:14.645%}
+.optic-ring.east strong{left:85.355%;top:14.645%}
+.optic-ring.east.north strong{left:100%;top:50%}
+.optic-ring.west strong{top:14.645%}
+.optic-ring.west.north strong{top:50%;left:0}
+.optic[data-mode=wipe] .optic-ring strong,.zen .optic-ring strong{display:none}
+.optic-ring :is(strong,b,i):hover{color:#17352d;background:#efdbb2}
+.optic-ring.west b{left:14.645%;cursor:nesw-resize}
+.optic-ring.north b{top:14.645%;cursor:nesw-resize}
+.optic-ring.north.west b{cursor:nwse-resize}
+.optic-ring i{left:50%;top:50%;height:38px;width:38px;display:none}
+.optic[data-mode=wipe] .optic-ring{width:2px;border:none;outline:1px solid #6742247a;background:#fff5d8;box-shadow:0 0 12px #27150266;height:100%;border-radius:0;cursor:col-resize}
+.optic[data-mode=wipe] .optic-ring i{display:grid}
+.optic[data-mode=wipe] .optic-ring:before{border:none;inset:0 -18px;border-radius:0}
+.optic[data-mode=wipe] .optic-ring:after,.optic[data-mode=wipe] .optic-ring b{display:none}
+.optic-foot{flex:none;padding:0 clamp(14px,2.7vw,55px) 5px;background:linear-gradient(172deg,#213731,#1c2f2c);border-top:1px solid var(--fine)}
+.optic-prompt{justify-content:center;min-height:45px;font-size:14px;border-bottom:1px solid var(--fine);line-height:1.6;gap:9px}
+.optic-prompt em{font-style:normal;color:#d9c69e;letter-spacing:.12em;font-size:13px;margin-right:9px}
+.optic-prompt button{font-size:14px;position:relative;padding:0 6px}
+.optic-prompt button[aria-pressed=true]:after{content:"";position:absolute;left:7px;right:7px;bottom:4px;height:1px;background:currentColor}
+.optic-prompt>span{padding-left:16px;border-left:1px solid var(--fine);letter-spacing:.06em;color:#f3e5c9}
+.optic-papers{min-height:66px;gap:clamp(16px,4vw,90px);position:relative}
+.optic-papers:before{content:"";position:absolute;inset:22% 50%;border-left:1px solid var(--fine)}
+.optic-item{flex:1 1 0;min-width:0;gap:clamp(6px,.9vw,24px)}
+.optic-item.optic-second{order:1}
+.optic-item>b{border:1px solid #ba9c62;color:var(--brass);font-size:14px;font-weight:500;padding:1px 3px;flex:none}
+.optic-item a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:clamp(14px,1.16vw,20px);letter-spacing:.07em}
+.optic-item a svg{width:12px;color:#c8b996}
+.optic-step button{padding:0;min-width:30px}
+.optic-map{position:relative;flex:1 1 auto;min-width:45px;height:27px;touch-action:none;cursor:crosshair;isolation:isolate;background:#0c1813;box-shadow:0 0 0 1px #b5955c80}
+.optic-map:after{position:absolute;content:"";inset:-7px 0}
+.optic-map img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.optic-map i{position:absolute;box-shadow:0 0 0 1px #2b1f10,0 0 0 2px #ffe9bc;min-width:2px;min-height:3px;background:#ffecb43b}
+.optic-map.upright{flex:none;width:39px;height:52px;margin:auto}
+.optic-sample{font:14px Georgia,serif;font-variant-numeric:tabular-nums;gap:1px}
+.optic-sample i{width:clamp(10px,1vw,20px);height:22px}
+.optic-sample small{font-size:13px;margin-left:8px;min-width:39px;color:#f2e1bf}
+.optic-no-read .optic-sample{display:none}
+.optic-info{position:absolute;right:2vw;top:60px;z-index:4;max-height:calc(100% - 74px);overflow:auto;width:min(96vw,425px);color:var(--ink);background:#fcf5e6f9;padding:24px 26px 27px;box-shadow:0 9px 36px #180d0559;font:15px/1.72 var(--serif);user-select:text;-webkit-user-select:text}
+.optic-info button{float:right;margin:-3px -6px 0 0}
+.optic-info p{margin:12px 0}
+.optic-info a{display:block;margin-top:14px;text-decoration:none}
+.optic-info a:hover,.optic-info button:not(:disabled):hover{color:var(--red);text-decoration:underline}
+.optic-info small{display:block;color:#786547}
+.zen .optic-top,.zen .optic-foot,.zen .optic-ring b,.zen .optic-ring i{display:none!important}
+.zen .optic-ring{box-shadow:none;outline:none;border:none}
+.zen .optic-ring:before,.zen .optic-ring:after{display:none}
+@media(max-width:1040px){
+ .optic-top{gap:12px;min-height:51px}
+ .optic-top button{padding:0 8px;font-size:14px;gap:4px}
+ .optic-sample small{display:none}
+ .optic-item a svg{display:none}
+ .optic-item{gap:7px}
+ .optic-papers{gap:26px;min-height:58px}
+ .optic-prompt{gap:5px}
+}
+@media(max-width:810px){
+ .optic-top{min-height:46px;gap:10px;padding:0 10px}
+ .optic-top button{min-width:32px;padding:0 6px}
+ .optic-relate button span,.optic-top>[data-optic=close] span{display:none}
+ .optic-top>.optic-relate:last-child button{min-width:31px}
+ .optic-sample i{width:7px;height:16px}
+ .optic-prompt{min-height:40px;font-size:13px}
+ .optic-prompt>span{letter-spacing:.02em;padding-left:9px}
+ .optic-prompt em{font-size:12px}
+ .optic-info{top:48px;max-height:calc(100% - 52px)}
+}
+@media(max-width:760px){
+ .optic-pair .panetop{height:42px}
+ .optic-pair .panetop>div span{display:none}
+ .optic-open{top:5px;height:32px;font-size:14px;padding:0 11px}
+}
+@media(max-width:760px) and (min-height:521px),(max-width:760px) and (orientation:portrait){
+ .optic-open{left:auto;right:50px;transform:none}
+ .optic-pair .pane:first-child .panetop{padding-right:12px}
+ .optic-pair .pane:nth-child(2) .panetop{padding-left:15px}
+}
+@media(max-width:680px){
+ .optic-papers{gap:16px}
+ .optic-foot{padding:0 8px 4px}
+ .optic-prompt{gap:3px;flex-wrap:wrap;padding:1px 0 5px}
+ .optic-prompt>span{border:none;padding:0;font-size:13px;width:100%;text-align:center}
+ .optic-prompt button{min-height:32px}
+ .optic-top{justify-content:space-between;gap:4px;padding:0 6px}
+ .optic-top>[data-optic=close],.optic-top>.optic-relate:last-child{margin:0}
+ .optic-tabs button svg{display:none}
+ .optic-top button{font-size:14px;padding:0 5px;min-width:31px;min-height:32px}
+ .optic-item{gap:5px}
+ .optic-step button{min-width:26px}
+ .optic-item a{font-size:13px;letter-spacing:.02em}
+ .optic-sample i{width:6px}
+ .optic-map{height:23px}
+ .optic-map.upright{height:39px;width:24px}
+}
+@media(max-width:550px) and (orientation:portrait){
+ .optic-papers{display:grid;grid-template-columns:1fr;gap:0}
+ .optic-papers:before{display:none}
+ .optic-item{min-height:47px}
+ .optic-item.optic-second{border-top:1px solid #dcc49530}
+ .optic-item{gap:8px}
+ .optic-item a{width:6.5em}
+ .optic-map{height:24px}
+ .optic-step button{min-width:31px}
+ .optic-sample i{width:9px;height:18px}
+ .optic-info{font-size:14px;padding:18px}
+}
+@media(min-width:380px) and (max-width:550px) and (orientation:portrait){
+ .optic-sample small{display:block;font-size:12px;min-width:30px;margin-left:5px}
+}
+@media(max-width:375px){
+ .optic-top{gap:1px;padding:0 2px}
+ .optic-top button{font-size:13px;min-width:27px;padding:0 3px;letter-spacing:0}
+ .optic-top>.optic-relate:last-child button{min-width:27px}
+ .optic-item{gap:4px}
+ .optic-prompt>span{font-size:12px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .optic-top{min-height:37px}
+ .optic-top button{min-height:30px}
+ .optic-foot{padding-bottom:0}
+ .optic-prompt{min-height:29px;gap:8px;padding:0}
+ .optic-prompt button{min-height:28px;font-size:13px}
+ .optic-prompt>span{display:none}
+ .optic-papers{min-height:43px}
+ .optic-sample small{display:none}
+ .optic-pair .panetop{height:37px}
+ .optic-open{top:3px}
+}
+@media(max-width:555px) and (orientation:landscape){
+ .optic-sample{display:none}
+ .optic-item{gap:3px}
+}

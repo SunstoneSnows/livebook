@@ -1,0 +1,27 @@
+/* Without a PDF, give the sheet to the local picker. The work still opens
+   from its usual place beside the sheet. */
+.folio-reader .sheet.folio-empty{touch-action:pan-y}
+.folio-reader .sheet.folio-empty+.folio{display:none}
+.folio-missing{width:min(380px,100%);margin:auto;padding:1em;color:var(--ink);letter-spacing:.035em;text-wrap:balance}
+.folio-missing>svg{color:var(--teal)}
+.folio-missing h2{font-size:clamp(18px,2vw,24px);line-height:1.5;margin:.5em 0}
+.folio-missing p{line-height:1.75;font-size:15px}
+.folio-missing .folio-load{margin:1.25em 0 .8em}
+.folio-missing small{display:block;color:#6a5844;line-height:1.65;font-size:13px}
+.folio-reader .folio-other.solid{color:#92361f}
+.folio-local,.folio-editions{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;font-size:14px;color:var(--teal)}
+.folio-local{margin-top:12px}
+.folio-local button,.folio-editions button{min-height:40px}
+.folio-local+.folio-list{margin-top:16px}
+.folio-editions{margin-bottom:10px;gap:0 8px}
+.folio-editions button{padding:0 9px;border-bottom:2px solid transparent}
+.folio-editions button[aria-pressed=true]{color:var(--red);border-color:currentColor}
+.folio-compact .folio-missing{padding:0}
+.folio-compact .folio-missing>svg{display:none}
+@media(max-width:760px),(max-height:550px){
+  .folio-missing{padding:0 6px}
+  .folio-missing h2{font-size:18px}
+  .folio-missing p,.folio-missing .folio-load{font-size:14px}
+  .folio-reader .folio-local,.folio-reader .folio-editions{margin:0}
+  .folio-local+.folio-list{margin-top:6px}
+}

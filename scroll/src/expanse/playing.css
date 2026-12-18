@@ -1,0 +1,37 @@
+/* A short inscription below a sounding string. Nothing covers the wood. */
+.shan .at-strings :is(.shan-steps,.shan-verse,.shan-works,.shan-pins){visibility:hidden}
+.shan-fret{position:absolute;inset:0;z-index:5;container-type:size;cursor:crosshair}
+.shan-fret:before{content:"";position:absolute;inset:auto 0 0;height:25%;background:linear-gradient(transparent,#100e0b68)}
+.wire-modes,.wire-status,.wire-help{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 1px 6px #110b08,0 2px 14px #0a1517}
+.wire-modes{bottom:max(3.8%,env(safe-area-inset-bottom));display:flex;gap:clamp(11px,2.13cqw,37px);align-items:center;font-size:clamp(14px,1.17cqw,18px)}
+.wire-modes button[aria-pressed=true]{color:#ffd890}
+.wire-modes button[aria-pressed=true]:after{content:"";position:absolute;bottom:1px;width:3px;height:3px;transform:rotate(45deg);background:#ffe5a8}
+.wire-modes button[data-shan=sample]{margin-left:1.4cqw}
+.wire-modes button{position:relative}
+.wire-modes button:last-child{font-size:.95em}
+.wire-status,.wire-help{bottom:calc(max(3.8%,env(safe-area-inset-bottom)) + 43px);font-size:clamp(13px,1.14cqw,17px);letter-spacing:.146em;transition:opacity .32s}
+.wire-status{opacity:0;color:#fff0b6;font-variant-numeric:tabular-nums;width:max-content;max-width:96%;white-space:normal;word-break:keep-all;text-align:center}
+.has-sound .wire-status{opacity:1}
+.has-sound .wire-help{opacity:0}
+.wire-marks{position:absolute;inset:0}
+.shan .wire-marks button{position:absolute;top:-11px;left:-11px;width:22px;height:22px;min-height:0;justify-content:center;line-height:1;letter-spacing:0;color:#ffe4ac;font-size:13px;text-shadow:0 1px 3px #19120a,0 0 7px #160c06,0 2px 8px #090801,1px 1px 1px #231e11}
+.shan .wire-marks button.sounding{color:#fff3bf;text-shadow:0 0 4px #ffb542,0 1px 5px #251306}
+.wire-note{position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;box-shadow:0 0 11px #ffc96f;background:radial-gradient(#fffcc2b5,#ffd16800 77%);animation:wire-pulse .63s both}
+@keyframes wire-pulse{0%{opacity:1;transform:scale(.52)}to{opacity:0;transform:scale(2.53)}}
+@container(max-width:560px){
+ .wire-modes{gap:2.51cqw;font-size:13px}
+ .wire-modes button{letter-spacing:.056em}
+ .wire-modes button[data-shan=sample]{margin-left:0}
+ .wire-help,.wire-status{letter-spacing:.086em;font-size:12px}
+}
+@container(max-width:310px){
+ .wire-modes{width:98%;flex-wrap:wrap;justify-content:center;column-gap:3cqw;row-gap:0}
+ .wire-status,.wire-help{font-size:11px;letter-spacing:0;bottom:calc(4% + 77px)}
+ .wire-help,.wire-status{width:96%;white-space:normal;text-align:center;line-height:1.4}
+}
+@container (max-height:535px) and (min-width:310px){
+ .wire-modes{bottom:2px;font-size:13px}
+ .wire-status,.wire-help{bottom:42px;font-size:12px;letter-spacing:.045em}
+}
+@media(prefers-reduced-motion:reduce){.wire-note{animation:none;opacity:.71}}
+@container (max-width:380px){.wire-modes{gap:1.95cqw}.wire-modes button{letter-spacing:.02em}}

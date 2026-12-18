@@ -1,0 +1,103 @@
+// The exact links read by a second visitor, plus native Back and Forward.
+const {chromium,webkit}=require('playwright')
+const assert=require('node:assert/strict')
+const base=process.env.ASTRA_URL||'http://127.0.0.1:8763/'
+async function run(engine,phone){
+ const browser=await engine.launch(engine===webkit?{executablePath:process.env.WEBKIT_PATH}:
+   {args:['--enable-gpu','--ignore-gpu-blocklist','--use-angle=metal']})
+ try{
+   const p=await browser.newPage({viewport:phone?{width:390,height:844}:{width:1220,height:760},hasTouch:true,reducedMotion:'reduce'})
+   const errors=[]
+   p.on('pageerror',e=>errors.push(e.message))
+   p.setDefaultTimeout(9800)
+   await p.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{window.copied=value}}}))
+   const frame=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))))
+   const get=()=>p.evaluate(()=>snapshot().state)
+   const tap=async code=>{await p.locator('[data-shan="'+code+'"]:visible').first().tap();await frame()}
+   const open=async id=>{await p.goto(base+'#shan/'+id);await p.waitForSelector('.mountains');await frame()}
+   async function share(art=false){
+     await p.evaluate(()=>window.copied='')
+     if(!art)await tap('tools')
+     await tap('link')
+     const url=await p.evaluate(()=>window.copied)
+     assert.match(url,/#shan\/.+eye=/)
+     // A full reload discards the in-memory trail and proves that the
+     // fragment alone can carry the view. Avoid a stochastic original tab.
+     await p.goto('about:blank');await p.goto(url);await p.waitForSelector('.mountains');await frame()
+     return get()
+   }
+   await open('steppe?fold=spring')
+   const named=await get()
+   assert.deepEqual(named.views.map(v=>v.chosen),['steppe','spring'])
+   assert.deepEqual(named.views.map(v=>Math.round(v.at.span)),[48,52])
+   await open('fire?eye=1170,0,4.3,0.048,-0.16,0&cue=snow.2')
+   assert.equal((await get()).views[0].choice.key,'到亭上')
+   await open('snowfall')
+   await tap('verse:snow')
+   await p.locator('.shan-fragments [data-cue="长堤一痕、湖心亭一点"]').tap()
+   await frame()
+   await tap('closeText')
+   assert.equal((await share()).views[0].choice.key,'长堤一痕、湖心亭一点')
+   await open('westBoat')
+   await tap('verse:westWeather')
+   await p.waitForTimeout(180)
+   await p.locator('[data-cue="山色空蒙雨亦奇"]').tap()
+   await p.waitForFunction(()=>snapshot().state.views[0].at.wet>.97)
+   assert.equal((await get()).views[0].reading,'westWeather')
+   await p.goBack()
+   await p.waitForFunction(()=>snapshot().state.views[0].reading==='westWeather'&&!snapshot().state.views[0].at.wet)
+   await p.goForward()
+   await p.waitForFunction(()=>snapshot().state.views[0].at.wet>.97)
+   await tap('closeText');await tap('fold')
+   const pair=await get(),again=await share()
+   assert.deepEqual(again.views.map(v=>v.chosen),pair.views.map(v=>v.chosen))
+   assert.equal(again.views.length,2);assert.equal(again.activeIndex,pair.activeIndex)
+   assert.equal(again.views[0].at.wet,1)
+   await open('player')
+   await tap('verse:pipa')
+   await p.locator('[data-cue="同是天涯"]').tap();await frame()
+   await p.locator('.shan-fragments').evaluate(b=>b.scrollTop=b.scrollHeight*.52)
+   await frame()
+   const first=(await get()).views[0],second=(await share()).views[0]
+   assert.equal(second.choice.key,'同是天涯')
+   assert.equal(second.reading,'pipa')
+   assert(Math.abs(second.mark.row-first.mark.row)<2)
+   await open('peach')
+   await tap('windows')
+   if(!await p.locator('[data-shan=flip]:visible').count())await tap('unroll')
+   await tap('flip')
+   const h=(await share()).views[0]
+   assert.equal(h.at.piece.windows,255)
+   assert.equal(h.at.piece.name,'base')
+   await open('qingming')
+   await tap('wholeArt')
+   const art=await share(true)
+   assert.equal(art.art.id,'qingming')
+   assert(art.art.full)
+   await open('hearth?eye=-1455,13,32,-0.36,-0.04,0&read=banpo')
+   await p.locator('[data-farm="pottery"]').tap()
+   await p.locator('.ff-picture').tap()
+   assert.equal((await share()).views[0].mark.farmLeaf,'pottery+')
+   await open('harbour?fold=starPier')
+   const gulf=await get(),reopened=await share()
+   assert.deepEqual(reopened.views.map(v=>v.chosen),['harbour','starPier'])
+   assert.deepEqual(reopened.views.map(v=>v.at.x),gulf.views.map(v=>v.at.x))
+   assert(reopened.views.every(v=>v.at.x>1980),'The harbour must stay east of the former shoreline')
+   await open('promenade')
+   const quay=(await get()).views[0]
+   const restoredQuay=(await share()).views[0]
+   assert.equal(restoredQuay.chosen,'promenade')
+   assert.equal(restoredQuay.at.x,quay.at.x)
+   await open('playQin')
+   const music=await share()
+   assert.equal(music.views[0].at.hand,'qin')
+   assert.equal(music.silent,true)
+   assert.deepEqual(errors,[])
+   console.log(engine.name(),phone?'phone':'desktop','native history, rain, fold, verse, carving, painting, evidence, harbour & instrument links passed.')
+ }finally{await browser.close()}
+}
+;(async()=>{
+ await run(chromium,false)
+ await run(chromium,true)
+ if(process.env.WEBKIT_PATH)await run(webkit,true)
+})().catch(e=>{console.error(e);process.exitCode=1})

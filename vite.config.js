@@ -1,4 +1,5 @@
 import { websitePublic } from './tools/website-public.mjs';
+import { humanitiesSite } from './tools/humanities-site.mjs';
 import { defineConfig } from 'vite';
 import { offlineData } from './tools/offline_data.mjs';
 
@@ -13,7 +14,11 @@ const builtAt = new Date().toISOString();
 export default defineConfig(({ mode, command }) => ({
   define: { __APP_BUILD__: JSON.stringify(builtAt) },
   server: { port: 5188, host: '127.0.0.1' },
-  plugins: [mode !== 'offline' && websitePublic(builtAt), offlineData(mode === 'offline', command === 'build' && mode === 'offline' ? process.env.LB_OFFLINE_BOOKS : undefined)],
+  plugins: [
+    mode !== 'offline' && websitePublic(builtAt),
+    humanitiesSite(),
+    offlineData(mode === 'offline', command === 'build' && mode === 'offline' ? process.env.LB_OFFLINE_BOOKS : undefined),
+  ],
   build: { target, copyPublicDir: false },
   ...(mode === 'offline' && {
     base: './',

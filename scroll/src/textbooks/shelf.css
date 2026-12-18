@@ -1,0 +1,251 @@
+/* The same chart is mounted inside the scroll or as the standalone edition. */
+#cover.weave,#cover.weave .bodyarea.loom{display:flex;flex-direction:column;min-height:0;background:var(--silk-hi);color:var(--ink);isolation:isolate}
+.loom{--ruler:132px;--border:#9b825d55;overflow:hidden}
+.loom .weft{flex:1 1 0;isolation:isolate;user-select:none;overscroll-behavior:contain;cursor:grab;scrollbar-width:thin}
+.loom .weft:active{cursor:grabbing}
+.loom .thread-node span{line-height:1.45}
+.loom .thread-node[data-tone=remote]{opacity:1;color:#544e43}
+.loom .thread-node[data-status=done]:not([data-tone=source],[data-tone=dest]),.loom .thread-node[data-status=part]:not([data-tone=source],[data-tone=dest]){color:#163e37;font-weight:700}
+.loom .thread-node[data-status=none]{color:#796e61}
+.loom .thread-era{display:flex;align-items:center;height:38px}
+.loom .thread-era:after{position:absolute;bottom:-1px;left:calc(50% - 9px)}
+.era-more{font:12px system-ui;color:#745a3b;min-width:33px;height:35px;letter-spacing:0}
+.loom .ink-mark{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:middle;flex:none}
+.loom .thread-ends .loom-related{margin:auto;gap:7px;letter-spacing:.06em;color:var(--jade);font-size:15px}
+.loom .loom-related .ink-mark{box-shadow:none;aspect-ratio:auto;outline:0}
+.loom .loom-related .ink-mark.part{box-shadow:inset 0 0 0 1.5px var(--mark-part)}
+.loom-edge{position:absolute;z-index:4;top:var(--ruler);height:54px;width:32px;color:var(--jade)}
+.loom-edge.earlier{left:0}.loom-edge.later{right:0}
+
+/* 图上的焦点用朱笔圈点：正在看的一篇圈一个朱圈，对照的一篇下面划一道朱线，
+   相邻的只加深墨色。都不加方框和色块，悬停也只换颜色。 */
+#cover .thread-node{background:radial-gradient(closest-side,#fbf8f0cc,#fbf8f000);outline:0;box-shadow:none;text-shadow:0 0 5px #fffaf0}
+#cover .thread-node[data-tone=source],#cover .thread-node[data-tone=dest]{color:var(--ink);font-weight:700;--mark-done:inherit;--mark-part:inherit;--mark-none:inherit}
+#cover .thread-node[data-tone=near]{color:#123f39;font-weight:600}
+#cover .thread-node[data-tone=source]:before{content:'';position:absolute;z-index:-1;inset:-4px -9px;pointer-events:none;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M38 8C78 0 150 1 181 12c20 7 19 29-8 39-38 10-112 10-148-1C2 43 1 22 24 13 44 6 74 3 104 5' fill='none' stroke='%23a33323' stroke-width='2.5' stroke-linecap='round' opacity='.92'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+#cover .thread-node[data-tone=dest]:after{content:'';position:absolute;left:7px;right:5px;bottom:2px;height:6px;pointer-events:none;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M3 5.4C50 3 120 2.6 197 3.6c1.6.2 1.4 1-.4 1.2C120 5.6 60 7.6 6 8.8 2.4 9 1 6.4 3 5.4Z' fill='%23a33323' opacity='.9'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+#cover .thread-node:hover{color:#2c4141;--mark-done:inherit;--mark-part:inherit;--mark-none:inherit}
+#cover .thread-node[data-tone=source]:hover,#cover .thread-node[data-tone=dest]:hover{color:var(--ink)}
+@media(hover:hover){#cover .thread-node:hover,#cover .thread-node[data-tone]:hover{color:var(--seal)}}
+#cover .thread-node:focus-visible{outline:1px dashed var(--seal);outline-offset:4px}
+
+/* 顶栏：上一行是书名与两种看法，下一行是书架。没有分隔竖线和计数面板，
+   选中一律用一个朱点或抽出的朱红书脊表示。 */
+.loom-bar{flex:none;position:relative;z-index:10;display:flex;flex-direction:column;color:#283f3e;font-family:var(--serif);
+ background:linear-gradient(#f9f7f0,#f9f7f0f2 70%,#f9f7f0d9);box-shadow:0 1px 0 #9b825d2e}
+.loom-bar a{color:inherit;text-decoration:none}
+.loom-bar button{-webkit-tap-highlight-color:transparent}
+.loom-top{height:clamp(56px,7vh,70px);padding:0 clamp(18px,2.6vw,48px);display:flex;align-items:center;gap:clamp(18px,2vw,36px);white-space:nowrap}
+.loom-top>button,.loom-top>a,.loom-top .loom-titles>:is(a,button),.loom-home>:is(a,button){min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.loom-top a:hover,.loom-top button:hover{color:var(--seal)}
+/* 返回：和长卷里每件作品头上的返回同一个，带锋的箭头加两个字，后面一道竖线 */
+.loom-home .backBtn{gap:7px;font-size:clamp(15px,1.05vw,17px);letter-spacing:.12em;color:#665a48;font-weight:600}
+.loom-home .backBtn svg{flex:none}
+@media(hover:hover){.loom-home .backBtn:hover{color:var(--seal)}}
+.loom-top>.vline{margin:0 -4px}
+/* 全卷关系与故事脉络是长卷的两种看法，并列两个页签，当前一页下面一粒朱点 */
+.loom-titles{display:flex;align-items:center;gap:clamp(16px,1.6vw,30px);margin-right:auto}
+.loom-titles h1,.loom-titles>:is(a,button){position:relative;font-size:clamp(17px,1.2vw,21px);letter-spacing:.16em;font-weight:500;color:#7d8784}
+.loom-titles h1{color:var(--ink);font-weight:600}
+.loom-titles h1:after{content:'';position:absolute;left:50%;bottom:-9px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--seal)}
+.loom-top [data-search-books],.loom-top [data-do=close]{min-width:30px;color:var(--ink)}
+
+/* 两种看法：一卷（按朝代看关联）、一册（按课本看每一课），像长卷首页右上角那样只用两枚小墨线 */
+.shelf-view{display:flex;align-items:center;gap:clamp(6px,.8vw,14px)}
+.shelf-view button{position:relative;min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:0 6px;font-size:15px;letter-spacing:.1em;color:#7d8784;white-space:nowrap;transition:color .2s}
+.shelf-view .view-mark{flex:none;color:currentColor}
+.shelf-view button[aria-pressed=true]{color:var(--ink)}
+.shelf-view button[aria-pressed=true]:after,.shelf-subjects button[aria-pressed=true]:after{content:'';position:absolute;left:50%;bottom:1px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--seal)}
+@media(hover:hover){.shelf-view button:hover{color:var(--seal)}}
+
+/* 进度只是说明；未做是一个开关，图和清单都听它的 */
+.shelf-note{flex:none;display:flex;align-items:center;gap:clamp(14px,1.6vw,26px);white-space:nowrap}
+/* 看哪些课：两个词并排，正在用的那个是墨色，下面一粒朱点，和页上其他选择一样 */
+.shelf-pick{display:flex;align-items:center;gap:clamp(14px,1.3vw,22px)}
+.shelf-pick span.shelf-tally{font-size:14px;letter-spacing:.08em;color:var(--ink)}
+.shelf-pick button{position:relative;min-height:36px;display:inline-flex;align-items:baseline;gap:4px;padding:0 1px;font-size:14px;letter-spacing:.08em;color:#7d8784;white-space:nowrap;transition:color .2s}
+.shelf-pick button+button:before{content:'·';position:absolute;left:calc(-.5 * clamp(14px,1.3vw,22px) - .3em);color:#b4a487}
+.shelf-pick b{font:500 15px/1 Georgia,var(--serif);letter-spacing:0;color:inherit}
+.shelf-pick button[aria-pressed=true]{color:var(--ink)}
+.shelf-pick button[aria-pressed=true]:after{content:'';position:absolute;left:50%;bottom:1px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--seal)}
+@media(hover:hover){.shelf-pick button[aria-pressed=false]:hover{color:var(--seal)}}
+
+/* 书架：学科，一排书脊，书脊前一只“全部”书函 */
+.loom-shelf{position:relative;display:flex;align-items:center;gap:clamp(14px,1.8vw,34px);min-height:72px;padding:0 clamp(18px,2.6vw,48px)}
+.shelf-subjects{flex:none;display:flex;align-items:center;gap:clamp(4px,.5vw,10px)}
+.shelf-subjects button{position:relative;height:44px;padding:0 clamp(7px,.7vw,12px);display:inline-flex;align-items:center;gap:6px;font-size:clamp(16px,1.12vw,19px);letter-spacing:.14em;color:#6b7672;transition:color .2s}
+.shelf-subjects .work-emblem{flex:none}
+.shelf-subjects button span{margin-right:-.14em}
+.shelf-subjects button:hover{color:var(--seal)}
+.shelf-subjects button[aria-pressed=true]{color:var(--ink);font-weight:600}
+.shelf-subjects .shelf-all{letter-spacing:.12em}
+.shelf-books{flex:1 1 auto;min-width:0;align-self:stretch;position:relative;display:flex;align-items:flex-end;gap:clamp(10px,1.1vw,18px);padding:17px 8px 0;
+ overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;border-bottom:2px solid #8d78599e;margin-bottom:6px}
+.shelf-books::-webkit-scrollbar{display:none}
+.shelf-books[data-more~=left]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px);mask-image:linear-gradient(90deg,transparent,#000 34px)}
+.shelf-books[data-more~=right]{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
+.shelf-books[data-more~=left][data-more~=right]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent)}
+.shelf-stage{flex:none;display:flex;align-items:flex-end;gap:2px}
+.shelf-end{align-self:center;writing-mode:vertical-rl;font-size:11px;line-height:1;letter-spacing:.32em;color:#9a7a4f;margin:0 3px 0 0}
+.shelf-end.long{font-size:10.5px;letter-spacing:.04em}
+.spine{position:relative;flex:none;width:23px;height:49px;padding:0;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;text-orientation:upright;
+ font-size:12.5px;line-height:1;letter-spacing:.08em;color:#26403d;border-radius:2px 2px 0 0;
+ background:linear-gradient(90deg,#e7ddc7,#f7f2e6 32%,#f3ecdf 72%,#e2d6be);box-shadow:inset 0 0 0 1px #a58c6630;transition:transform .24s cubic-bezier(.3,.7,.4,1),color .2s}
+.shelf-stage .spine:nth-of-type(3n+2){background:linear-gradient(90deg,#e4d9c1,#f4eee0 32%,#efe7d8 72%,#ded1b7)}
+.spine:after{content:'';position:absolute;top:5px;bottom:5px;left:3px;right:3px;border-top:1px solid #a58c663d;border-bottom:1px solid #a58c663d;pointer-events:none}
+.spine-name{margin-bottom:-.1em}
+.spine-full{display:none}
+.spine.none{color:#7d8581}
+.spine.done:before,.spine.part:before{content:'';position:absolute;z-index:1;top:-5px;right:3px;width:3px;height:13px;background:var(--slip);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.spine.done,.spine.part{--slip:#2e6a5d}
+@media(hover:hover){.spine:hover{transform:translateY(-3px);color:var(--seal)}}
+.shelf-stage .spine[aria-pressed=true]{transform:translateY(-10px);color:#fbf3e4;font-weight:650;background:linear-gradient(90deg,#8a2618,#ad3b28 36%,#a33323 70%,#83251a);box-shadow:0 9px 10px -9px #5a1c11a6}
+.spine[aria-pressed=true]:after{border-color:#fbf3e44d}
+.spine.pulling{animation:shelf-pull .34s cubic-bezier(.3,.7,.4,1)}
+.spine.settling{animation:shelf-settle .3s ease-out}
+@keyframes shelf-pull{from{transform:none}}
+@keyframes shelf-settle{from{transform:translateY(-10px)}}
+.spine.case{width:28px;margin-right:8px;color:#33504b;background:linear-gradient(90deg,#ddd0b3,#ece2cb 32%,#e8dcc3 72%,#d6c8a9);box-shadow:inset 0 0 0 1px #a58c6652}
+.shelf-books .spine.case[aria-pressed=true]{transform:translateY(-10px);color:#fbf3e4;font-weight:600;background:linear-gradient(90deg,#8a2618,#ad3b28 36%,#a33323 70%,#83251a);box-shadow:0 9px 10px -9px #5a1c11a6}
+.shelf-edition{display:inline-flex;align-items:center;gap:2px}
+.shelf-edition button{min-height:30px;padding:0 5px;font-size:13px;letter-spacing:.06em;color:#8a7454}
+.shelf-edition button:hover{color:var(--seal)}
+.shelf-edition button[aria-pressed=true]{color:var(--ink);text-decoration:underline 1.5px var(--seal);text-underline-offset:5px}
+
+/* Keep the graph's measurements under the opaque directory, but only
+   request its painted background and medallions when they are visible. */
+.loom.reading-volume .cloth:before,.loom.reading-volume .thread-ends i{background-image:none!important}
+/* 清单：同一个范围按课本排，占住图的位置，不是弹出的另一页 */
+.loom-leaf{position:absolute;top:var(--ruler);inset-inline:0;bottom:0;z-index:6;overflow:auto;overscroll-behavior:contain;background:var(--silk-hi);animation:leaf-in .26s ease-out}
+@keyframes leaf-in{from{opacity:0;transform:translateY(8px)}}
+.loom-page{height:100%;overflow:auto;margin:auto;position:relative;isolation:isolate}
+.loom-page:before{content:'';z-index:-1;position:absolute;pointer-events:none;inset:0;background:url(../progress/range.jpg) 50% 65%/cover;mask-image:linear-gradient(0deg,#000,transparent 62%);opacity:.12}
+.volume-guide{display:flex;flex-direction:column;padding-top:10px}
+#book-guide{flex:1;overflow:auto;overscroll-behavior:contain;position:relative}
+#book-guide .guide{font-family:var(--serif);padding-top:0}
+#book-guide .g-row span:last-child{display:inline-flex;align-items:center;gap:8px}
+#book-guide .g-row.at-lesson{background:#47777013;box-shadow:inset 2px 0 var(--seal)}
+#book-guide .g-row>span,#book-guide .guide h3,#book-guide .g-search input{font-family:var(--serif)}
+#book-guide .g-row:not(.none)>div{font-family:var(--serif);font-weight:700}
+#book-guide .g-row.none>div{font-weight:450;color:#544e43}
+#book-guide .g-row>span{font-size:15px;flex:none}
+#book-guide .guide h3{letter-spacing:.16em;font-size:16px;color:var(--seal);background:linear-gradient(90deg,#2858540f,transparent)}
+
+/* 窄一些时，“这一册”落到书架下面单独一行 */
+#book-guide .g-book{width:100%;min-height:52px;display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 14px;border-bottom:1px solid #9b825d2e;text-align:left;font-family:var(--serif)}
+#book-guide .g-book b{font-weight:600;letter-spacing:.08em;color:var(--ink)}
+#book-guide .g-book small{font-size:13px;letter-spacing:.06em;color:#4c6b64;white-space:nowrap}
+#book-guide .g-book:after{content:'';flex:none;align-self:center;width:7px;height:7px;border:solid #8a9692;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);transition:transform .25s;margin-left:auto}
+#book-guide .g-book[aria-expanded=true]:after{transform:rotate(225deg)}
+#book-guide .g-book:hover b{color:var(--seal)}
+
+/* 图：没做成的课用淡墨，题目下一道虚线，像还没誊清的稿子 */
+#cover .thread-node[data-status=none]:not([data-tone=source],[data-tone=dest]){color:#858c88;font-weight:400}
+#cover .thread-node[data-status=none] span{text-decoration:underline dashed 1px #b3ab98;text-underline-offset:6px}
+#cover .thread-node[data-status=none] .work-emblem{opacity:.6}
+/* 图：范围外、只因一条线相连而留下的作品淡一档 */
+#cover .thread-node[data-aside]:not([data-tone=source],[data-tone=dest],:hover){opacity:.5}
+.loom-empty{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:max-content;max-width:min(88vw,560px);text-align:center;font-family:var(--serif);color:#4c5955;letter-spacing:.08em}
+.loom-empty p{font-size:17px;margin-bottom:12px}
+.loom-empty button{color:var(--seal);display:inline-flex;align-items:center;gap:4px;min-height:40px}
+
+/* 关联说明里的操作：这件作品连着的每一件，一枚小圆画；正在看的那件描朱圈 */
+.loom .rethread{gap:9px}
+.loom .rethread span{font-size:14px;letter-spacing:.14em;color:#4c5955;margin-right:3px}
+.loom .rethread button{flex:none;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;background-size:cover;background-color:#eee8d8;outline:1px solid #8d978f99;outline-offset:2px;filter:saturate(.7) opacity(.78);transition:outline-color .2s,filter .2s,transform .2s}
+.loom .rethread button[aria-pressed=true]{outline:1.6px solid var(--seal);filter:none;transform:scale(1.14)}
+@media(hover:hover){.loom .rethread button:hover{filter:none;outline-color:#4c5955}}
+.loom .weave-tools :is(.reverse,.both,.in-book){display:inline-flex;align-items:center;gap:8px;font-size:15px;letter-spacing:.08em;color:#2b3a36;font-weight:500}
+.loom .weave-tools :is(.reverse,.both,.in-book) svg{flex:none;color:#3d514f}
+@media(hover:hover){.loom .weave-tools button:hover,.loom .weave-tools button:hover svg{color:var(--seal)}}
+/* 关联说明：点了作品才从下面升起，点空白处或按 Esc 落下 */
+.loom .thread-folio{position:absolute;left:0;right:0;bottom:0;z-index:5;width:auto;margin:0;padding:0 max(4.5%,50% - 630px);
+ background:linear-gradient(#fbf9f300,#fbf9f3f2 34px,#fbf9f3);transform:translateY(calc(100% + 12px));opacity:0;visibility:hidden;
+ transition:transform .42s cubic-bezier(.2,.75,.2,1),opacity .3s,visibility 0s .42s}
+.loom .thread-folio.open{transform:none;opacity:1;visibility:visible;transition:transform .42s cubic-bezier(.2,.75,.2,1),opacity .3s}
+.loom .thread-folio .thread-ends{padding-top:40px}
+.loom .lesson-ends .north{display:flex;align-items:center;gap:20px}
+.loom .lesson-face{display:grid;place-items:center;color:#275452;background:#efe8d6!important}
+.loom .lesson-ends .evidence small{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:#526967}
+.loom .weave-tools .in-book{color:#215446;display:inline-flex;align-items:center;gap:4px}
+
+/* 窄一些时，进度和开关落到书架下面一行 */
+@media(max-width:1100px) and (min-height:511px){
+ .loom-shelf{flex-wrap:wrap;column-gap:clamp(12px,1.8vw,24px)}
+ .shelf-books{flex-basis:0}
+ .shelf-note{flex:1 0 100%;order:5;justify-content:space-between;padding:2px 0 8px}
+}
+@media(max-width:740px){
+ .loom-top{height:48px;padding-inline:12px;gap:10px}
+ .loom-home .backBtn span,.loom-top>.vline{display:none}
+ .loom-home .backBtn{min-width:28px;gap:0}
+ .loom-titles{gap:16px}
+ .loom-titles h1,.loom-titles>:is(a,button){font-size:16px;letter-spacing:.1em}
+ .loom-titles h1:after{bottom:-7px}
+ .loom-shelf{padding-inline:10px;gap:0 8px;min-height:0}
+ .shelf-subjects{flex:1 0 100%;justify-content:space-between;gap:0}
+ .shelf-subjects button{height:38px;padding:0 3px;gap:3px;font-size:16px;letter-spacing:.08em}
+ .shelf-subjects button span{margin-right:-.08em}
+ .shelf-subjects .work-emblem{width:18px;height:18px}
+ .shelf-books{height:64px;flex-basis:0;gap:12px;padding:15px 4px 0;margin-bottom:4px}
+ .shelf-end{font-size:10px;letter-spacing:.24em}
+ .shelf-end.long{font-size:9.5px;letter-spacing:0}
+ .spine{width:22px;height:45px;font-size:12px;letter-spacing:.05em}
+ .spine.case{width:25px;margin-right:5px}
+ .shelf-books .spine.case[aria-pressed=true]{transform:translateY(-9px)}
+ .shelf-stage .spine[aria-pressed=true]{transform:translateY(-9px)}
+ .shelf-edition button{font-size:12px;padding:0 3px}
+ .shelf-view{gap:2px}
+ .shelf-view button{font-size:14px;letter-spacing:.04em;gap:3px;padding:0 4px}
+ .shelf-view .view-mark{width:19px;height:19px}
+ .shelf-note{gap:10px;padding:0 0 6px}
+ .shelf-pick{gap:16px}
+ .shelf-pick button,.shelf-pick span.shelf-tally{font-size:13px;letter-spacing:.04em}
+ .shelf-pick button+button:before{left:-11px}
+ .loom .weave-tools{flex-wrap:wrap;justify-content:center;column-gap:22px;row-gap:4px}
+ .loom .rethread{flex:1 0 100%;justify-content:center;gap:7px}
+ .loom .rethread button{width:24px;height:24px}
+ .loom .weave-tools :is(.reverse,.both,.in-book){white-space:nowrap;font-size:14px}
+ .loom .thread-ends .loom-related{min-height:28px;font-size:13px;gap:3px;letter-spacing:0}
+ .loom-edge{height:48px;width:28px}
+ .loom .thread-node{font-size:14px}
+ .loom .thread-ends b{letter-spacing:0}
+ .loom .thread-folio .thread-ends{padding-top:30px}
+}
+@media(max-width:670px){
+ .loom .thread-ends button:not(.loom-related){gap:8px}
+}
+@media(max-width:380px){
+ .loom-top{padding-inline:9px;gap:7px}
+ .loom-titles{gap:10px}.loom-top [data-search-books],.loom-top [data-do=close]{min-width:25px}
+ .shelf-subjects button{font-size:15px;letter-spacing:.02em;gap:2px}
+ .shelf-subjects .work-emblem{width:16px;height:16px}
+ .shelf-view button span{display:none}
+ .shelf-pick button,.shelf-pick span.shelf-tally{font-size:12px;letter-spacing:.02em}
+}
+@media(max-height:510px){
+ .loom{overflow:auto}
+ .loom-top{height:44px;gap:12px}
+ .loom-home .backBtn span{display:none}
+ .loom-titles h1,.loom-titles>:is(a,button){font-size:15px}
+ .loom-shelf{min-height:0;flex-wrap:nowrap}
+ .shelf-subjects{flex:none;width:auto}
+ .shelf-subjects button{height:36px;font-size:15px}
+ .shelf-books{height:56px;padding-top:13px}
+ .spine{height:38px;width:21px;font-size:11.5px}
+ .shelf-stage .spine[aria-pressed=true]{transform:translateY(-7px)}
+ .loom .weft{min-height:215px}.loom .thread-ends i{width:36px}
+ .loom .thread-ends{padding:6px 0;gap:4px}
+ .loom .weave-tools{padding:0}
+}
+/* 关系图嵌在长卷里时，右边还要留出关闭按钮。 */
+@media(max-width:449px){
+ #cover.weave .loom-top{padding-inline:7px;gap:clamp(3px,7vw - 20px,7px)}
+ #cover.weave .loom-titles{gap:9px}
+}
+@media(min-width:381px) and (max-width:449px){
+ #cover.weave .shelf-view .view-mark{display:none}
+}
+@media(prefers-reduced-motion:reduce){.spine,.shelf-pick button,.loom .rethread button,.loom .thread-folio,.loom-leaf{transition:none;animation:none}}
