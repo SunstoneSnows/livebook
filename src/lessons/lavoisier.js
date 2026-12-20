@@ -103,7 +103,7 @@ export default {
       message: '向右拉开左侧炉门，观察汞表面的变化。', heated: 0, decomposed: 0, heating: false, strong: false, heat: 0,
       read: false, transferred: false, recovered: false,
       gates: [0, 0], capOff: [false, false], capCarry: [null, null], capMotion: [null, null], sealed: false, valveTurn: 0, rightTurn: 0,
-      spoonHeld: false, spoonCarry: null, spoonPos: null, returnFrom: null, returnT: 0, powder: 'retort', pouring: 0, lastRead: -1, lastRecovery: -1,
+      spoonHeld: false, spoonCarry: null, spoonPos: null, spoonZ: null, capZ: [0, 0], returnFrom: null, returnT: 0, powder: 'retort', pouring: 0, lastRead: -1, lastRecovery: -1,
       mixed: false, mix: 0, syringeGas: 0, delivered: 0, drawn: 0, rightSealed: false, dock: 1, connectorPos: null, records: [], demo: false, near: false,
     });
     let S = fresh();
@@ -309,12 +309,13 @@ export default {
         if (S.heat > 0.01 || S.heating || S.strong) return status('器材还热着：先把炉门推回去，火灭后会快速冷却。');
         if (i === 0 && !S.sealed) return status('先转动旋塞手柄关上，隔开钟罩里的剩余气体，再取下瓶塞。');
         S.capMotion[i] = null;
-        S.capCarry[i] = new V(p.x, Math.max(0.009, p.y), 0);
-        S.capOff[i] = S.capCarry[i].distanceTo(capHomes[i]) > 0.015;
+        if (!S.capCarry[i]) S.capZ[i] = caps[i].position.z;          // 刚拿起：从桌上原来的位置出发，深度方向每帧滑向装置那一面（见 update）
+        S.capCarry[i] = new V(p.x, Math.max(0.009, p.y), S.capZ[i]);
+        S.capOff[i] = Math.hypot(S.capCarry[i].x - capHomes[i].x, S.capCarry[i].y - capHomes[i].y) > 0.015;          // 只看上下左右：深度还在往装置那一面滑
       },
       capDrop(i) {
         if (!S.capCarry[i]) return;
-        S.capOff[i] = S.capCarry[i].distanceTo(capHomes[i]) > 0.024;
+        S.capOff[i] = Math.hypot(S.capCarry[i].x - capHomes[i].x, S.capCarry[i].y - capHomes[i].y) > 0.024;
         S.capMotion[i] = { from: S.capCarry[i].clone(), to: (S.capOff[i] ? capRest[i] : capHomes[i]).clone(), t: 0 };
         S.capCarry[i] = null;
       },
@@ -356,8 +357,9 @@ export default {
       isolate(p) { A.valveSet(1, p.x - rightValveAt.x >= 0.022 ? -1 : 0); },
       spoonDrag(p) {
         S.returnFrom = null;
-        const next = new V(p.x, THREE.MathUtils.clamp(p.y, 0.012, 0.24), 0);
+        const next = new V(p.x, THREE.MathUtils.clamp(p.y, 0.012, 0.24), S.spoonZ);
         const previous = S.spoonCarry || S.spoonPos || SPOON_HOME;
+        if (S.spoonZ == null) S.spoonZ = previous.z;          // 刚拿起：从桌上原来的位置出发，深度方向每帧滑向装置那一面（见 update）
         // 只有从取样口上方进入才允许取样，不让药匙横穿玻璃壁。
         for (let i = 0; i < 2; i++) {
           const m = mouths[i];
@@ -365,6 +367,7 @@ export default {
           if (Math.abs(next.x - m.x) < 0.036 && next.y < m.y && previous.y < m.y && Math.abs(previous.x - m.x) > 0.013) next.y = m.y + 0.008;
           if (!S.capOff[i] && Math.abs(next.x - m.x) < 0.022 && next.y < m.y) next.y = m.y + 0.012;
         }
+        if (mouths.some((m) => Math.abs(next.x - m.x) < 0.036 && next.y < m.y + 0.02)) { S.spoonZ = 0; next.z = 0; }          // 伸进取样口之前先到装置那一面
         S.spoonCarry = next; S.spoonPos = next.clone();
         if (S.powder === 'retort' && S.read && S.sealed && S.capOff[0] && Math.abs(next.x - LEFT) < 0.012 && next.y < 0.12) {
           S.powder = 'spoon'; status('红色粉末已在药匙里。先提起药匙，再移到右侧取样口上方。');
@@ -372,7 +375,7 @@ export default {
       },
       spoonDrop() {
         const p = S.spoonCarry || S.spoonPos;
-        S.spoonHeld = false; S.spoonCarry = null;
+        S.spoonHeld = false; S.spoonCarry = null; S.spoonZ = null;
         if (S.powder === 'small' && p) { S.returnFrom = p.clone(); S.returnT = 0; S.spoonPos = null; }
       },
       read() {
@@ -445,7 +448,7 @@ export default {
     const valveRuns = (steps) => { for (const [name, i] of [['封存剩余气体', 0], ['封存氧气', 1]]) { const q = steps.find((x) => x.name === name); if (q) q.run = () => { A.valveStart(i, (i ? rightValveAt : valveAt).clone()); A.valveDrag(i, q.mouse.to()); A.valveEnd(i); }; } return steps; };
     const arc = (at, z) => Array.from({ length: 7 }, (_, k) => { const a = (k === 0 ? 0 : -k / 6) * Math.PI / 2 * 1.02; return new V(at.x + 0.0125 * Math.cos(a), at.y + 0.0125 * Math.sin(a), z); });          // 老师演示：抓住手柄右端，往下画四分之一圆
     const gateAt = (i, open) => new V((i ? RIGHT : LEFT) + (open ? 0.035 : 0), 0.033, i ? 0.037 : 0.053);
-    const scoopPath = [null, new V(LEFT, 0.19, 0), new V(LEFT, 0.111, 0), new V(LEFT, 0.19, 0), new V(RIGHT, 0.15, 0), new V(RIGHT, 0.13, 0)];
+    const scoopPath = [() => (S.spoonPos || SPOON_HOME).clone(), new V(LEFT, 0.19, 0), new V(LEFT, 0.111, 0), new V(LEFT, 0.19, 0), new V(RIGHT, 0.15, 0), new V(RIGHT, 0.13, 0)];
     const bar = lessonBar({
       look, back, group,
       steps: [
@@ -501,6 +504,10 @@ export default {
         } else c.position.copy(S.capOff[i] ? capRest[i] : capHomes[i]);
         c.rotation.z = S.capOff[i] && !S.capCarry[i] ? Math.PI * (motion?.t ?? 1) : 0;
       });
+      // 拿在手里的药匙、瓶塞：深度方向约 0.3 秒滑到装置那一面（x、y 一直跟手）
+      const glide = 1 - Math.exp(-step * 10), slide = (z) => (z < 1e-4 ? 0 : z * (1 - glide));
+      if (S.spoonHeld && S.spoonZ) { S.spoonZ = slide(S.spoonZ); if (S.spoonCarry) S.spoonCarry.z = S.spoonZ; if (S.spoonPos) S.spoonPos.z = S.spoonZ; }
+      caps.forEach((c, i) => { if (S.capCarry[i] && S.capZ[i]) { S.capZ[i] = slide(S.capZ[i]); S.capCarry[i].z = S.capZ[i]; c.position.copy(S.capCarry[i]); } });
       const sp = S.spoonCarry || S.spoonPos;
       spoon.position.copy(sp || SPOON_HOME);
       spoon.rotation.z = sp && Math.abs(sp.x - LEFT) < 0.025 ? THREE.MathUtils.clamp((0.185 - sp.y) / 0.025, 0, 1) * Math.PI / 2 : 0;
