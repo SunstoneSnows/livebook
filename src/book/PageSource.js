@@ -170,7 +170,7 @@ export async function createPageSource(content, manifest) {
     return new PlaceholderSource(content.base, manifest, content.spots);
   }
   if (new URLSearchParams(location.search).get('pages') === 'placeholder') return new PlaceholderSource(content.base, manifest, content.spots);          // 测试用：假装没有本地书页（导入了 PDF 时仍然用导入的）
-  // 本地书页图片只在开发时用。线上不放书页，而且 Cloudflare 各地的缓存里可能还留着以前的图（删掉的文件最多留一周），不能去探
-  if (import.meta.env.DEV) try { const r = await fetch(`${content.base}lo/${pad(1)}.jpg`, { method: 'HEAD' }); if (r.ok && (r.headers.get('content-type') || '').startsWith('image/')) return new UrlSource(content.base); } catch (e) { /* 没有书页图片 */ }
+  // 校内部署放有书页图片：先探测，有图就整册用真书页；没有（或 404）落占位页，仅多一次 HEAD 请求
+  try { const r = await fetch(`${content.base}lo/${pad(1)}.jpg`, { method: 'HEAD' }); if (r.ok && (r.headers.get('content-type') || '').startsWith('image/')) return new UrlSource(content.base); } catch (e) { /* 没有书页图片 */ }
   return new PlaceholderSource(content.base, manifest, content.spots);
 }

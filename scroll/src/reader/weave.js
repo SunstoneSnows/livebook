@@ -462,7 +462,7 @@ const Weave=(()=>{
    const observer=new ResizeObserver(()=>{
      if(!frame.isConnected){observer.disconnect();return}
      if(body.classList.contains('reading-volume'))return
-     if(frame.clientWidth!==oldSize?.[0]||frame.clientHeight!==oldSize?.[1])draw(true,false)
+     if(Math.abs(frame.clientWidth-(oldSize?.[0]??-1))>1||Math.abs(frame.clientHeight-(oldSize?.[1]??-1))>1)draw(true,false)          // 1px 内的抖动不重绘：防「重绘→尺寸微变→再重绘」的反馈振荡（画作背景会被整幅重新缩放）
    })
    observer.observe(frame)
  }
