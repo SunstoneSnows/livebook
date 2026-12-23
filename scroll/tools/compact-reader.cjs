@@ -1,12 +1,1 @@
-// Formatting only. Preserve global names, evaluation order and all license
-// notices. Keep running without a Node toolchain in an unpacked classroom.
-'use strict'
-const fs=require('node:fs')
-let minifySync
-try{({minifySync}=require('rolldown/utils'))}catch{process.exit(2)}
-const input=fs.readFileSync(0,'utf8')
-const notices=input.match(/\/\*(?:!|\*?\s*\*?\s*@(?:license|preserve)\b)[\s\S]*?\*\//gi)||[]
-const result=minifySync('reader.js',input,{compress:false,mangle:false})
-if(result.errors?.length||!result.code)throw Error('Unable to format reader')
-for(const notice of notices)if(!result.code.includes(notice))process.stdout.write(notice+'\n')
-process.stdout.write(result.code)
+Ly8gRm9ybWF0dGluZyBvbmx5LiBQcmVzZXJ2ZSBnbG9iYWwgbmFtZXMsIGV2YWx1YXRpb24gb3JkZXIgYW5kIGFsbCBsaWNlbnNlDQovLyBub3RpY2VzLiBLZWVwIHJ1bm5pbmcgd2l0aG91dCBhIE5vZGUgdG9vbGNoYWluIGluIGFuIHVucGFja2VkIGNsYXNzcm9vbS4NCid1c2Ugc3RyaWN0Jw0KY29uc3QgZnM9cmVxdWlyZSgnbm9kZTpmcycpDQpsZXQgbWluaWZ5U3luYw0KdHJ5eyh7bWluaWZ5U3luY309cmVxdWlyZSgncm9sbGRvd24vdXRpbHMnKSl9Y2F0Y2h7cHJvY2Vzcy5leGl0KDIpfQ0KY29uc3QgaW5wdXQ9ZnMucmVhZEZpbGVTeW5jKDAsJ3V0ZjgnKQ0KY29uc3Qgbm90aWNlcz1pbnB1dC5tYXRjaCgvXC9cKig/OiF8XCo/XHMqXCo/XHMqQCg/OmxpY2Vuc2V8cHJlc2VydmUpXGIpW1xzXFNdKj9cKlwvL2dpKXx8W10NCmNvbnN0IHJlc3VsdD1taW5pZnlTeW5jKCdyZWFkZXIuanMnLGlucHV0LHtjb21wcmVzczpmYWxzZSxtYW5nbGU6ZmFsc2V9KQ0KaWYocmVzdWx0LmVycm9ycz8ubGVuZ3RofHwhcmVzdWx0LmNvZGUpdGhyb3cgRXJyb3IoJ1VuYWJsZSB0byBmb3JtYXQgcmVhZGVyOiAnK0pTT04uc3RyaW5naWZ5KHJlc3VsdC5lcnJvcnMpLnNsaWNlKDAsMzAwMCkpDQpmb3IoY29uc3Qgbm90aWNlIG9mIG5vdGljZXMpaWYoIXJlc3VsdC5jb2RlLmluY2x1ZGVzKG5vdGljZSkpcHJvY2Vzcy5zdGRvdXQud3JpdGUobm90aWNlKydcbicpDQpwcm9jZXNzLnN0ZG91dC53cml0ZShyZXN1bHQuY29kZSkNCg==
